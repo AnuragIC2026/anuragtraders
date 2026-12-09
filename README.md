@@ -30,7 +30,7 @@ self-hosted version (planned: hosted app + database with proper sign-in).
 
 - `app/index.src.html`: the app source (logo placeholder `__LOGO__`)
 - `app/logo.webp`: Anurag Traders logo
-- `app/index.html` and `docs/index.html`: built single-file app (run `python3 build.py` after editing the source)
+- `index.html`, `app/index.html` and `docs/index.html`: built single-file app (root and docs both work for GitHub Pages) (run `python3 build.py` after editing the source)
 
 ## Where it runs
 

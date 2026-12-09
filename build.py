@@ -9,4 +9,6 @@ docs = root.parent / "docs"
 docs.mkdir(exist_ok=True)
 (docs / "index.html").write_text(out)
 (docs / ".nojekyll").write_text("")
-print("built app/index.html and docs/index.html")
+(root.parent / "index.html").write_text(out)
+(root.parent / ".nojekyll").write_text("")
+print("built index.html, app/index.html and docs/index.html")
