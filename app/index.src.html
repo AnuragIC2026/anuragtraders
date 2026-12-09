@@ -128,6 +128,24 @@ main{max-width:1180px}
 .next{background:#fff;color:#101828;border-radius:14px;padding:14px 16px}.next .nl{font-size:12px;font-weight:600;color:#5b6676;margin-bottom:6px}
 .nx{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}.nx b{display:block;font-size:17px}.nx span{display:block;font-size:13px;color:#5b6676}.nx .nw2{color:#b42318}
 .nx .pri{background:#004c86;border-color:#004c86;min-height:48px;padding:10px 18px}
+/* subtle indicator colours */
+:root{--blue-bg:light-dark(#eef4fb,#13263a);--blue-ic:light-dark(#1d5fb4,#8cc2f5);--green-bg:light-dark(#edf8f1,#10291c);--green-ic:light-dark(#18794e,#79d8a5);--amber-bg:light-dark(#fdf6e7,#2c2210);--amber-ic:light-dark(#a15c07,#f5c46b);--red-bg:light-dark(#fdf1f0,#331a1a);--red-ic:light-dark(#b42318,#f8a39b);--violet-bg:light-dark(#f4f2fe,#211d38);--violet-ic:light-dark(#5b3fc4,#c3b8fb);--teal-bg:light-dark(#ecf8f7,#0f2827);--teal-ic:light-dark(#0f766e,#7ad8cf);
+--g0:light-dark(#3a9c6c,#4fc489);--t0:light-dark(#2f9a96,#4cc3bd)}
+.meter.g{background:var(--g0)}
+.ic{width:30px;height:30px;border-radius:9px;display:inline-grid;place-items:center;flex:none}.ic svg{width:17px;height:17px}
+.ic.blue{background:var(--blue-bg);color:var(--blue-ic)}.ic.green{background:var(--green-bg);color:var(--green-ic)}.ic.amber{background:var(--amber-bg);color:var(--amber-ic)}.ic.red{background:var(--red-bg);color:var(--red-ic)}.ic.violet{background:var(--violet-bg);color:var(--violet-ic)}
+.tile>span{display:flex;align-items:center;gap:10px}
+.tiles.k4 .tile.tn-blue{background:color-mix(in srgb,var(--blue-bg) 55%,transparent)}.tiles.k4 .tile.tn-green{background:color-mix(in srgb,var(--green-bg) 55%,transparent)}.tiles.k4 .tile.tn-violet{background:color-mix(in srgb,var(--violet-bg) 55%,transparent)}.tiles.k4 .tile.tn-amber{background:color-mix(in srgb,var(--amber-bg) 55%,transparent)}
+.tn-blue .ic,.tn-green .ic,.tn-violet .ic,.tn-amber .ic{background:var(--card)}
+.att3 .card.tn-amber{background:color-mix(in srgb,var(--amber-bg) 50%,var(--card));border-color:color-mix(in srgb,var(--amber-ic) 18%,var(--line))}
+.att3 .card.tn-red{background:color-mix(in srgb,var(--red-bg) 50%,var(--card));border-color:color-mix(in srgb,var(--red-ic) 18%,var(--line))}
+.att3 .card.tn-violet{background:color-mix(in srgb,var(--violet-bg) 50%,var(--card));border-color:color-mix(in srgb,var(--violet-ic) 18%,var(--line))}
+.att3 .card .row{border-top-color:color-mix(in srgb,var(--line) 80%,transparent)}
+.att3 h3 .ic{width:28px;height:28px;background:var(--card)}
+.tag.g{background:var(--green-bg);color:var(--green-ic)}.tag.a{background:var(--amber-bg);color:var(--amber-ic)}
+.pill{display:inline-block;font-size:12.5px;font-weight:600;padding:2px 9px;border-radius:999px}.pill.a{background:var(--amber-bg);color:var(--amber-ic)}.pill.r{background:var(--red-bg);color:var(--red-ic)}
+.chips2 span{background:var(--card)!important;color:var(--violet-ic)!important;border:1px solid color-mix(in srgb,var(--violet-ic) 25%,transparent)}
+.tag.r{background:var(--red-bg);color:var(--red-ic)}
 /* login */
 body.lgm .side,body.lgm .top,body.lgm .banner{display:none!important}
 body.lgm .app{display:block}body.lgm main{padding:0;max-width:none}
@@ -265,11 +283,47 @@ function pRates(wb){const items=[],iss=[];let id=0;
   const noc=items.filter(x=>!x.it.cash).length;if(noc)iss.push(`${noc} items have no cash price yet.`);
   return{data:items,iss,sum:`${items.length} items in ${new Set(items.map(x=>x.it.c)).size} tables`}}
 
+// ---------- sample data (shown until real files are uploaded) ----------
+function makeSample(){let sd=20261209;const rnd=()=>(sd=sd*16807%2147483647)/2147483647,pick=a=>a[Math.floor(rnd()*a.length)];
+  const A1=['Maa Kamakhya','Shree Ganesh','Brahmaputra','Lakshmi','Sai','Om','New','Royal','Bright','Star','Jyoti','Prakash','Sunrise','City','Modern','Kiran','Deep','Shiv','Durga','Ananda','Bharat','Global','Unique','Raj','Sagar','Krishna','Balaji','Mahalaxmi','Annapurna','Pragati'];
+  const A2=['Electricals','Electric Co.','Traders','Enterprise','Lighting','Hardware','Agencies','Electronics','Power House','Light House','Sales','Distributors'];
+  const AR=['GANESHGURI','AT ROAD','SIX MILE','HATIGAON','BELTOLA','MALIGAON','ULUBARI','KAHILIPARA','FANCY BAZAAR','PALTAN BAZAAR','ZOO ROAD','CHANDMARI','DISPUR','KHANAPARA','JALUKBARI','BHANGAGARH','NARENGI','LOKHRA','ADABARI','AMINGAON','NAGAON','TEZPUR','MANGALDAI','RANGIA'];
+  const S=KNOWN,home={};S.forEach((x,i)=>home[x]=[AR[(i*3)%AR.length],AR[(i*3+1)%AR.length],AR[(i*3+2)%AR.length]]);
+  const used=new Set(),master=[],outs=[];
+  for(let i=0;i<140;i++){let n,g=0;do{n=pick(A1)+' '+pick(A2);g++}while(used.has(n)&&g<50);if(used.has(n))continue;used.add(n);
+    const sm=S[Math.floor(rnd()*S.length)],a=rnd()<.85?pick(home[sm]):pick(AR),l=rnd()<.45?pick([50000,100000,150000,200000,300000,500000]):0;
+    let o=rnd()<.18?0:Math.round(Math.exp(9.4+rnd()*4.4)/10)*10;if(o>2500000)o=Math.round(o/3/10)*10;if(l&&rnd()<.35)o=Math.round(l*(1.05+rnd()*.9)/10)*10;
+    master.push({n,s:sm,a,l,o});if(rnd()<.05)outs.push({n,dr:0,cr:Math.round(2000+rnd()*40000)});else if(o)outs.push({n,dr:o,cr:0})}
+  const NEW=['Jyoti Light House (Tezpur)','Pragati Hardware (Nagaon)','Om Sai Electricals New','Unique Power House (Rangia)'];
+  for(const n of NEW)outs.push({n,dr:Math.round((5000+rnd()*90000)/10)*10,cr:0});
+  const now=new Date(),y=now.getFullYear(),m=now.getMonth(),last=new Date(y,m,0).getDate(),rcpt=[],AC=['Union Bank of India','State Bank of India','Cash','HDFC Bank'];let vno=4101;
+  for(let d=1;d<=last;d++){const dd=new Date(y,m-1,d);if(dd.getDay()===0)continue;const k=4+Math.floor(rnd()*8);for(let j=0;j<k;j++){const p=rnd()<.07?pick(NEW):pick(master).n;rcpt.push({d:iso(dd),no:String(vno++),p,a:Math.round((3000+Math.exp(8.6+rnd()*3.6))/10)*10,ac:pick(AC)})}}
+  for(let d=1;d<now.getDate();d++){const dd=new Date(y,m,d);if(dd.getDay()===0)continue;const k=3+Math.floor(rnd()*7);for(let j=0;j<k;j++)rcpt.push({d:iso(dd),no:String(vno++),p:pick(master).n,a:Math.round((1500+Math.exp(7.4+rnd()*3.9))/10)*10,ac:pick(AC)})}
+  const RT=[['Ceiling fan',[['AirFlo 1200mm','Brown / White',1380],['AirFlo 900mm','Brown / White',1460],['Silent Pro BLDC 1200mm','Matt Black',3290],['Deco Glide 1200mm','Antique Copper',2340]]],
+    ['Wall fan',[['WindMax 300mm','White',2105],['WindMax 400mm','White / Black',2170]]],['Pedestal fan',[['TurboStand 400mm','Black',2580]]],['Exhaust fan',[['FreshAir 150mm','',800],['FreshAir 225mm','',1130]]],
+    ['Geyser',[['InstaHot 3L','',2620],['HeatWave 6L','5 star',4950],['HeatWave 10L','5 star',5350],['HeatWave 15L','5 star',5830],['HeatWave 25L','5 star',6770]]],
+    ['Pumps',[['AquaFlow 0.5HP','',2490],['AquaFlow 1HP','',3130],['Openwell 1HP','',7150]]],['Room heater',[['WarmRoom Quartz 800W','',1140],['WarmRoom Halogen 1200W','',2020],['Oil Radiator 9 fin','',9560]]],
+    ['Lighting',[['LED Batten 20W','Cool white',210],['LED Bulb 9W','Cool white',72],['Panel Light 15W','Round',340]]]];
+  const rates=[];let ri=0;for(const[c,its]of RT)for(const[n,v,pp]of its){const cash=Math.round(pp*(.985+rnd()*.03));rates.push({i:ri++,c,sh:c,n,v,mrp:Math.round(pp*1.85/10)*10-1,cash,p15:Math.round(cash*1.01),p30:Math.round(cash*1.02),p60:Math.round(cash*1.04),p6p:Math.round(cash*1.062),inv:0,pp,pd:iso(now)})}
+  const visits=[],att=[],log=[],td=iso(now);
+  for(let back=6;back>=0;back--){const dd=new Date(y,m,now.getDate()-back);if(dd.getDay()===0)continue;const dk=iso(dd);
+    S.forEach((sm,si)=>{if(back===0&&si%3===2)return;const h=9+Math.floor(rnd()*2),mi=Math.floor(rnd()*55);const t=new Date(dd);t.setHours(h,mi,0,0);att.push({id:sm+'_'+dk,s:sm,d:dk,t:t.toISOString()});log.unshift({u:cap(sm),r:'salesman',s:sm,t:t.toISOString(),dev:'Android phone'});
+      const mine=master.filter(p=>p.s===sm&&p.o>0),k=back===0?Math.floor(rnd()*3):2+Math.floor(rnd()*4);
+      for(let j=0;j<k&&mine.length;j++){const p=pick(mine),r=rnd(),vt=new Date(t);vt.setHours(h+1+j*1.5,Math.floor(rnd()*59));const o=r<.3?OUT[0]:r<.62?OUT[1]:r<.88?OUT[2]:OUT[3];const v={id:'s'+visits.length,p:p.n,s:sm,by:'',t:vt.toISOString(),d:dk,o,note:''};
+        if(o===OUT[0])v.amt=Math.round(p.o*(.2+rnd()*.5)/100)*100;if(o===OUT[1]){v.amt=Math.round(p.o*(.3+rnd()*.7)/100)*100;const due=new Date(dd);due.setDate(due.getDate()+1+Math.floor(rnd()*7));v.on=iso(due)}visits.push(v)}})}
+  const mlog=new Date(now);mlog.setHours(9,40,0,0);log.unshift({u:'Manager',r:'manager',s:'',t:mlog.toISOString(),dev:'Computer'});
+  const meta={master:{at:now.toISOString()},outs:{at:now.toISOString(),asOf:td},rates:{at:now.toISOString()},rp:[{id:'sample',from:iso(new Date(y,m-1,1)),to:td,n:1,at:now.toISOString()}]};
+  return{meta,master,outs,rcpt,rates,visits,att,log,ov:{},amap:{}}}
+const SAMPLE_KEYS=['meta','master','outs','rcpt','rates','visits','att','log','ov','amap'];
+function useSample(){if(D.master.length||D.sample)return;Object.assign(D,makeSample());D.sample=true;B=book()}
+function clearSample(){if(!D.sample)return;Object.assign(D,{meta:{},master:[],outs:null,rcpt:[],rates:[],visits:[],att:[],log:[],ov:{},amap:{}});D.sample=false;B=book()}
+
 // ---------- storage ----------
 const chunk=(a,n)=>{const o=[];for(let i=0;i<a.length;i+=n)o.push(a.slice(i,i+n));return o.length?o:[[]]};
-async function put(path,obj){if(st.local)return;await st.db.doc(path).set(obj)}
+async function put(path,obj){if(st.local||D.sample)return;await st.db.doc(path).set(obj)}
 async function del(path){if(st.local)return;await st.db.doc(path).delete()}
 async function publish(kind,res,prog){
+  if(D.sample)clearSample();
   const now=new Date().toISOString(),meta={...D.meta};
   if(kind==='master'){const c=chunk(res.data,150);for(let i=0;i<c.length;i++){prog(i,c.length);await put('master/m'+i,{rows:c[i]})}for(let i=c.length;i<(meta.mc||0);i++)await del('master/m'+i);meta.mc=c.length;meta.master={at:now};D.master=res.data}
   if(kind==='outs'){const c=chunk(res.data,200);for(let i=0;i<c.length;i++){prog(i,c.length);await put('outs/o'+i,{rows:c[i]})}for(let i=c.length;i<(meta.oc||0);i++)await del('outs/o'+i);meta.oc=c.length;meta.outs={at:now,asOf:res.asOf};D.outs=res.data}
@@ -285,17 +339,18 @@ async function publish(kind,res,prog){
 // ---------- device-only storage (demo mode) ----------
 const LK=['meta','master','outs','rcpt','rates','ov','amap','visits','att','pins','log'];
 function loadLocal(){try{const j=JSON.parse(localStorage.getItem('at_demo')||'null');if(j){for(const k of LK)if(j[k]!==undefined)D[k]=j[k];B=book()}}catch(e){}}
-let lsT;function saveLocal(){if(!st.local)return;clearTimeout(lsT);lsT=setTimeout(()=>{try{const o={};for(const k of LK)o[k]=D[k];localStorage.setItem('at_demo',JSON.stringify(o))}catch(e){}},400)}
+let lsT;function saveLocal(){if(!st.local||D.sample)return;clearTimeout(lsT);lsT=setTimeout(()=>{try{const o={};for(const k of LK)o[k]=D[k];localStorage.setItem('at_demo',JSON.stringify(o))}catch(e){}},400)}
 
 // ---------- load from db ----------
 async function boot(){
   show();
-  loadLocal();const t=setTimeout(()=>{if(st.local)banner('Demo mode: data stays on this device only and is not shared with other phones.')},4000);
+  loadLocal();useSample();const t=setTimeout(()=>{if(st.local)banner('Demo mode: data stays on this device only and is not shared with other phones.')},4000);
   let db=null,user=null;try{[db,user]=await Promise.all([window.claude?.use?.('db'),window.claude?.use?.('user')])}catch(e){}
   if(!db){clearTimeout(t);banner('Demo mode: data stays on this device only and is not shared with other phones.');return}
   clearTimeout(t);st.db=db;st.user=user;st.local=false;banner('');
   st.admin=(await user?.isOwner?.())??false;st.editor=(await user?.canEdit?.())??false;st.uid=user?(await user.id()):null;st.view='';
-  const coll=(name,fn)=>db.collection(name).onSnapshot(s=>{fn(s.docs);B=book();show()},()=>{});
+  const DK=new Set(['book','master','outs','rcpt','rates','assign','visits','att']);
+  const coll=(name,fn)=>db.collection(name).onSnapshot(s=>{if(D.sample&&DK.has(name)){if(!s.docs.length)return;if(name==='master'||name==='outs')clearSample();else return}fn(s.docs);B=book();show()},()=>{});
   const rows=docs=>docs.sort((a,b)=>a.id.localeCompare(b.id,undefined,{numeric:true})).flatMap(d=>d.data().rows||[]);
   coll('book',d=>{const m=d.find(x=>x.id==='meta');D.meta=m?{...m.data()}:{}});
   coll('master',d=>{D.master=rows(d)});coll('outs',d=>{D.outs=d.length?rows(d):null});coll('rcpt',d=>{D.rcpt=rows(d)});coll('rates',d=>{D.rates=rows(d)});
@@ -335,6 +390,8 @@ async function signIn(){const u=users().find(x=>x.k===lg.u);if(!u)return;const p
 function signOut(){sess=null;try{sessionStorage.removeItem('at_sess')}catch(e){}show()}
 
 // ---------- screens ----------
+const IC2={"wallet": "<rect x=\"2.5\" y=\"6\" width=\"19\" height=\"13\" rx=\"2\"/><path d=\"M2.5 10h19M16 15h2\"/>", "down": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v10M8 13l4 4 4-4\"/>", "pin": "<path d=\"M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z\"/><circle cx=\"12\" cy=\"9.5\" r=\"2.5\"/>", "clock": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3 2\"/>", "cal": "<rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M3 10h18M8 3v4M16 3v4\"/>", "alert": "<path d=\"M12 3 2 20h20z\"/><path d=\"M12 10v4M12 17h.01\"/>", "user": "<circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21c0-4 4-6 8-6s8 2 8 6\"/>", "file": "<path d=\"M14 3H6v18h12V7z\"/><path d=\"M14 3v4h4M9 13h6M9 17h6\"/>"};
+const ic=(n,c)=>`<span class="ic ${c}" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${IC2[n]}</svg></span>`;
 const ICO={"dash": "<path d=\"M4 20V10M10 20V4M16 20v-7M22 20H2\"/>", "today": "<rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M3 10h18M8 3v4M16 3v4\"/>", "visits": "<path d=\"M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z\"/><circle cx=\"12\" cy=\"9.5\" r=\"2.5\"/>", "outs": "<rect x=\"2.5\" y=\"6\" width=\"19\" height=\"13\" rx=\"2\"/><path d=\"M2.5 10h19M16 15h2\"/>", "rcpt": "<path d=\"M6 3h12v18l-3-2-3 2-3-2-3 2z\"/><path d=\"M9 8h6M9 12h6\"/>", "rates": "<path d=\"M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z\"/><circle cx=\"7.5\" cy=\"7.5\" r=\"1.5\"/>", "setup": "<path d=\"M12 16V4M7 9l5-5 5 5M4 20h16\"/>"};
 const tabs=()=>role()==='manager'?[['setup','Upload data']]:[...(A()&&!st.view?[['dash','<span class="tl">Dashboard</span><span class="ts">Home</span>']]:[]),['today','Today'],['visits','Visits'],['outs','<span class="tl">Outstanding</span><span class="ts">Dues</span>'],['rcpt','Receipts'],['rates','Rates'],...(boss()&&!st.view?[['setup','Setup']]:[])];
 function show(){
@@ -346,7 +403,7 @@ function show(){
   if(st.view&&(st.tab==='setup'||st.tab==='dash'))st.tab='today';if(!boss()&&st.tab==='setup'||!A()&&st.tab==='dash')st.tab='today';if(role()==='manager')st.tab='setup';
   $('vw').hidden=!A();if(A()){const ss=salesmen();$('who').innerHTML=`<option value="">Admin</option>`+ss.map(s=>`<option${s===st.view?' selected':''}>${esc(s)}</option>`).join('')}
   const mo=D.meta.outs;$('asof').innerHTML=mo?`Data as of <b>${esc(dshow(mo.asOf)||'—')}</b><span class="upl"> · uploaded ${esc(new Date(mo.at).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}))}</span>`:'No outstanding uploaded yet';
-  const old=mo&&mo.asOf&&days(mo.asOf,today())>1;$('fresh').classList.toggle('old',!!old||!mo);if(old&&!$('bant').textContent.startsWith('Demo mode'))banner(`Outstanding is ${days(mo.asOf,today())} days old. Payments made since then are not shown.`);
+  const old=mo&&mo.asOf&&days(mo.asOf,today())>1;$('fresh').classList.toggle('old',!!old||!mo);const SM='Sample data: invented parties and amounts so you can see the app working. Upload your files in Setup to replace them.';if(D.sample)banner(SM);else if($('bant').textContent===SM)banner(st.local?'Demo mode: data stays on this device only and is not shared with other phones.':'');if(!D.sample&&old&&!$('bant').textContent.startsWith('Demo mode'))banner(`Outstanding is ${days(mo.asOf,today())} days old. Payments made since then are not shown.`);
   $('nav').innerHTML=tabs().map(([k,n])=>`<button data-tab="${k}"${k===st.tab?' aria-current="page"':''}${A()&&!st.view&&(k==='today'||k==='visits')?' class="dsk"':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k]||''}</svg><span>${n}</span></button>`).join('');
   $('main').innerHTML=({dash,today:todayScr,visits,outs,rcpt,rates,setup})[st.tab]();
 }
@@ -357,7 +414,7 @@ function plan(){const s=me(),t=today(),pr=new Map(promises().map(v=>[K(v.p),v]))
     if(v){if(v.on<=t)sc+=100;else sc=-1}return{...p,sc,v,lv}}).filter(p=>p.sc>0).sort((a,b)=>b.sc-a.sc);
   const N=8,pick=[];while(pick.length<N&&c.length){const top=c.shift();pick.push(top);const same=c.filter(p=>p.a===top.a);for(const p of same){if(pick.length>=N)break;pick.push(p);c.splice(c.indexOf(p),1)}}
   return{pick,done:D.visits.filter(v=>v.d===t&&(!s||v.s===s))}}
-function why(p){if(p.v&&p.v.on<=today())return`<span class="red">Promised ${rs(p.v.amt||0)} for ${dshow(p.v.on)}</span>`;if(p.l&&p.net>p.l)return`<span class="red">${rs(p.net-p.l)} over credit limit</span>`;return p.lv?`Last visit ${dshow(p.lv)}`:'Not visited in the app yet'}
+function why(p){if(p.v&&p.v.on<=today())return`<span class="pill a">Promised ${rs(p.v.amt||0)} for ${dshow(p.v.on)}</span>`;if(p.l&&p.net>p.l)return`<span class="pill r">${rs(p.net-p.l)} over credit limit</span>`;return p.lv?`Last visit ${dshow(p.lv)}`:'Not visited in the app yet'}
 function todayScr(){
   const s=me();if(!s&&boss())return teamDay();const nd=noData();if(nd)return nd;
   const{pick,done}=plan(),my=mine(),t=today(),att=D.att.find(a=>a.s===s&&a.d===t),due=promises().filter(v=>v.s===s&&v.on<=t);
@@ -382,16 +439,16 @@ function outs(){const nd=noData();if(nd)return`<h2>Outstanding</h2>`+nd;const s=
   const by=ss.map(x=>[x||'Not assigned',sum(B.parties.filter(p=>p.s===x),p=>Math.max(0,p.net))]).filter(x=>x[1]>0),mx=Math.max(1,...by.map(x=>x[1]));
   const list=ps.filter(p=>p.net!==0&&(!q||K(p.n).includes(q)||K(p.a).includes(q))&&(!st.os||p.s===st.os)).sort((a,b)=>b.net-a.net);
   return`<h2>${rs(owe)} owed</h2><p class="sm">${adv?rs(adv)+' paid in advance by some parties. ':''}${ps.filter(p=>p.l&&p.net>p.l).length} parties over credit limit.</p>
-  ${s?'':`<div class="bars" style="margin-top:12px">${by.map(([n,v])=>`<div class="row"><b>${esc(n)}</b><div class="meter" style="width:${v/mx*100}%"></div><span class="num nw">${rs(v)}</span></div>`).join('')}</div>`}
+  ${s?'':`<div class="bars" style="margin-top:12px">${by.map(([n,v])=>`<div class="row"><b>${esc(tc(n))}</b><div class="meter" style="width:${v/mx*100}%"></div><span class="num nw">${rs(v)}</span></div>`).join('')}</div>`}
   <div class="bar"><input id="q" type="search" placeholder="Search party or area" value="${esc(st.q)}" style="flex:1;max-width:420px" aria-label="Search party or area">${s?'':`<select id="os" aria-label="Salesman"><option value="">All salesmen</option>${salesmen().map(x=>`<option${x===st.os?' selected':''}>${esc(x)}</option>`).join('')}</select>`}</div>
-  ${list.slice(0,300).map(p=>`<div class="row"><div><h3>${esc(tc(p.n))}${p.l&&p.net>p.l?'<span class="tag r">Over limit</span>':''}${p.net<0?'<span class="tag">Advance</span>':''}</h3><p class="sm">${esc(tc(p.a)||'No area')}${s?'':', '+esc(tc(p.s)||'Not assigned')}${p.l?', limit '+rs(p.l):''}</p></div><b class="num nw">${rs(Math.abs(p.net))}</b></div>`).join('')||'<p class="empty">No parties match.</p>'}${list.length>300?`<p class="sm">Showing 300 of ${list.length}. Search to narrow.</p>`:''}`}
+  ${list.slice(0,300).map(p=>`<div class="row"><div><h3>${esc(tc(p.n))}${p.l&&p.net>p.l?'<span class="tag r">Over limit</span>':''}${p.net<0?'<span class="tag g">Advance</span>':''}</h3><p class="sm">${esc(tc(p.a)||'No area')}${s?'':', '+esc(tc(p.s)||'Not assigned')}${p.l?', limit '+rs(p.l):''}</p></div><b class="num nw">${rs(Math.abs(p.net))}</b></div>`).join('')||'<p class="empty">No parties match.</p>'}${list.length>300?`<p class="sm">Showing 300 of ${list.length}. Search to narrow.</p>`:''}`}
 function rcpt(){if(!D.rcpt.length)return`<h2>Receipts</h2><p class="empty">${boss()?'Upload a Receipt Register in Setup.':'No receipts uploaded yet.'}</p>`;
   const months=[...new Set(D.rcpt.map(r=>r.d?.slice(0,7)).filter(Boolean))].sort().reverse();if(!st.rm||!months.includes(st.rm))st.rm=months[0];
   const s=me(),sl=p=>B.idx.get(B.res(p))?.s||'',l=D.rcpt.filter(r=>r.d?.startsWith(st.rm)).map(r=>({...r,s:sl(r.p)})).filter(r=>!s||r.s===s);
   const ss=s?[s]:[...salesmen(),''],by=ss.map(x=>[x||'Not assigned',sum(l.filter(r=>r.s===x),r=>r.a)]).filter(x=>x[1]>0),mx=Math.max(1,...by.map(x=>x[1]));
   const rp=(D.meta.rp||[]).filter(p=>p.from.slice(0,7)<=st.rm&&p.to.slice(0,7)>=st.rm).map(p=>dshow(p.from)+' to '+dshow(p.to)).join(', ');
   return`<div class="bar" style="margin-top:0"><div><h2>${rs(sum(l,r=>r.a))} received</h2><p class="sm">Covers ${esc(rp)}. Credited to the salesman who holds the party.</p></div><select id="rm" aria-label="Month">${months.map(m=>`<option value="${m}"${m===st.rm?' selected':''}>${pd(m+'-01').toLocaleDateString('en-IN',{month:'long',year:'numeric'})}</option>`).join('')}</select></div>
-  <div class="bars">${by.map(([n,v])=>`<div class="row"><b>${esc(n)}</b><div class="meter" style="width:${v/mx*100}%"></div><span class="num nw">${rs(v)}</span></div>`).join('')}</div>
+  <div class="bars">${by.map(([n,v])=>`<div class="row"><b>${esc(tc(n))}</b><div class="meter g" style="width:${v/mx*100}%"></div><span class="num nw">${rs(v)}</span></div>`).join('')}</div>
   <div class="bar"><h2>Each receipt</h2></div>${l.sort((a,b)=>a.d<b.d?1:-1).slice(0,300).map(r=>`<div class="row"><div><h3>${esc(tc(r.p))}</h3><p class="sm">${dshow(r.d)}, ${esc(r.ac)}, no. ${esc(r.no)}${s?'':', '+esc(tc(r.s)||'Not assigned')}</p></div><b class="num nw">${rs(r.a)}</b></div>`).join('')}`}
 function rates(){if(!D.rates.length)return`<h2>Rate list</h2><p class="empty">${boss()?'Upload the rate list in Setup.':'No rate list uploaded yet.'}</p>`;
   const cats=[...new Set(D.rates.map(r=>r.c))],q=K(st.q2||''),own=A()&&!st.view;
@@ -399,14 +456,14 @@ function rates(){if(!D.rates.length)return`<h2>Rate list</h2><p class="empty">${
   return`<h2>Rate list</h2><p class="sm">Uploaded ${D.meta.rates?new Date(D.meta.rates.at).toLocaleDateString('en-IN',{day:'numeric',month:'short'}):''}. Invoice price is what we pay. Selling price goes up with the party's credit period.</p>
   <div class="bar"><input id="q2" type="search" placeholder="Search product" value="${esc(st.q2||'')}" style="flex:1;max-width:420px" aria-label="Search product"></div>
   <div class="chips"><button data-cat="" aria-pressed="${!st.cat}">All</button>${cats.map(x=>`<button data-cat="${esc(x)}" aria-pressed="${x===st.cat}">${esc(x)}</button>`).join('')}</div>
-  <div class="scroll" style="margin-top:12px"><table><thead><tr><th>Product</th><th>MRP</th><th>Invoice price</th><th>Cash</th><th>15 days</th><th>30 days</th><th>60 days</th><th>60+ days</th></tr></thead><tbody>${l.map(r=>`<tr><td><b>${esc(tc(r.n))}</b>${r.v?`<br><span class="sm">${esc(r.v)}</span>`:''}</td><td class="num">${c(r.mrp)}</td><td class="num">${c(r.pp||D.cost[r.i]?.[0])}</td><td class="num"><b>${c(r.cash)}</b></td><td class="num">${c(r.p15)}</td><td class="num">${c(r.p30)}</td><td class="num">${c(r.p60)}</td><td class="num">${c(r.p6p)}</td></tr>`).join('')}</tbody></table></div>`}
+  <div class="scroll" style="margin-top:12px"><table><thead><tr><th>Product</th><th>MRP</th><th>Invoice price</th><th>Cash</th><th>15 days</th><th>30 days</th><th>60 days</th><th>60+ days</th></tr></thead><tbody>${l.map(r=>`<tr><td><b>${esc(r.n)}</b>${r.v?`<br><span class="sm">${esc(r.v)}</span>`:''}</td><td class="num">${c(r.mrp)}</td><td class="num">${c(r.pp||D.cost[r.i]?.[0])}</td><td class="num"><b>${c(r.cash)}</b></td><td class="num">${c(r.p15)}</td><td class="num">${c(r.p30)}</td><td class="num">${c(r.p60)}</td><td class="num">${c(r.p6p)}</td></tr>`).join('')}</tbody></table></div>`}
 
 // ---------- setup ----------
 const UP=[['master','Party sheet','Your Excel with PARTY LIST, VISITORS (salesman), PLACE (area) and LIMIT. Upload when parties or salesmen change.'],['outs','Outstanding','Tally Group Summary of Sundry Debtors, exported to Excel. Upload daily.'],['rcpt','Receipts','Tally Receipt Register exported to Excel. Re-uploading the same period replaces it.'],['rates','Rate list','Monthly rate list workbook. Upload whenever prices change.']];
 function setup(){const sb=[['up','Upload'],['new','New parties'],['area','Areas'],...(A()?[['team','Team'],['log','Sign-in log']]:[])];if(!A()&&(st.sub==='team'||st.sub==='log'))st.sub='up';
   return`<div class="chips" style="margin-bottom:16px">${sb.map(([k,n])=>`<button data-sub="${k}" aria-pressed="${k===st.sub}">${n}${k==='new'&&unmatched().length?` (${unmatched().length})`:''}${k==='team'&&pendingJoin().length?` (${pendingJoin().length})`:''}</button>`).join('')}</div>`+({up:sUp,new:sNew,area:sArea,team:sTeam,log:sLog})[st.sub]()}
 function sUp(){const at=k=>{const m=k==='rcpt'?(D.meta.rp||[]).slice(-1)[0]:D.meta[k];return m?.at?'Last uploaded '+new Date(m.at).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'Not uploaded yet'};
-  return`<h2>Upload files</h2><p class="sm" style="margin:4px 0 14px">Files are read on this phone or computer. Only the figures the app needs are saved. Nothing is sent to Tally.</p><div class="cards">${UP.map(([k,n,d])=>{const u=st.up[k];return`<div class="card"><h3>${n}</h3><p class="sm">${d}</p><p class="sm">${at(k)}</p><input type="file" id="f_${k}" accept=".xlsx,.xlsm,.xls" aria-label="Choose ${n} file">
+  return`<h2>Upload files</h2><p class="sm" style="margin:4px 0 14px">Files are read on this phone or computer. Only the figures the app needs are saved. Nothing is sent to Tally.</p><div class="cards">${UP.map(([k,n,d])=>{const u=st.up[k];return`<div class="card"><h3 style="display:flex;align-items:center;gap:10px">${ic('file',{master:'blue',outs:'amber',rcpt:'green',rates:'violet'}[k])}${n}</h3><p class="sm">${d}</p><p class="sm">${at(k)}</p><input type="file" id="f_${k}" accept=".xlsx,.xlsm,.xls" aria-label="Choose ${n} file">
   ${u?.err?`<p class="red">${esc(u.err)}</p>`:''}${u?.res?`<p><b>${esc(u.res.sum)}</b></p>${u.res.iss.length?`<ul class="iss">${u.res.iss.map(i=>`<li>${esc(i)}</li>`).join('')}</ul>`:''}<button class="pri" data-pub="${k}">${u.busy?esc(u.busy):'Save for the team'}</button>`:''}</div>`}).join('')}</div>`}
 function unmatched(){const amt=new Map();
   if(D.outs)for(const o of D.outs){const k=B.res(o.n);if(Math.abs(o.dr-o.cr)>0)amt.set(k,{n:o.n,o:o.dr-o.cr,r:0})}
@@ -460,23 +517,23 @@ function dash(){const nd=noData();if(nd)return`<h2>Dashboard</h2>`+nd;const ss=s
   const rec=sum(rm,r=>r.a),openP=promises().length,notIn=ss.filter(x=>!att.some(a=>a.s===x));
   const dueP=promises().filter(v=>v.on<=t).sort((a,b)=>a.on<b.on?-1:1),overTop=P.filter(p=>over(p)>0).sort((a,b)=>over(b)-over(a)).slice(0,5),un=unmatched(),unR=sum(un,x=>x.r);
   const attn=`<div class="bar"><h2>Needs attention today</h2><span class="acts"><button class="lnk" data-tab="today">Team today</button><button class="lnk" data-tab="visits">All visits</button></span></div>
-  <div class="att3"><section class="card"><h3>Payment promises due <span class="tag${dueP.length?' r':''}">${dueP.length}</span></h3>${dueP.slice(0,5).map(v=>`<div class="row"><div><b>${esc(tc(v.p))}</b><p class="sm">${esc(tc(v.s))}, ${v.on<t?'missed '+dshow(v.on):'due today'}</p></div><b class="num nw">${cr(v.amt||0)}</b></div>`).join('')||'<p class="sm">No promises due. They appear here when a salesman records one.</p>'}</section>
-  <section class="card"><h3>Furthest over credit limit</h3>${overTop.map(p=>`<div class="row"><div><b>${esc(tc(p.n))}</b><p class="sm">${esc(tc(p.s)||'Not assigned')}, limit ${cr(p.l)}</p></div><b class="num nw red">+${cr(over(p))}</b></div>`).join('')||'<p class="sm">No party is over its limit.</p>'}</section>
-  <section class="card"><h3>Not checked in yet <span class="tag${notIn.length?' r':''}">${notIn.length}</span></h3>${notIn.length?`<div class="chips2">${notIn.map(x=>`<span>${esc(tc(x))}</span>`).join('')}</div>`:'<p class="sm">Everyone has checked in.</p>'}${un.length?`<div class="warn"><b>${un.length} parties have no salesman.</b> ${cr(unR)} of receipts counts for nobody. <button class="lnk" data-tab="setup" data-gosub="new">Assign them</button></div>`:''}</section></div>`;
+  <div class="att3"><section class="card tn-amber"><h3>${ic('cal','amber')}Payment promises due <span class="tag${dueP.length?' r':''}">${dueP.length}</span></h3>${dueP.slice(0,5).map(v=>`<div class="row"><div><b>${esc(tc(v.p))}</b><p class="sm">${esc(tc(v.s))}, ${v.on<t?'missed '+dshow(v.on):'due today'}</p></div><b class="num nw">${cr(v.amt||0)}</b></div>`).join('')||'<p class="sm">No promises due. They appear here when a salesman records one.</p>'}</section>
+  <section class="card tn-red"><h3>${ic('alert','red')}Furthest over credit limit</h3>${overTop.map(p=>`<div class="row"><div><b>${esc(tc(p.n))}</b><p class="sm">${esc(tc(p.s)||'Not assigned')}, limit ${cr(p.l)}</p></div><b class="num nw red">+${cr(over(p))}</b></div>`).join('')||'<p class="sm">No party is over its limit.</p>'}</section>
+  <section class="card tn-violet"><h3>${ic('user','violet')}Not checked in yet <span class="tag${notIn.length?' r':''}">${notIn.length}</span></h3>${notIn.length?`<div class="chips2">${notIn.map(x=>`<span>${esc(tc(x))}</span>`).join('')}</div>`:'<p class="sm">Everyone has checked in.</p>'}${un.length?`<div class="warn"><b>${un.length} parties have no salesman.</b> ${cr(unR)} of receipts counts for nobody. <button class="lnk" data-tab="setup" data-gosub="new">Assign them</button></div>`:''}</section></div>`;
   return`<div class="ph"><div><h1>${cr(owe)} owed to Anurag Traders</h1><p class="sm">${cr(ovr)} of it, ${owe?Math.round(ovr/owe*100):0}%, is above parties' credit limits.</p></div></div>
-  <div class="tiles k4"><div class="tile wide"><span>Total outstanding</span><b>${cr(owe)}</b><div class="share" data-tip="Within limits: ${rs(owe-ovr)}&#10;Above limits: ${rs(ovr)}"><i style="flex:${owe-ovr};background:var(--k0)"></i><i style="flex:${ovr};background:var(--k1)"></i></div><em>${rs(owe)} · <i class="dot" style="background:var(--k0)"></i>within limits <i class="dot" style="background:var(--k1)"></i>above limits</em></div>
-  <div class="tile"><span>Received in ${esc(rmt)||'—'}</span><b>${cr(rec)}</b><em>${owe?Math.round(rec/owe*100):0}% of today's dues</em></div>
-  <div class="tile"><span>Visits, last 7 days</span><b>${vis.length}</b><em>${openP} payment promises open</em></div>
-  <div class="tile"><span>Checked in today</span><b>${att.length} of ${ss.length}</b><em>${notIn.length?'Not in: '+esc(notIn.slice(0,3).map(cap).join(', '))+(notIn.length>3?' +'+(notIn.length-3):''):'Everyone is in'}</em></div></div>
+  <div class="tiles k4"><div class="tile wide tn-blue"><span>${ic('wallet','blue')}Total outstanding</span><b>${cr(owe)}</b><div class="share" data-tip="Within limits: ${rs(owe-ovr)}&#10;Above limits: ${rs(ovr)}"><i style="flex:${owe-ovr};background:var(--k0)"></i><i style="flex:${ovr};background:var(--k1)"></i></div><em>${rs(owe)} · <i class="dot" style="background:var(--k0)"></i>within limits <i class="dot" style="background:var(--k1)"></i>above limits</em></div>
+  <div class="tile tn-green"><span>${ic('down','green')}Received in ${esc(rmt)||'—'}</span><b>${cr(rec)}</b><em>${owe?Math.round(rec/owe*100):0}% of today's dues</em></div>
+  <div class="tile tn-violet"><span>${ic('pin','violet')}Visits, last 7 days</span><b>${vis.length}</b><em>${openP} payment promises open</em></div>
+  <div class="tile tn-amber"><span>${ic('clock','amber')}Checked in today</span><b>${att.length} of ${ss.length}</b><em>${notIn.length?'Not in: '+esc(notIn.slice(0,3).map(cap).join(', '))+(notIn.length>3?' +'+(notIn.length-3):''):'Everyone is in'}</em></div></div>
   ${attn}
   <div class="bar"><h2>Breakdown</h2></div>
   <div class="dg">
   <section class="card"><h3>Outstanding by salesman</h3>${key(['Within limit','Above credit limit'])}${hbars(so,r=>cr(r.o),'k',['Within limit','Above limit'])}</section>
-  <section class="card"><h3>Received in ${esc(rmt)} by salesman</h3><p class="sm">Right column: received as a share of what their parties owe now.${unAss?` ${cr(unAss)} from parties with no salesman is left out.`:''}</p>${hbars(sr,r=>cr(r.v[0])+' · '+(r.o&&r.n!=='Not assigned'?Math.round(r.v[0]/r.o*100)+'%':'—'))}</section>
+  <section class="card"><h3>Received in ${esc(rmt)} by salesman</h3><p class="sm">Right column: received as a share of what their parties owe now.${unAss?` ${cr(unAss)} from parties with no salesman is left out.`:''}</p>${hbars(sr,r=>cr(r.v[0])+' · '+(r.o&&r.n!=='Not assigned'?Math.round(r.v[0]/r.o*100)+'%':'—'),'g')}</section>
   <section class="card"><h3>Visits in the last 7 days</h3>${key(OUT,'o')}${sv.some(r=>r.c)?hbars(sv.filter(r=>r.c),r=>r.c+' visits','o',OUT):'<p class="empty">No visits recorded yet.</p>'}</section>
-  <section class="card"><h3>Receipts by month</h3>${hbars(mt,r=>cr(r.v[0]))}<p class="sm">More months appear as you upload receipt registers.</p></section>
+  <section class="card"><h3>Receipts by month</h3>${hbars(mt,r=>cr(r.v[0]),'g')}<p class="sm">More months appear as you upload receipt registers.</p></section>
   <section class="card"><h3>Check-in times this week</h3><div class="scroll"><table><thead><tr><th>Salesman</th>${wk.map(d=>`<th>${pd(d).toLocaleDateString('en-IN',{weekday:'short'})}</th>`).join('')}</tr></thead><tbody>${ss.map(s=>`<tr><td>${esc(tc(s))}</td>${wk.map(d=>{const a=D.att.find(x=>x.s===s&&x.d===d);return`<td class="num">${a?esc(new Date(a.t).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'})):'<span class="sm">—</span>'}</td>`}).join('')}</tr>`).join('')}</tbody></table></div></section>
-  <section class="card"><h3>Top 10 areas by outstanding</h3>${hbars(ar,r=>cr(r.v[0]))}</section>
+  <section class="card"><h3>Top 10 areas by outstanding</h3>${hbars(ar,r=>cr(r.v[0]),'t')}</section>
   </div>
   <div class="bar"><h2>Parties owing the most</h2></div>${top.map(p=>`<div class="row"><div><h3>${esc(tc(p.n))}${over(p)?'<span class="tag r">Over limit</span>':''}</h3><p class="sm">${esc(tc(p.a)||'No area')}, ${esc(tc(p.s)||'Not assigned')}${p.l?', limit '+rs(p.l):''}</p></div><b class="num nw">${rs(p.net)}</b></div>`).join('')}`}
 
@@ -493,7 +550,7 @@ $('vf').onsubmit=async e=>{e.preventDefault();const n=$('vq').value.trim(),p=B.i
   const now=new Date(),v={p:p.n,s,by:st.uid||'',t:now.toISOString(),d:iso(now),o:st.vo,note:$('vn').value.trim().slice(0,300)};
   if(st.vo==='Promised payment'||st.vo==='Collected payment')v.amt=+$('va').value||0;if(st.vo==='Promised payment')v.on=$('vd').value;
   const id=iso(now).replace(/-/g,'')+'_'+Math.random().toString(36).slice(2,9);
-  try{await put('visits/'+id,v);if(st.local)D.visits.push({id,...v});$('dlg').close();show();say('Visit saved')}catch(err){say('Could not save. Check your connection and try again.')}};
+  try{await put('visits/'+id,v);if(st.local||D.sample)D.visits.push({id,...v});$('dlg').close();show();say('Visit saved')}catch(err){say('Could not save. Check your connection and try again.')}};
 
 document.addEventListener('keydown',e=>{if(sess||!lg.u)return;if(/^[0-9]$/.test(e.key))pinKey(e.key);else if(e.key==='Backspace')pinKey('del');else if(e.key==='Escape'){lg={u:null,p:'',err:''};show()}});
 // ---------- tooltip ----------
@@ -505,7 +562,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
   if(d.tab){st.tab=d.tab;if(d.gosub)st.sub=d.gosub;show();scrollTo(0,0)}else if(d.sub){st.sub=d.sub;show()}else if(d.cat!==undefined){st.cat=d.cat;show()}
   else if(d.view!==undefined){st.view=d.view;st.tab='today';show()}
   else if('visit'in d)openV(d.visit);
-  else if(d.in){const s=me(),t=today(),now=new Date();const id=(st.uid||s)+'_'+t;try{await put('att/'+id,{s,by:st.uid||'',d:t,t:now.toISOString()});if(st.local)D.att.push({id,s,d:t,t:now.toISOString()});show();say('Checked in')}catch(err){say('Could not check in. Try again.')}}
+  else if(d.in){const s=me(),t=today(),now=new Date();const id=(st.uid||s)+'_'+t;try{await put('att/'+id,{s,by:st.uid||'',d:t,t:now.toISOString()});if(st.local||D.sample)D.att.push({id,s,d:t,t:now.toISOString()});show();say('Checked in')}catch(err){say('Could not check in. Try again.')}}
   else if(d.pub){const u=st.up[d.pub];if(!u?.res||u.busy)return;u.busy='Saving…';show();try{await publish(d.pub,u.res,(i,n)=>{u.busy=`Saving ${i+1} of ${n}…`;b.textContent=u.busy});st.up[d.pub]=null;show();say('Saved for the team')}catch(err){u.busy='';u.err='Saving failed. Only the admin and managers shared as Editor can upload. '+(err.message||err);show()}}
   else if(d.alias){const ov={...D.ov,[d.alias]:{alias:d.to}};await saveMap('assign/ov',ov,()=>D.ov=ov);say('Merged')}
   else if(d.save){const s=document.querySelector(`[data-as="${CSS.escape(d.save)}"]`).value,a=K(document.querySelector(`[data-aa="${CSS.escape(d.save)}"]`).value);if(!s){say('Pick a salesman.');return}const ov={...D.ov,[d.save]:{s,a}};await saveMap('assign/ov',ov,()=>D.ov=ov);say('Assigned to '+s)}
