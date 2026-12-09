@@ -46,3 +46,14 @@ Shared data on the GitHub Pages version needs a database (planned).
 
 **This repository is public. Never commit party lists, outstanding, receipts, rate lists
 or any other business data.** `.gitignore` blocks Excel, CSV, XML and JSON files.
+
+## Pending receipts report
+
+Receipts > No payment this month. A party is pending when its OUTS. (debit balance from
+the latest outstanding upload, the same figure the party sheet's OUTS column holds) is
+strictly above ₹301 and no positive receipt is recorded in the selected month. Every party
+line of every receipt voucher counts, including continuation lines; vouchers are checked to
+balance. Salesmen are ordered by total receipts. Downloads (GitHub Pages version only):
+A4 PDF with one salesman per page, and an Excel file with salesman summary, pending
+parties, party receipt review, transactions with source rows, and period and checks.
+Downloads stay disabled until every paying party has a salesman.
