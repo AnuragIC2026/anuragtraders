@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Anurag Traders Field App</title>
+<meta name="claude:search" content="Field sales and collections web app for an electrical goods distributor. The admin uploads Excel exports from the accounts software; salesmen see their parties by area, a daily visit plan, outstanding, receipts, a rate list by credit term, record visits and payment promises, and check in for attendance. Clean light-grey dashboard with white cards, a left sidebar on computers and bottom tabs on phones, like a sales CRM or collection tracker.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* VOICE work tool: calm, dense, readable at a glance on a phone in the sun
+   IDEA a modern sales CRM: white cards on a cool grey desk, brand navy only for action and selection
+   PICTURE KPI row with the one number that matters first, then thin ranked bars with direct values
+   COLOUR grey desk, white cards, navy #004c86 for nav and buttons, chart blue slot, red only for over limit / TYPE Inter, tabular figures
+   LAYOUT computer: left sidebar + content; phone: logo bar on top, tabs at bottom, single column */
+:root{color-scheme:light dark;
+--bg:light-dark(#f3f5f8,#0b0f14);--card:light-dark(#ffffff,#141a21);--ink:light-dark(#101828,#e8edf3);--mute:light-dark(#5b6676,#9aa6b4);--faint:light-dark(#8a94a3,#6c7887);
+--line:light-dark(#e4e8ee,#232d39);--track:light-dark(#eef1f5,#1d2630);--brand:light-dark(#004c86,#2f7fc6);--brandtx:light-dark(#004c86,#7fb6e8);--soft:light-dark(#e8f0f8,#15273a);
+--red:light-dark(#d92d20,#f97066);--redsoft:light-dark(#fdecea,#3a1a18);--green:light-dark(#067647,#47cd89);--greensoft:light-dark(#e7f6ec,#11301f);
+--k0:light-dark(#257de0,#338ced);--k1:light-dark(#dc3c3d,#eb6263);--o0:light-dark(#257de0,#338ced);--o1:light-dark(#f47230,#e76624);--o2:light-dark(#00b894,#00a888);--o3:light-dark(#f2a600,#d28e05);
+--sh:0 1px 2px rgba(16,24,40,.05),0 1px 3px rgba(16,24,40,.06)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{margin:0;line-height:1.2;letter-spacing:-.015em}h1{font-size:26px;font-weight:700}h2{font-size:18px;font-weight:650}h3{font-size:15px;font-weight:600}p{margin:0}
+.sm{font-size:13px;color:var(--mute)}.red{color:var(--red)}.ok{color:var(--green)}.nw{white-space:nowrap}.num{font-variant-numeric:tabular-nums}
+button,select,input,textarea{font:500 15px/1.2 Inter,system-ui,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:9px 13px}
+input,select,textarea{font-size:16px}
+button{cursor:pointer;transition:background .15s,border-color .15s}button:hover{border-color:var(--faint)}
+.pri{background:var(--brand);color:#fff;border-color:var(--brand);font-weight:600}.pri:hover{filter:brightness(1.08);border-color:var(--brand)}
+.lnk{border:0;background:none;color:var(--brandtx);padding:6px 2px;min-height:36px;font-weight:600}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--brand) 45%,transparent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* shell */
+.app{display:grid;grid-template-columns:236px minmax(0,1fr);min-height:100vh}
+.side{background:var(--card);border-right:1px solid var(--line);position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:20px 14px}
+.brand{background:#fff;border-radius:10px;padding:8px 10px;margin-bottom:22px}.brand img{display:block;width:100%;max-width:190px;height:auto}
+#nav{display:flex;flex-direction:column;gap:2px}
+#nav button{display:flex;align-items:center;gap:12px;border:0;background:none;color:var(--mute);font-weight:500;text-align:left;padding:10px 12px;border-radius:10px}
+#nav button svg{width:20px;height:20px;flex:none}
+#nav button:hover{background:var(--track);color:var(--ink)}
+#nav button[aria-current=page]{background:var(--soft);color:var(--brandtx);font-weight:600}
+.side-foot{margin-top:auto;font-size:12px;color:var(--faint);padding:0 6px}
+.top{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:16px 28px;border-bottom:1px solid var(--line);background:var(--card)}
+.fresh{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--mute)}.fresh i{width:8px;height:8px;border-radius:50%;background:var(--green);flex:none}.fresh.old i{background:var(--red)}
+#vw{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute)}#vw select{min-height:38px;padding:6px 10px}
+@media(max-width:899px){.top{flex-wrap:nowrap}.upl{display:none}#vw .vl{display:none}#vw select{min-height:36px;max-width:150px}}
+.banner{background:var(--soft);color:var(--ink);font-size:13px;padding:9px 28px;border-bottom:1px solid var(--line)}
+main{padding:24px 28px 48px;max-width:1240px}
+.ts{display:none}
+@media(max-width:899px){
+ .app{display:block}
+ .side{position:sticky;top:0;z-index:6;height:auto;flex-direction:row;align-items:center;padding:8px 16px;border-right:0;border-bottom:1px solid var(--line)}
+ .brand{margin:0;padding:4px 6px}.brand img{height:30px;width:auto}
+ .side-foot{display:none}
+ #nav{position:fixed;z-index:7;left:0;right:0;bottom:0;flex-direction:row;gap:0;background:var(--card);border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom,0px))}
+ #nav button{flex:1;flex-direction:column;gap:3px;font-size:11px;padding:6px 2px;min-height:54px;justify-content:center;text-align:center;border-radius:8px}
+ #nav button svg{width:22px;height:22px}
+ .tl{display:none}.ts{display:inline}
+ .top{padding:10px 16px}.banner{padding:8px 16px}main{padding:16px 16px 96px}
+}
+
+/* building blocks */
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;justify-content:space-between;margin:26px 0 12px}
+.ph{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:flex-end;justify-content:space-between;margin-bottom:18px}.ph p{margin-top:4px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:var(--sh);display:grid;gap:12px;align-content:start}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:14px;margin-top:4px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;box-shadow:var(--sh);display:flex;flex-direction:column;gap:6px}
+.tile span{font-size:13px;color:var(--mute);font-weight:500;order:-1}
+.tile b{font-size:clamp(24px,3.2vw,30px);font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tile em{font-style:normal;font-size:12.5px;color:var(--mute)}
+.tiles.k4{grid-template-columns:2fr 1fr 1fr 1fr}@media(max-width:1100px){.tiles.k4{grid-template-columns:repeat(2,minmax(0,1fr))}.tile.wide,.tiles.k4 .tile:last-child{grid-column:span 2}}
+.fresh b{color:var(--ink);font-weight:600}
+.share{height:6px;border-radius:3px;background:var(--track);display:flex;overflow:hidden;gap:2px;margin-top:4px}.share i{display:block;border-radius:3px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;padding:13px 16px;background:var(--card);border:1px solid var(--line);border-top:0;align-items:center}
+.row>:last-child{text-align:right}
+:not(.row)+.row{border-top:1px solid var(--line);border-radius:14px 14px 0 0}
+.row:has(+:not(.row)),.row:last-child{border-radius:0 0 14px 14px}
+:not(.row)+.row:has(+:not(.row)),:not(.row)+.row:last-child{border-radius:14px}
+.card .row{background:none;border:0;border-top:1px solid var(--line);border-radius:0!important;padding:10px 0}
+.card .row:first-of-type{border-top:0}
+.row h3{font-weight:600}
+.grp{display:flex;justify-content:space-between;gap:10px;padding:18px 4px 8px;font-size:13px;font-weight:600;color:var(--mute)}
+.bars .row{grid-template-columns:7.5em minmax(0,1fr) auto}
+.meter{height:10px;background:var(--k0);border-radius:0 5px 5px 0}
+.stk{display:flex;height:10px;gap:2px;min-width:3px}.stk i{display:block;height:100%}.stk i:last-child{border-radius:0 5px 5px 0}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12.5px;color:var(--mute)}.key i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.dg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:14px;margin-top:14px}
+.dg .card h3{font-size:15px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}.chips button{min-height:36px;padding:6px 13px;font-size:13.5px;border-radius:999px}.chips button[aria-pressed=true]{background:var(--brand);color:#fff;border-color:var(--brand)}
+.tag{display:inline-block;font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--track);color:var(--mute);margin-left:8px;vertical-align:1px}.tag.r{background:var(--redsoft);color:var(--red)}
+.acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13.5px}th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th:first-child,td:first-child{text-align:left;white-space:normal}th{font-weight:600;color:var(--mute);font-size:12.5px}tbody tr:hover{background:var(--track)}
+.tbl{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--sh);padding:4px 12px}
+.empty{padding:28px 4px;color:var(--mute)}
+.big{font-size:16px;min-height:52px;width:100%}
+.out{display:grid;grid-template-columns:1fr 1fr;gap:8px}.out button{min-height:52px;font-size:14px}.out button[aria-pressed=true]{background:var(--brand);color:#fff;border-color:var(--brand)}
+.hero{background:var(--brand);color:#fff;border-radius:16px;padding:20px;display:grid;gap:14px;box-shadow:var(--sh)}
+.hero .sm{color:rgba(255,255,255,.8)}.hero h1{color:#fff}
+.hero .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(7.5em,1fr));gap:10px}.hero .stats div{background:rgba(255,255,255,.12);border-radius:12px;padding:10px 12px}.hero .stats b{display:block;font-size:20px;font-variant-numeric:tabular-nums;white-space:nowrap}.hero .stats span{font-size:12px;color:rgba(255,255,255,.8)}
+.hero .big{background:#fff;color:#004c86;border-color:#fff;font-weight:700}.hero .done{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.14);border-radius:999px;padding:7px 14px;font-weight:600;width:max-content}
+dialog{border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);width:min(480px,calc(100% - 20px));padding:20px;max-height:92%;box-shadow:0 20px 50px rgba(0,0,0,.25)}dialog::backdrop{background:rgba(10,15,25,.55)}
+form{display:grid;gap:14px}form label{display:grid;gap:6px;font-size:13px;font-weight:600;color:var(--mute)}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:28px;background:var(--ink);color:var(--bg);padding:11px 16px;border-radius:10px;max-width:calc(100% - 32px);z-index:9;font-weight:500}#toast:empty{display:none}
+@media(max-width:899px){#toast{bottom:84px}}
+#tip{position:fixed;z-index:10;pointer-events:none;background:var(--ink);color:var(--bg);font-size:12.5px;padding:7px 10px;border-radius:8px;max-width:260px;white-space:pre-line}#tip:empty{display:none}
+main>h2:first-child,main>.bar:first-child h2,main>.chips+h2{font-size:22px;font-weight:700}main>.bar:first-child{margin-top:0}main>.scroll{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 12px;box-shadow:var(--sh)}main>.bars,main>.dg+.bar{margin-top:16px}main>.bars{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 16px;box-shadow:var(--sh)}main>.bars .row{background:none;border:0;border-top:1px solid var(--line);border-radius:0;padding:10px 0}main>.bars .row:first-child{border-top:0}
+.login{min-height:70vh;display:grid;place-items:center}.login .card{width:min(420px,100%)}.out-btn{min-height:34px;padding:5px 12px;font-size:13px}details summary{cursor:pointer}
+@media(max-width:899px){#me{display:none}}
+ul.iss{margin:0;padding-left:18px;font-size:13px;color:var(--mute)}
+input[type=file]{width:100%;font-size:14px;padding:8px}
+@media(max-width:600px){.tiles:not(.k4){grid-template-columns:repeat(2,minmax(0,1fr))}.tile{padding:13px 14px}.tile b{font-size:22px}.bars .row{grid-template-columns:minmax(0,1fr) auto}.bars .meter,.bars .stk{grid-column:1/-1;grid-row:2;margin-top:2px}table{font-size:12.5px}th,td{padding:8px 5px}h1{font-size:22px}}
+</style></head><body>
+<div class="app">
+<aside class="side"><div class="brand"><img alt="Anurag Traders, Distributor of Electrical Goods" src="data:image/webp;base64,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JwogICAgICAgIHhtbG5zOkF0dHJpYj0naHR0cDovL25zLmF0dHJpYnV0aW9uLmNvbS9hZHMvMS4wLyc+CiAgICAgICAgPEF0dHJpYjpBZHM+CiAgICAgICAgPHJkZjpTZXE+CiAgICAgICAgPHJkZjpsaSByZGY6cGFyc2VUeXBlPSdSZXNvdXJjZSc+CiAgICAgICAgPEF0dHJpYjpDcmVhdGVkPjIwMjMtMDgtMTk8L0F0dHJpYjpDcmVhdGVkPgogICAgICAgIDxBdHRyaWI6RXh0SWQ+NWQ2Zjc0OGUtMGFmMy00MzExLTkyZmItNzIxMDVjNWQzY2Y5PC9BdHRyaWI6RXh0SWQ+CiAgICAgICAgPEF0dHJpYjpGYklkPjUyNTI2NTkxNDE3OTU4MDwvQXR0cmliOkZiSWQ+CiAgICAgICAgPEF0dHJpYjpUb3VjaFR5cGU+MjwvQXR0cmliOlRvdWNoVHlwZT4KICAgICAgICA8L3JkZjpsaT4KICAgICAgICA8L3JkZjpTZXE+CiAgICAgICAgPC9BdHRyaWI6QWRzPgogICAgICAgIDwvcmRmOkRlc2NyaXB0aW9uPgoKICAgICAgICA8cmRmOkRlc2NyaXB0aW9uIHJkZjphYm91dD0nJwogICAgICAgIHhtbG5zOnBkZj0naHR0cDovL25zLmFkb2JlLmNvbS9wZGYvMS4zLyc+CiAgICAgICAgPHBkZjpBdXRob3I+QmxvZ2dpbmdQcm88L3BkZjpBdXRob3I+CiAgICAgICAgPC9yZGY6RGVzY3JpcHRpb24+CgogICAgICAgIDxyZGY6RGVzY3JpcHRpb24gcmRmOmFib3V0PScnCiAgICAgICAgeG1sbnM6eG1wPSdodHRwOi8vbnMuYWRvYmUuY29tL3hhcC8xLjAvJz4KICAgICAgICA8eG1wOkNyZWF0b3JUb29sPkNhbnZhPC94bXA6Q3JlYXRvclRvb2w+CiAgICAgICAgPC9yZGY6RGVzY3JpcHRpb24+CiAgICAgICAgPC9yZGY6UkRGPgogICAgICAgIDwveDp4bXBtZXRhPgA="></div><nav id="nav" aria-label="Screens"></nav><div class="side-foot">Data comes from Tally exports. Nothing is written back to Tally.</div></aside>
+<div>
+<header class="top"><span class="fresh" id="fresh"><i></i><span id="asof">Loading…</span></span><span class="acts" style="gap:10px"><span class="sm" id="me"></span><button class="out-btn" data-signout="1">Sign out</button></span><label id="vw" hidden for="who"><span class="vl">Viewing as</span><select id="who" aria-label="Viewing as"></select></label></header>
+<div class="banner" id="ban" hidden><span id="bant"></span></div>
+<main id="main"><p class="empty">Loading…</p></main>
+</div></div>
+<div id="tip" role="tooltip"></div>
+<dialog id="dlg" aria-labelledby="dt"><form id="vf">
+<h2 id="dt">Record visit</h2>
+<label for="vq">Party<input id="vq" list="vl" autocomplete="off" placeholder="Type to search"><datalist id="vl"></datalist></label>
+<div><p class="sm" style="margin-bottom:6px">What happened</p><div class="out" id="vo"></div></div>
+<div id="vx" style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><label for="va"><span id="val">Amount (₹)</span><input id="va" type="number" min="1" inputmode="numeric"></label><label for="vd" id="vdl">Promised date<input id="vd" type="date"></label></div>
+<label for="vn">Note (optional)<textarea id="vn" rows="2"></textarea></label>
+<p class="sm" id="vh"></p>
+<div class="acts" style="justify-content:flex-end"><button type="button" id="vc">Cancel</button><button class="pri">Save visit</button></div>
+</form></dialog>
+<div id="toast" role="status"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const K=s=>String(s??'').replace(/\s+/g,' ').trim().toUpperCase();
+const rs=n=>(n<0?'-':'')+'₹'+Math.round(Math.abs(n)).toLocaleString('en-IN'),sum=(a,f)=>a.reduce((t,x)=>t+(f(x)||0),0);
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const today=()=>iso(new Date()),pd=s=>{const[y,m,d]=s.split('-');return new Date(+y,m-1,+d)};
+const dshow=s=>s?pd(s).toLocaleDateString('en-IN',{day:'numeric',month:'short'}):'';
+const cr=n=>{const a=Math.abs(n),g=n<0?'-':'';return a>=1e7?g+'₹'+(a/1e7).toFixed(2)+' Cr':a>=1e5?g+'₹'+(a/1e5).toFixed(1)+' L':rs(n)};
+const cap=s=>String(s||'').toLowerCase().replace(/\b\w/g,c=>c.toUpperCase());
+const days=(a,b)=>Math.round((pd(b)-pd(a))/864e5);
+const ser=v=>{if(typeof v==='number'&&v>20000&&v<80000)return iso(new Date(1899,11,30+Math.floor(v)));if(typeof v==='string'){let m=v.trim().match(/^(\d{1,2})[.\-/](\d{1,2})[.\-/](\d{2,4})$/);if(m){let y=+m[3];if(y<100)y+=2000;return iso(new Date(y,m[2]-1,+m[1]))}}return null};
+const MON={JAN:0,FEB:1,MAR:2,APR:3,MAY:4,JUN:5,JUL:6,AUG:7,SEP:8,OCT:9,NOV:10,DEC:11};
+const tdate=s=>{const m=String(s).trim().match(/^(\d{1,2})-([A-Za-z]{3})[a-z]*-(\d{2,4})$/);if(!m)return null;let y=+m[3];if(y<100)y+=2000;return iso(new Date(y,MON[m[2].toUpperCase()],+m[1]))};
+const period=rows=>{for(const r of rows.slice(0,10))for(const c of r)if(typeof c==='string'&&/\bto\b/.test(c)){const[a,b]=c.split(/\s+to\s+/);const f=tdate(a),t=tdate(b);if(f&&t)return{from:f,to:t,label:c.trim()}}return null};
+const lev=(a,b)=>{if(Math.abs(a.length-b.length)>2)return 9;const d=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t}}return d[b.length]};
+const strip=s=>K(s).replace(/^M\/S\.?\s*/,'').replace(/[^A-Z0-9]/g,'');
+const NOTAREA=new Set(['ABC','AREA','NA','N/A','NONE','TEAM','RETAIL','CONTRACTOR','CROMPTON','OUTSIDE','']);
+const OUT=['Collected payment','Promised payment','Met, no commitment','Shop closed'];
+
+// ---------- state ----------
+const D={pins:{},log:[],meta:{},master:[],outs:null,rcpt:[],rates:[],cost:{},ov:{},amap:{},team:{},visits:[],att:[],join:[]};
+const st={db:null,user:null,uid:null,admin:false,local:true,view:'',tab:'today',sub:'up',q:'',cat:'',rm:'',os:'',vo:OUT[0],up:{}};
+const tm=id=>{const v=D.team[id];return!v?null:typeof v==='string'?{r:'salesman',s:v}:v};
+let sess=null;try{sess=JSON.parse(sessionStorage.getItem('at_sess')||'null')}catch(e){}
+const role=()=>sess?sess.r:'none',A=()=>role()==='admin',boss=()=>role()==='admin'||role()==='manager';
+const me=()=>A()?st.view:(sess?.r==='salesman'?sess.s:'');
+
+// ---------- derived book ----------
+function book(){
+  const ov=D.ov,m=new Map(),alias={};
+  for(const[k,o]of Object.entries(ov))if(o.alias)alias[k]=K(o.alias);
+  const res=n=>alias[K(n)]||K(n);
+  for(const p of D.master)m.set(K(p.n),{n:p.n,s:p.s||'',a:p.a||'',l:p.l||0,mo:p.o||0,inM:true});
+  const om=new Map();if(D.outs)for(const o of D.outs){const k=res(o.n);const e=om.get(k)||{dr:0,cr:0,n:o.n};e.dr+=o.dr||0;e.cr+=o.cr||0;om.set(k,e)}
+  for(const[k,e]of om)if(!m.has(k))m.set(k,{n:e.n,s:'',a:'',l:0,mo:0,inM:false});
+  const amap=a=>{let x=K(a);for(let i=0;i<5&&D.amap[x]!==undefined;i++)x=K(D.amap[x]);return NOTAREA.has(x)?'':x};
+  const out=[];
+  for(const[k,p]of m){const o=ov[k]||{};if(o.x)continue;
+    const e=om.get(k),net=D.outs?(e?e.dr-e.cr:0):p.mo;
+    out.push({k,n:p.n,s:o.s||p.s||'',a:amap(o.a||p.a),l:p.l,net,inM:p.inM})}
+  const idx=new Map(out.map(p=>[p.k,p]));
+  return{parties:out,idx,res,amap};
+}
+let B=book();
+const mine=()=>{const s=me();return s?B.parties.filter(p=>p.s===s):B.parties};
+const salesmen=()=>[...new Set([...D.master.map(p=>p.s),...Object.values(D.ov).map(o=>o.s)].filter(Boolean))].sort();
+const lastVisit=k=>{let t=null;for(const v of D.visits)if(K(v.p)===k&&(!t||v.d>t))t=v.d;return t};
+function promises(){const by=new Map();for(const v of [...D.visits].sort((a,b)=>a.t<b.t?-1:1))by.set(K(v.p),v);return [...by.values()].filter(v=>v.o==='Promised payment'&&v.on)}
+
+// ---------- parsers ----------
+const rowsOf=(wb,name)=>XLSX.utils.sheet_to_json(wb.Sheets[name],{header:1,raw:true,defval:null,blankrows:false});
+const num=v=>typeof v==='number'?v:(typeof v==='string'&&v.trim()!==''&&!isNaN(+v.replace(/,/g,''))?+v.replace(/,/g,''):0);
+function pMaster(wb){const out=[],iss=[];
+  for(const name of wb.SheetNames){const r=rowsOf(wb,name);if(!r.length)continue;const h=r[0].map(K);const ci=h.indexOf('PARTY LIST'),cs=h.indexOf('VISITORS');if(ci<0||cs<0)continue;
+    const ca=h.indexOf('PLACE'),cl=h.indexOf('LIMIT'),co=h.indexOf('OUTS');
+    for(const x of r.slice(1)){const n=x[ci];if(!n||K(n)==='ZTOTAL')continue;out.push({n:String(n).trim(),s:K(x[cs]),a:ca>=0?K(x[ca]):'',l:cl>=0?num(x[cl]):0,o:co>=0?num(x[co]):0})}}
+  if(!out.length)throw new Error('No sheet with PARTY LIST and VISITORS columns found.');
+  const seen=new Map();for(const p of out){const k=K(p.n);if(seen.has(k))iss.push(`${p.n} appears twice. The first row is used.`);else seen.set(k,p)}
+  const ps=[...seen.values()],na=ps.filter(p=>NOTAREA.has(p.a)).length;if(na)iss.push(`${na} parties have no real area (blank, ABC, NA and similar). Fix them under Areas.`);
+  return{data:ps,iss,sum:`${ps.length} parties, ${new Set(ps.map(p=>p.s)).size} salesmen, ${new Set(ps.map(p=>p.a)).size} area names`}}
+function pOuts(wb){const r=rowsOf(wb,wb.SheetNames[0]),per=period(r);let start=r.findIndex(x=>x.some(c=>K(c)==='DEBIT'));if(start<0)throw new Error('This does not look like a Group Summary (no Debit / Credit columns).');
+  const out=[];for(const x of r.slice(start+1)){const n=x[0];if(!n)continue;if(/^GRAND TOTAL/i.test(String(n)))break;out.push({n:String(n).trim(),dr:num(x[1]),cr:num(x[2])})}
+  const dr=sum(out,o=>o.dr),cr=sum(out,o=>o.cr),iss=[];const adv=out.filter(o=>o.cr>0).length;if(adv)iss.push(`${adv} parties have paid in advance (${rs(cr)}). They show as Advance, not as owing.`);
+  return{data:out,asOf:per?.to||null,iss,sum:`${out.length} parties, ${rs(dr)} owed${per?`, as of ${dshow(per.to)}`:''}`}}
+function pRcpt(wb){const r=rowsOf(wb,wb.SheetNames[0]),per=period(r);const hi=r.findIndex(x=>x.some(c=>K(c)==='VCH TYPE'));if(hi<0)throw new Error('This does not look like a Receipt Register (no Vch Type column).');
+  const h=r[hi].map(K),cD=h.indexOf('DATE'),cP=h.indexOf('PARTICULARS'),cT=h.indexOf('VCH TYPE'),cN=h.indexOf('VCH NO.'),cDr=h.indexOf('DEBIT'),cCr=h.indexOf('CREDIT');
+  const L=[];let cur=null,ftot=null;
+  for(const x of r.slice(hi+1)){if(K(x[0])==='TOTAL:'){ftot=num(x[cCr]);continue}
+    if(x[cT]){cur={d:ser(x[cD])||cur?.d,no:String(x[cN]??''),lines:[],acct:[]};L.push(cur)}
+    if(!cur||!x[cP])continue;if(num(x[cCr]))cur.lines.push({p:String(x[cP]).trim(),a:num(x[cCr])});if(num(x[cDr]))cur.acct.push(String(x[cP]).trim())}
+  const out=[];for(const v of L)for(const l of v.lines)out.push({d:v.d,no:v.no,p:l.p,a:l.a,ac:(v.acct[0]||'').replace(/:.*$/,'').trim()});
+  if(!out.length)throw new Error('No receipt lines found.');const t=sum(out,o=>o.a),iss=[];
+  if(ftot!=null&&Math.abs(ftot-t)>1)iss.push(`Tally's Total row shows ${rs(ftot)}, but the lines add up to ${rs(t)}. Vouchers with several parties are only half counted in Tally's total, so the line sum is used.`);
+  const ds=out.map(o=>o.d).filter(Boolean).sort();
+  return{data:out,per:per||{from:ds[0],to:ds[ds.length-1],label:''},iss,sum:`${L.length} vouchers, ${out.length} party lines, ${rs(t)} received${per?`, ${dshow(per.from)} to ${dshow(per.to)}`:''}`}}
+function pRates(wb){const items=[],iss=[];let id=0;
+  for(const name of wb.SheetNames){const r=rowsOf(wb,name);let map=null,cat=name;
+    for(const x of r){const h=x.map(K);const ci=h.findIndex(c=>c==='CASH');
+      if(ci>=0&&(h.includes('MRP')||h.includes('INVOICE PRICE'))){map={};h.forEach((c,i)=>{if(c)map[c]=i});cat=(x[0]&&!/SKU|NAME/i.test(x[0])?String(x[0]).trim():name).replace(/\s+/g,' ').replace(/\s*(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)[A-Z]*\s*'?\d{2,4}\s*$/i,'').replace(/\s*PRICE-?$/i,'').trim();if(/^CG/i.test(name)&&!/^CG/i.test(cat))cat='CG '+cat;continue}
+      if(!map||!x.some(c=>c!=null))continue;
+      const g=k=>map[k]!=null?x[map[k]]:null;
+      let n=x[0]||g('PRODUCT NAME')||g('NEW CODE');if(!n||String(n).trim()===''||num(g('CASH'))===0&&num(g('MRP'))===0&&num(g('PP'))===0&&num(g('P.P'))===0&&num(g('BASIC PRICE'))===0)continue;
+      n=String(n).replace(/\s+/g,' ').trim();const v=map['NEW CODE']!=null&&x[0]?String(g('NEW CODE')||''):String(x[1]??'').trim();
+      const it={i:id++,c:cat,sh:name,n,v:v==='null'?'':v,mrp:num(g('MRP')),cash:num(g('CASH')),p15:num(g('15 DAYS')),p30:num(g('30 DAYS')),p60:num(g('60 DAYS')),p6p:num(g('60+ DAYS')),inv:num(g('INVOICE PRICE'))};
+      const pp=num(g('PP'))||num(g('P.P'))||num(g('BASIC PRICE'));items.push({it,pp,pd:ser(g('DATE'))})}}
+  if(!items.length)throw new Error('No price tables found (need a header row with MRP and CASH).');
+  const noc=items.filter(x=>!x.it.cash).length;if(noc)iss.push(`${noc} items have no cash price yet.`);
+  return{data:items,iss,sum:`${items.length} items in ${new Set(items.map(x=>x.it.c)).size} tables`}}
+
+// ---------- storage ----------
+const chunk=(a,n)=>{const o=[];for(let i=0;i<a.length;i+=n)o.push(a.slice(i,i+n));return o.length?o:[[]]};
+async function put(path,obj){if(st.local)return;await st.db.doc(path).set(obj)}
+async function del(path){if(st.local)return;await st.db.doc(path).delete()}
+async function publish(kind,res,prog){
+  const now=new Date().toISOString(),meta={...D.meta};
+  if(kind==='master'){const c=chunk(res.data,150);for(let i=0;i<c.length;i++){prog(i,c.length);await put('master/m'+i,{rows:c[i]})}for(let i=c.length;i<(meta.mc||0);i++)await del('master/m'+i);meta.mc=c.length;meta.master={at:now};D.master=res.data}
+  if(kind==='outs'){const c=chunk(res.data,200);for(let i=0;i<c.length;i++){prog(i,c.length);await put('outs/o'+i,{rows:c[i]})}for(let i=c.length;i<(meta.oc||0);i++)await del('outs/o'+i);meta.oc=c.length;meta.outs={at:now,asOf:res.asOf};D.outs=res.data}
+  if(kind==='rcpt'){const P=res.per,keep=[],gone=[];for(const p of meta.rp||[])(p.from<=P.to&&P.from<=p.to?gone:keep).push(p);
+    for(const p of gone)for(let i=0;i<p.n;i++)await del('rcpt/'+p.id+'_'+i);
+    const id=(P.from+'_'+P.to).replace(/-/g,''),c=chunk(res.data,300);for(let i=0;i<c.length;i++){prog(i,c.length);await put('rcpt/'+id+'_'+i,{rows:c[i]})}
+    meta.rp=[...keep,{id,from:P.from,to:P.to,n:c.length,at:now}].sort((a,b)=>a.from<b.from?-1:1);
+    D.rcpt=[...D.rcpt.filter(x=>!(x.d>=P.from&&x.d<=P.to)),...res.data]}
+  if(kind==='rates'){const its=res.data.map(x=>({...x.it,pp:x.pp||0,pd:x.pd||''})),c=chunk(its,80);for(let i=0;i<c.length;i++){prog(i,c.length);await put('rates/r'+i,{rows:c[i]})}for(let i=c.length;i<(meta.rc||0);i++)await del('rates/r'+i);
+    meta.rc=c.length;meta.rates={at:now};D.rates=its}
+  await put('book/meta',meta);D.meta=meta;B=book();show()}
+
+// ---------- device-only storage (demo mode) ----------
+const LK=['meta','master','outs','rcpt','rates','ov','amap','visits','att','pins','log'];
+function loadLocal(){try{const j=JSON.parse(localStorage.getItem('at_demo')||'null');if(j){for(const k of LK)if(j[k]!==undefined)D[k]=j[k];B=book()}}catch(e){}}
+let lsT;function saveLocal(){if(!st.local)return;clearTimeout(lsT);lsT=setTimeout(()=>{try{const o={};for(const k of LK)o[k]=D[k];localStorage.setItem('at_demo',JSON.stringify(o))}catch(e){}},400)}
+
+// ---------- load from db ----------
+async function boot(){
+  show();
+  loadLocal();const t=setTimeout(()=>{if(st.local)banner('Demo mode: files you upload and visits you record stay on this device only. They are not shared with other phones.')},4000);
+  let db=null,user=null;try{[db,user]=await Promise.all([window.claude?.use?.('db'),window.claude?.use?.('user')])}catch(e){}
+  if(!db){clearTimeout(t);banner('Demo mode: files you upload and visits you record stay on this device only. They are not shared with other phones.');return}
+  clearTimeout(t);st.db=db;st.user=user;st.local=false;banner('');
+  st.admin=(await user?.isOwner?.())??false;st.editor=(await user?.canEdit?.())??false;st.uid=user?(await user.id()):null;st.view='';
+  const coll=(name,fn)=>db.collection(name).onSnapshot(s=>{fn(s.docs);B=book();show()},()=>{});
+  const rows=docs=>docs.sort((a,b)=>a.id.localeCompare(b.id,undefined,{numeric:true})).flatMap(d=>d.data().rows||[]);
+  coll('book',d=>{const m=d.find(x=>x.id==='meta');D.meta=m?{...m.data()}:{}});
+  coll('master',d=>{D.master=rows(d)});coll('outs',d=>{D.outs=d.length?rows(d):null});coll('rcpt',d=>{D.rcpt=rows(d)});coll('rates',d=>{D.rates=rows(d)});
+  coll('assign',d=>{const o=d.find(x=>x.id==='ov'),a=d.find(x=>x.id==='area');D.ov=o?{...(o.data().m||{})}:{};D.amap=a?{...(a.data().m||{})}:{}});
+  coll('team',d=>{const m=d.find(x=>x.id==='map'),pz=d.find(x=>x.id==='pins');D.pins=pz?{...(pz.data().m||{})}:{};D.team=m?{...(m.data().m||{})}:{};});
+  try{db.collection('log').orderBy('t','desc').limit(300).onSnapshot(s=>{D.log=s.docs.map(x=>({id:x.id,...x.data()}));if(st.sub==='log')show()},()=>{})}catch(e){}
+  coll('visits',d=>{D.visits=d.map(x=>({id:x.id,...x.data()}))});coll('att',d=>{D.att=d.map(x=>({id:x.id,...x.data()}))});
+  coll('join',d=>{D.join=d.map(x=>({id:x.id,...x.data()}))});
+}
+let logged=false;async function logOpen(){if(logged||st.admin||!st.uid)return;logged=true;const t=tm(st.uid),now=new Date();try{await st.db.doc('log/'+iso(now).replace(/-/g,'')+'_'+Math.random().toString(36).slice(2,10)).set({by:st.uid,t:now.toISOString(),r:t?.r||(st.editor?'manager':'none'),s:t?.s||'',dev:/Android/i.test(navigator.userAgent)?'Android phone':/iPhone|iPad/i.test(navigator.userAgent)?'iPhone':'Computer'})}catch(e){}}
+let asked=false;async function askJoin(){if(asked)return;asked=true;try{await st.db.doc('join/'+st.uid).set({at:new Date().toISOString()})}catch(e){}}
+const banner=m=>{$('ban').hidden=!m;$('bant').textContent=m};
+
+// ---------- demo logins ----------
+const KNOWN=['ANURAG','BIKASH','DEBASISH','HIRANYA','JOY','RAJU','ROHAN','SHIBU'];
+function users(){const ss=salesmen().length?salesmen():KNOWN;return[{k:'ADMIN',n:'Admin',r:'admin'},{k:'MANAGER',n:'Manager',r:'manager'},...ss.map(x=>({k:'S:'+x,n:cap(x),r:'salesman',s:x}))]}
+function defPin(u){if(u.k==='ADMIN')return'9000';if(u.k==='MANAGER')return'8000';const i=KNOWN.indexOf(u.s);if(i>=0)return String(1001+i);const j=salesmen().filter(x=>!KNOWN.includes(x)).indexOf(u.s);return String(2001+Math.max(0,j))}
+async function hash(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+async function pinOk(u,p){const h=D.pins[u.k];if(h)return h===await hash(u.k+':'+p);return p===defPin(u)}
+function loginScr(){$('nav').innerHTML='';$('vw').hidden=true;$('me').textContent='';document.querySelector('[data-signout]').hidden=true;const us=users();
+  $('main').innerHTML=`<div class="login"><div class="card" style="gap:16px"><div><h1>Sign in</h1><p class="sm" style="margin-top:4px">Anurag Traders field app</p></div>
+  <form id="lf"><label for="lu">Who are you?<select id="lu">${us.map(u=>`<option value="${esc(u.k)}">${esc(u.n)}${u.r==='salesman'?' (salesman)':''}</option>`).join('')}</select></label>
+  <label for="lp">PIN<input id="lp" type="password" inputmode="numeric" autocomplete="current-password" maxlength="8" required></label>
+  <p class="red" id="le" role="alert"></p><button class="pri big">Sign in</button></form>
+  <details><summary class="sm">Demo PINs</summary><div class="scroll" style="margin-top:8px"><table><tbody>${us.filter(u=>!D.pins[u.k]).map(u=>`<tr><td>${esc(u.n)}</td><td class="num">${defPin(u)}</td></tr>`).join('')}</tbody></table></div><p class="sm" style="margin-top:6px">For the demo only. Change them under Setup, then Team.</p></details></div></div>`}
+async function signIn(){const u=users().find(x=>x.k===$('lu').value),p=$('lp').value.trim();if(!u)return;
+  if(!(await pinOk(u,p))){$('le').textContent='Wrong PIN. Try again.';$('lp').value='';$('lp').focus();return}
+  sess={k:u.k,n:u.n,r:u.r,s:u.s||''};try{sessionStorage.setItem('at_sess',JSON.stringify(sess))}catch(e){}
+  st.view='';st.tab=u.r==='admin'?'dash':u.r==='manager'?'setup':'today';st.sub='up';show();
+  if(u.r!=='admin'&&!st.local){const now=new Date();try{await st.db.doc('log/'+iso(now).replace(/-/g,'')+'_'+Math.random().toString(36).slice(2,10)).set({by:st.uid||'',u:u.n,r:u.r,s:u.s||'',t:now.toISOString(),dev:/Android/i.test(navigator.userAgent)?'Android phone':/iPhone|iPad/i.test(navigator.userAgent)?'iPhone':'Computer'})}catch(e){}}
+  if(st.local&&u.r!=='admin')D.log.unshift({u:u.n,r:u.r,s:u.s||'',t:new Date().toISOString(),dev:'This device'})}
+function signOut(){sess=null;try{sessionStorage.removeItem('at_sess')}catch(e){}show()}
+
+// ---------- screens ----------
+const ICO={"dash": "<path d=\"M4 20V10M10 20V4M16 20v-7M22 20H2\"/>", "today": "<rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M3 10h18M8 3v4M16 3v4\"/>", "visits": "<path d=\"M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z\"/><circle cx=\"12\" cy=\"9.5\" r=\"2.5\"/>", "outs": "<rect x=\"2.5\" y=\"6\" width=\"19\" height=\"13\" rx=\"2\"/><path d=\"M2.5 10h19M16 15h2\"/>", "rcpt": "<path d=\"M6 3h12v18l-3-2-3 2-3-2-3 2z\"/><path d=\"M9 8h6M9 12h6\"/>", "rates": "<path d=\"M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z\"/><circle cx=\"7.5\" cy=\"7.5\" r=\"1.5\"/>", "setup": "<path d=\"M12 16V4M7 9l5-5 5 5M4 20h16\"/>"};
+const tabs=()=>role()==='manager'?[['setup','Upload data']]:[...(A()&&!st.view?[['dash','<span class="tl">Dashboard</span><span class="ts">Charts</span>']]:[]),['today','Today'],['visits','Visits'],['outs','<span class="tl">Outstanding</span><span class="ts">Dues</span>'],['rcpt','Receipts'],['rates','Rates'],...(boss()&&!st.view?[['setup','Setup']]:[])];
+function show(){
+  saveLocal();
+  if(!sess){loginScr();return}
+  $('me').textContent=sess.n;document.querySelector('[data-signout]').hidden=false;
+  if(false){$('nav').innerHTML='';$('main').innerHTML=`<h2>Almost there</h2><p style="margin-top:10px">Your login is not linked to a salesman yet. Ask the owner to open Setup, then Team, and link you.</p>`;return}
+  if(st.view&&(st.tab==='setup'||st.tab==='dash'))st.tab='today';if(!boss()&&st.tab==='setup'||!A()&&st.tab==='dash')st.tab='today';if(role()==='manager')st.tab='setup';
+  $('vw').hidden=!A();if(A()){const ss=salesmen();$('who').innerHTML=`<option value="">Admin</option>`+ss.map(s=>`<option${s===st.view?' selected':''}>${esc(s)}</option>`).join('')}
+  const mo=D.meta.outs;$('asof').innerHTML=mo?`Data as of <b>${esc(dshow(mo.asOf)||'—')}</b><span class="upl"> · uploaded ${esc(new Date(mo.at).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}))}</span>`:'No outstanding uploaded yet';
+  const old=mo&&mo.asOf&&days(mo.asOf,today())>1;$('fresh').classList.toggle('old',!!old||!mo);if(old&&!$('bant').textContent.startsWith('Demo mode'))banner(`Outstanding is ${days(mo.asOf,today())} days old. Payments made since then are not shown.`);
+  $('nav').innerHTML=tabs().map(([k,n])=>`<button data-tab="${k}"${k===st.tab?' aria-current="page"':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k]||''}</svg><span>${n}</span></button>`).join('');
+  $('main').innerHTML=({dash,today:todayScr,visits,outs,rcpt,rates,setup})[st.tab]();
+}
+function noData(){return!D.master.length?`<div class="card" style="margin-top:16px"><h3>No data yet</h3><p class="sm">${boss()?'Open Setup and upload the party sheet and the outstanding file.':'The office has not uploaded the party list yet.'}</p></div>`:''}
+
+function plan(){const s=me(),t=today(),pr=new Map(promises().map(v=>[K(v.p),v])),vt=new Set(D.visits.filter(v=>v.d===t&&(!s||v.s===s)).map(v=>K(v.p)));
+  const c=mine().filter(p=>(p.net>0||pr.has(p.k))&&!vt.has(p.k)).map(p=>{const v=pr.get(p.k),lv=lastVisit(p.k);let sc=Math.min(30,p.net/20000)+(p.l&&p.net>p.l?20:0)+Math.min(20,(lv?days(lv,t):60)/3);
+    if(v){if(v.on<=t)sc+=100;else sc=-1}return{...p,sc,v,lv}}).filter(p=>p.sc>0).sort((a,b)=>b.sc-a.sc);
+  const N=8,pick=[];while(pick.length<N&&c.length){const top=c.shift();pick.push(top);const same=c.filter(p=>p.a===top.a);for(const p of same){if(pick.length>=N)break;pick.push(p);c.splice(c.indexOf(p),1)}}
+  return{pick,done:D.visits.filter(v=>v.d===t&&(!s||v.s===s))}}
+function why(p){if(p.v&&p.v.on<=today())return`<span class="red">Promised ${rs(p.v.amt||0)} for ${dshow(p.v.on)}</span>`;if(p.l&&p.net>p.l)return`<span class="red">${rs(p.net-p.l)} over credit limit</span>`;return p.lv?`Last visit ${dshow(p.lv)}`:'Not visited in the app yet'}
+function todayScr(){
+  const s=me();if(!s&&boss())return teamDay();const nd=noData();if(nd)return nd;
+  const{pick,done}=plan(),my=mine(),t=today(),att=D.att.find(a=>a.s===s&&a.d===t),due=promises().filter(v=>v.s===s&&v.on<=t);
+  const groups=[];for(const p of pick){let g=groups.find(g=>g.a===p.a);if(!g){g={a:p.a,l:[]};groups.push(g)}g.l.push(p)}
+  return`<section class="hero"><div><p class="sm">${new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'})}</p><h1>Hello, ${esc(cap(s))}</h1></div>
+  ${att?`<span class="done">✓ Checked in at ${esc(new Date(att.t).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'}))}</span>`:`<button class="big" data-in="1">Check in for today</button>`}
+  <div class="stats"><div><b>${cr(sum(my,p=>Math.max(0,p.net)))}</b><span>my parties owe</span></div><div><b>${due.length}</b><span>promises due</span></div><div><b>${done.length}</b><span>visits today</span></div><div><b>${my.filter(p=>p.l&&p.net>p.l).length}</b><span>over credit limit</span></div></div></section>
+  <div class="bar"><h2>Visit today</h2><button class="pri" data-visit="">Record visit</button></div>
+  <p class="sm">Grouped by area. Shop locations are not in the data yet, so the order is by area, not by road distance.</p>
+  ${groups.map(g=>`<div class="grp"><span>${esc(g.a||'No area')}</span><span class="nw">${g.l.length} ${g.l.length>1?'parties':'party'}</span></div>`+g.l.map(p=>`<div class="row"><div><h3>${esc(p.n)}</h3><p class="sm">${why(p)}</p></div><div class="acts" style="justify-content:flex-end"><b class="num nw">${rs(p.net)}</b><button data-visit="${esc(p.n)}">Visit</button></div></div>`).join('')).join('')||'<p class="empty">Nothing to chase today.</p>'}
+  ${done.length?`<div class="grp"><span>Done today</span><span>${done.length}</span></div>`+done.map(v=>`<div class="row"><div><h3>${esc(v.p)}</h3><p class="sm">${esc(v.o)}${v.amt?' '+rs(v.amt):''}</p></div><span class="sm">${esc(new Date(v.t).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'}))}</span></div>`).join(''):''}`}
+function teamDay(){const nd=noData();if(nd)return`<h2>Team today</h2>`+nd;const t=today(),ss=salesmen();
+  return`<h2>Team today</h2><p class="sm" style="margin-top:4px">Pick a salesman in "Viewing as" to see their plan.</p>
+  <div class="scroll" style="margin-top:14px"><table><thead><tr><th>Salesman</th><th>Check-in</th><th>Visits</th><th>Promises due</th><th>Parties owe</th></tr></thead><tbody>${ss.map(s=>{const a=D.att.find(x=>x.s===s&&x.d===t);return`<tr><td><button class="lnk" data-view="${esc(s)}">${esc(s)}</button></td><td>${a?esc(new Date(a.t).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'})):'<span class="red">Not in</span>'}</td><td class="num">${D.visits.filter(v=>v.s===s&&v.d===t).length}</td><td class="num">${promises().filter(v=>v.s===s&&v.on<=t).length}</td><td class="num">${rs(sum(B.parties.filter(p=>p.s===s),p=>Math.max(0,p.net)))}</td></tr>`}).join('')}</tbody></table></div>`}
+function visits(){const s=me(),t=today(),l=D.visits.filter(v=>!s||v.s===s).sort((a,b)=>a.t<b.t?1:-1).slice(0,200),pr=promises().filter(v=>!s||v.s===s).sort((a,b)=>a.on<b.on?-1:1);
+  return`<div class="bar" style="margin-top:0"><h2>Payment promises</h2><button class="pri" data-visit="">Record visit</button></div>
+  ${pr.map(v=>`<div class="row"><div><h3>${esc(v.p)}</h3><p class="sm">${s?'':esc(v.s)+', '}promised ${dshow(v.d)}${v.note?'. '+esc(v.note):''}</p></div><div><b class="num nw">${rs(v.amt||0)}</b><p class="${v.on<=t?'red':'sm'} nw">${v.on<t?'Missed '+dshow(v.on):v.on===t?'Due today':'Due '+dshow(v.on)}</p></div></div>`).join('')||'<p class="empty">No open promises.</p>'}
+  <div class="bar"><h2>Visit record</h2></div>${l.map(v=>`<div class="row"><div><h3>${esc(v.p)}</h3><p>${esc(v.o)}${v.amt?' '+rs(v.amt):''}${v.on?' for '+dshow(v.on):''}</p>${v.note?`<p class="sm">${esc(v.note)}</p>`:''}</div><p class="sm nw">${v.d===t?'Today':dshow(v.d)}, ${esc(new Date(v.t).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'}))}${s?'':'<br>'+esc(v.s)}</p></div>`).join('')||'<p class="empty">No visits recorded yet.</p>'}`}
+function outs(){const nd=noData();if(nd)return`<h2>Outstanding</h2>`+nd;const s=me(),ps=mine(),q=K(st.q);
+  const owe=sum(ps,p=>Math.max(0,p.net)),adv=sum(ps,p=>Math.max(0,-p.net)),ss=s?[s]:[...salesmen(),''];
+  const by=ss.map(x=>[x||'Not assigned',sum(B.parties.filter(p=>p.s===x),p=>Math.max(0,p.net))]).filter(x=>x[1]>0),mx=Math.max(1,...by.map(x=>x[1]));
+  const list=ps.filter(p=>p.net!==0&&(!q||K(p.n).includes(q)||K(p.a).includes(q))&&(!st.os||p.s===st.os)).sort((a,b)=>b.net-a.net);
+  return`<h2>${rs(owe)} owed</h2><p class="sm">${adv?rs(adv)+' paid in advance by some parties. ':''}${ps.filter(p=>p.l&&p.net>p.l).length} parties over credit limit.</p>
+  ${s?'':`<div class="bars" style="margin-top:12px">${by.map(([n,v])=>`<div class="row"><b>${esc(n)}</b><div class="meter" style="width:${v/mx*100}%"></div><span class="num nw">${rs(v)}</span></div>`).join('')}</div>`}
+  <div class="bar"><input id="q" type="search" placeholder="Search party or area" value="${esc(st.q)}" style="flex:1;max-width:420px" aria-label="Search party or area">${s?'':`<select id="os" aria-label="Salesman"><option value="">All salesmen</option>${salesmen().map(x=>`<option${x===st.os?' selected':''}>${esc(x)}</option>`).join('')}</select>`}</div>
+  ${list.slice(0,300).map(p=>`<div class="row"><div><h3>${esc(p.n)}${p.l&&p.net>p.l?'<span class="tag r">Over limit</span>':''}${p.net<0?'<span class="tag">Advance</span>':''}</h3><p class="sm">${esc(p.a||'No area')}${s?'':', '+esc(p.s||'Not assigned')}${p.l?', limit '+rs(p.l):''}</p></div><b class="num nw">${rs(Math.abs(p.net))}</b></div>`).join('')||'<p class="empty">No parties match.</p>'}${list.length>300?`<p class="sm">Showing 300 of ${list.length}. Search to narrow.</p>`:''}`}
+function rcpt(){if(!D.rcpt.length)return`<h2>Receipts</h2><p class="empty">${boss()?'Upload a Receipt Register in Setup.':'No receipts uploaded yet.'}</p>`;
+  const months=[...new Set(D.rcpt.map(r=>r.d?.slice(0,7)).filter(Boolean))].sort().reverse();if(!st.rm||!months.includes(st.rm))st.rm=months[0];
+  const s=me(),sl=p=>B.idx.get(B.res(p))?.s||'',l=D.rcpt.filter(r=>r.d?.startsWith(st.rm)).map(r=>({...r,s:sl(r.p)})).filter(r=>!s||r.s===s);
+  const ss=s?[s]:[...salesmen(),''],by=ss.map(x=>[x||'Not assigned',sum(l.filter(r=>r.s===x),r=>r.a)]).filter(x=>x[1]>0),mx=Math.max(1,...by.map(x=>x[1]));
+  const rp=(D.meta.rp||[]).filter(p=>p.from.slice(0,7)<=st.rm&&p.to.slice(0,7)>=st.rm).map(p=>dshow(p.from)+' to '+dshow(p.to)).join(', ');
+  return`<div class="bar" style="margin-top:0"><div><h2>${rs(sum(l,r=>r.a))} received</h2><p class="sm">Covers ${esc(rp)}. Credited to the salesman who holds the party.</p></div><select id="rm" aria-label="Month">${months.map(m=>`<option value="${m}"${m===st.rm?' selected':''}>${pd(m+'-01').toLocaleDateString('en-IN',{month:'long',year:'numeric'})}</option>`).join('')}</select></div>
+  <div class="bars">${by.map(([n,v])=>`<div class="row"><b>${esc(n)}</b><div class="meter" style="width:${v/mx*100}%"></div><span class="num nw">${rs(v)}</span></div>`).join('')}</div>
+  <div class="bar"><h2>Each receipt</h2></div>${l.sort((a,b)=>a.d<b.d?1:-1).slice(0,300).map(r=>`<div class="row"><div><h3>${esc(r.p)}</h3><p class="sm">${dshow(r.d)}, ${esc(r.ac)}, no. ${esc(r.no)}${s?'':', '+esc(r.s||'Not assigned')}</p></div><b class="num nw">${rs(r.a)}</b></div>`).join('')}`}
+function rates(){if(!D.rates.length)return`<h2>Rate list</h2><p class="empty">${boss()?'Upload the rate list in Setup.':'No rate list uploaded yet.'}</p>`;
+  const cats=[...new Set(D.rates.map(r=>r.c))],q=K(st.q2||''),own=A()&&!st.view;
+  const l=D.rates.filter(r=>(!st.cat||r.c===st.cat)&&(!q||K(r.n+' '+r.v).includes(q)));const c=v=>v?Math.round(v).toLocaleString('en-IN'):'—';
+  return`<h2>Rate list</h2><p class="sm">Uploaded ${D.meta.rates?new Date(D.meta.rates.at).toLocaleDateString('en-IN',{day:'numeric',month:'short'}):''}. Invoice price is what we pay. Selling price goes up with the party's credit period.</p>
+  <div class="bar"><input id="q2" type="search" placeholder="Search product" value="${esc(st.q2||'')}" style="flex:1;max-width:420px" aria-label="Search product"></div>
+  <div class="chips"><button data-cat="" aria-pressed="${!st.cat}">All</button>${cats.map(x=>`<button data-cat="${esc(x)}" aria-pressed="${x===st.cat}">${esc(x)}</button>`).join('')}</div>
+  <div class="scroll" style="margin-top:12px"><table><thead><tr><th>Product</th><th>MRP</th><th>Invoice price</th><th>Cash</th><th>15 days</th><th>30 days</th><th>60 days</th><th>60+ days</th></tr></thead><tbody>${l.map(r=>`<tr><td><b>${esc(r.n)}</b>${r.v?`<br><span class="sm">${esc(r.v)}</span>`:''}</td><td class="num">${c(r.mrp)}</td><td class="num">${c(r.pp||D.cost[r.i]?.[0])}</td><td class="num"><b>${c(r.cash)}</b></td><td class="num">${c(r.p15)}</td><td class="num">${c(r.p30)}</td><td class="num">${c(r.p60)}</td><td class="num">${c(r.p6p)}</td></tr>`).join('')}</tbody></table></div>`}
+
+// ---------- setup ----------
+const UP=[['master','Party sheet','Your Excel with PARTY LIST, VISITORS (salesman), PLACE (area) and LIMIT. Upload when parties or salesmen change.'],['outs','Outstanding','Tally Group Summary of Sundry Debtors, exported to Excel. Upload daily.'],['rcpt','Receipts','Tally Receipt Register exported to Excel. Re-uploading the same period replaces it.'],['rates','Rate list','Monthly rate list workbook. Upload whenever prices change.']];
+function setup(){const sb=[['up','Upload'],['new','New parties'],['area','Areas'],...(A()?[['team','Team'],['log','Sign-in log']]:[])];if(!A()&&(st.sub==='team'||st.sub==='log'))st.sub='up';
+  return`<div class="chips" style="margin-bottom:16px">${sb.map(([k,n])=>`<button data-sub="${k}" aria-pressed="${k===st.sub}">${n}${k==='new'&&unmatched().length?` (${unmatched().length})`:''}${k==='team'&&pendingJoin().length?` (${pendingJoin().length})`:''}</button>`).join('')}</div>`+({up:sUp,new:sNew,area:sArea,team:sTeam,log:sLog})[st.sub]()}
+function sUp(){const at=k=>{const m=k==='rcpt'?(D.meta.rp||[]).slice(-1)[0]:D.meta[k];return m?.at?'Last uploaded '+new Date(m.at).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'Not uploaded yet'};
+  return`<h2>Upload files</h2><p class="sm" style="margin:4px 0 14px">Files are read on this phone or computer. Only the figures the app needs are saved. Nothing is sent to Tally.</p><div class="cards">${UP.map(([k,n,d])=>{const u=st.up[k];return`<div class="card"><h3>${n}</h3><p class="sm">${d}</p><p class="sm">${at(k)}</p><input type="file" id="f_${k}" accept=".xlsx,.xlsm,.xls" aria-label="Choose ${n} file">
+  ${u?.err?`<p class="red">${esc(u.err)}</p>`:''}${u?.res?`<p><b>${esc(u.res.sum)}</b></p>${u.res.iss.length?`<ul class="iss">${u.res.iss.map(i=>`<li>${esc(i)}</li>`).join('')}</ul>`:''}<button class="pri" data-pub="${k}">${u.busy?esc(u.busy):'Save for the team'}</button>`:''}</div>`}).join('')}</div>`}
+function unmatched(){const amt=new Map();
+  if(D.outs)for(const o of D.outs){const k=B.res(o.n);if(Math.abs(o.dr-o.cr)>0)amt.set(k,{n:o.n,o:o.dr-o.cr,r:0})}
+  for(const r of D.rcpt){const k=B.res(r.p);const e=amt.get(k)||{n:r.p,o:0,r:0};e.r+=r.a;amt.set(k,e)}
+  return[...amt.entries()].filter(([k])=>{const p=B.idx.get(k),o=D.ov[k]||{};return!o.x&&!o.alias&&!(p&&p.s)}).map(([k,e])=>({k,...e})).sort((a,b)=>(b.o+b.r)-(a.o+a.r))}
+function near(k){const a=strip(k);if(a.length<6)return null;for(const p of D.master){const b=strip(p.n);if(K(p.n)===k)continue;if(b===a)return p.n;if(b.length>=8&&a.length>=8&&(a.startsWith(b)||b.startsWith(a)))return p.n;if(a.length>=10&&a.slice(0,4)===b.slice(0,4)&&lev(a,b)<=1)return p.n}return null}
+function sNew(){const u=unmatched(),ss=salesmen(),as=[...new Set(B.parties.map(p=>p.a).filter(Boolean))].sort();
+  return`<h2>Parties without a salesman</h2><p class="sm" style="margin:4px 0 6px">They are in the outstanding or receipts files but not in your party sheet. Until assigned, their money counts for no salesman.</p>
+  <datalist id="al">${as.map(a=>`<option value="${esc(a)}">`).join('')}</datalist>
+  ${u.map(p=>{const n=near(p.k);return`<div class="row" style="grid-template-columns:minmax(0,1fr)"><div><h3>${esc(p.n)}</h3><p class="sm">${p.o>0?rs(p.o)+' outstanding':p.o<0?rs(-p.o)+' advance':''}${p.o&&p.r?', ':''}${p.r?rs(p.r)+' received':''}</p>${n?`<p class="red" style="margin-top:4px">Same party as ${esc(n)}? <button class="lnk" data-alias="${esc(p.k)}" data-to="${esc(n)}">Yes, merge</button></p>`:''}</div>
+  <div class="acts" style="justify-content:flex-start"><select data-as="${esc(p.k)}" aria-label="Salesman for ${esc(p.n)}"><option value="">Salesman</option>${ss.map(s=>`<option>${esc(s)}</option>`).join('')}</select><input data-aa="${esc(p.k)}" list="al" placeholder="Area" aria-label="Area for ${esc(p.n)}" style="width:150px"><button class="pri" data-save="${esc(p.k)}">Save</button><button data-ex="${esc(p.k)}">Not a customer</button></div></div>`}).join('')||'<p class="empty">Every party has a salesman.</p>'}
+  ${Object.values(D.ov).some(o=>o.x)?`<p class="sm" style="margin-top:14px">Hidden as not customers: ${Object.entries(D.ov).filter(([,o])=>o.x).map(([k])=>esc(k)).join(', ')}</p>`:''}`}
+function sArea(){const cnt=new Map();for(const p of D.master){const a=K(p.a);cnt.set(a,(cnt.get(a)||0)+1)}for(const o of Object.values(D.ov))if(o.a)cnt.set(K(o.a),(cnt.get(K(o.a))||0)+(0));
+  const all=[...cnt.keys()].sort(),fin=a=>B.amap(a),good=all.filter(a=>!NOTAREA.has(a)&&!D.amap[a]);
+  const sug=a=>{if(D.amap[a]!==undefined||NOTAREA.has(a))return null;const s=a.replace(/[^A-Z]/g,'');let b=null;for(const o of good){if(o===a)continue;const t=o.replace(/[^A-Z]/g,'');if(s===t||(s.length>4&&lev(s,t)<=2&&s[0]===t[0])){if((cnt.get(o)||0)>(cnt.get(a)||0))b=o}}return b};
+  return`<h2>Areas</h2><p class="sm" style="margin:4px 0 6px">Merge spellings of the same place, so plans and totals group correctly. ${all.filter(a=>sug(a)).length} likely duplicates found.</p>
+  <datalist id="gl">${good.map(a=>`<option value="${esc(a)}">`).join('')}</datalist>
+  ${all.map(a=>{const s=sug(a),m=D.amap[a];return`<div class="row"><div><h3>${esc(a||'(blank)')}<span class="tag">${cnt.get(a)}</span>${NOTAREA.has(a)?'<span class="tag r">Not an area</span>':''}</h3><p class="sm">${m!==undefined?'Merged into '+esc(fin(a)||'No area'):s?`<span class="red">Looks like ${esc(s)}</span>`:''}</p></div>
+  <div class="acts" style="justify-content:flex-end">${m!==undefined?`<button data-unmerge="${esc(a)}">Undo</button>`:s?`<button class="pri" data-merge="${esc(a)}" data-to="${esc(s)}">Merge into ${esc(s)}</button>`:`<input data-mi="${esc(a)}" list="gl" placeholder="Merge into" aria-label="Merge ${esc(a)} into" style="width:140px"><button data-mgo="${esc(a)}">Merge</button>`}</div></div>`}).join('')}`}
+function pendingJoin(){return D.join.filter(j=>!D.team[j.id])}
+let names={};async function loadNames(ids){if(!st.user?.profiles||!ids.length)return;try{const p=await st.user.profiles(ids);let ch=false;for(const id of ids){const n=p?.[id]?.name||'';if(names[id]!==n){names[id]=n;ch=true}}if(ch&&(st.sub==='team'||st.sub==='log'))show()}catch(e){}}
+function sTeam(){const us=users();
+  return`<h2>Logins and PINs</h2><p class="sm" style="margin:4px 0 14px">Each person signs in with their name and a PIN. A salesman sees only his own parties, the manager sees only the upload screens. Set a new PIN to replace the demo one.</p>
+  ${us.map(u=>`<div class="row"><div><h3>${esc(u.n)}</h3><p class="sm">${u.r==='admin'?'Admin: everything':u.r==='manager'?'Manager: upload data only':'Salesman: own parties only'}. ${D.pins[u.k]?'Own PIN set':'Demo PIN '+defPin(u)}</p></div>
+  <div class="acts" style="justify-content:flex-end"><input data-pin="${esc(u.k)}" type="password" inputmode="numeric" maxlength="8" placeholder="New PIN" aria-label="New PIN for ${esc(u.n)}" style="width:120px"><button data-setpin="${esc(u.k)}">Save</button></div></div>`).join('')}
+  <p class="sm" style="margin-top:14px">PINs are saved scrambled, never as plain numbers. This is a demo login, not bank-grade security: anyone who can open this app link and knows a PIN can sign in as that person.</p>`}
+
+function sLog(){const ids=[...new Set(D.log.map(l=>l.u||l.by))];const nm=x=>x||'Someone';
+  const last=ids.map(id=>D.log.find(l=>(l.u||l.by)===id)).sort((a,b)=>a.t<b.t?1:-1);const ft=t=>new Date(t).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
+  const rl=l=>l.r==='manager'?'Manager':l.r==='salesman'?'Salesman'+(l.s?', '+l.s:''):'Not linked';
+  return`<h2>Sign-in log</h2><p class="sm" style="margin:4px 0 6px">Each time a manager or salesman signs in. Admin sign-ins are not logged. Shows the latest 300.</p>
+  <h3 style="margin-top:14px">Last opened</h3>${last.map(l=>`<div class="row"><div><b>${esc(nm(l.u))}</b><p class="sm">${esc(rl(l))}</p></div><span class="sm nw">${esc(ft(l.t))}</span></div>`).join('')||'<p class="empty">No one has opened the app yet.</p>'}
+  ${D.log.length?`<h3 style="margin-top:18px">Every open</h3><div class="scroll"><table><thead><tr><th>Who</th><th>Role</th><th>Device</th><th>When</th></tr></thead><tbody>${D.log.map(l=>`<tr><td>${esc(nm(l.u))}</td><td>${esc(rl(l))}</td><td>${esc(l.dev||'')}</td><td>${esc(ft(l.t))}</td></tr>`).join('')}</tbody></table></div>`:''}
+  ${st.local?'<p class="sm" style="margin-top:8px">The log fills once the app is opened from claude.ai.</p>':''}`}
+
+// ---------- dashboard ----------
+function hbars(rows,fmt,pal='k',lab){const mx=Math.max(1,...rows.map(r=>sum(r.v,x=>x)));return`<div class="bars">${rows.map(r=>`<div class="row"><b>${esc(r.n)}</b><div class="stk" data-tip="${esc(r.n)}${lab?r.v.map((x,i)=>'&#10;'+lab[i]+': '+(typeof x==='number'&&x>999?rs(x):x)).join(''):''}" style="width:${sum(r.v,x=>x)/mx*100}%">${r.v.map((x,i)=>`<i style="flex:${x};background:var(--${pal}${i})"></i>`).join('')}</div><span class="num nw">${fmt(r)}</span></div>`).join('')}</div>`}
+const key=(l,pal='k')=>`<div class="key">${l.map((n,i)=>`<span><i style="background:var(--${pal}${i})"></i>${n}</span>`).join('')}</div>`;
+function dash(){const nd=noData();if(nd)return`<h2>Dashboard</h2>`+nd;const ss=salesmen(),P=B.parties,t=today();
+  const owe=sum(P,p=>Math.max(0,p.net)),over=p=>p.l&&p.net>p.l?p.net-p.l:0,ovr=sum(P,over);
+  const months=[...new Set(D.rcpt.map(r=>r.d?.slice(0,7)).filter(Boolean))].sort(),lm=months[months.length-1],sl=n=>B.idx.get(B.res(n))?.s||'';
+  const rm=D.rcpt.filter(r=>r.d?.startsWith(lm)),w7=new Date();w7.setDate(w7.getDate()-6);const d7=iso(w7),vis=D.visits.filter(v=>v.d>=d7);
+  const att=D.att.filter(a=>a.d===t);const wk=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);return iso(d)});
+  const so=[...ss,''].map(s=>{const ps=P.filter(p=>p.s===s);const o=sum(ps,p=>Math.max(0,p.net)),x=sum(ps,over);return{n:s||'Not assigned',v:[o-x,x],o}}).filter(r=>r.o>0).sort((a,b)=>b.o-a.o);
+  const sr=[...ss,''].map(s=>({n:s||'Not assigned',v:[sum(rm.filter(r=>sl(r.p)===s),r=>r.a)],o:sum(P.filter(p=>p.s===s),p=>Math.max(0,p.net))})).filter(r=>r.v[0]>0).sort((a,b)=>b.v[0]-a.v[0]);
+  const mt=months.map(m=>({n:pd(m+'-01').toLocaleDateString('en-IN',{month:'short',year:'2-digit'}),v:[sum(D.rcpt.filter(r=>r.d?.startsWith(m)),r=>r.a)]}));
+  const sv=ss.map(s=>({n:s,v:OUT.map(o=>vis.filter(v=>v.s===s&&v.o===o).length)})).map(r=>({...r,c:sum(r.v,x=>x)}));
+  const ar=[...new Set(P.map(p=>p.a))].map(a=>({n:a||'No area',v:[sum(P.filter(p=>p.a===a),p=>Math.max(0,p.net))]})).sort((a,b)=>b.v[0]-a.v[0]).slice(0,10);
+  const top=[...P].sort((a,b)=>b.net-a.net).slice(0,10);
+  const rmt=lm?pd(lm+'-01').toLocaleDateString('en-IN',{month:'long'}):'';
+  const rec=sum(rm,r=>r.a),openP=promises().length,notIn=ss.filter(x=>!att.some(a=>a.s===x));
+  return`<div class="ph"><div><h1>${cr(owe)} owed to Anurag Traders</h1><p class="sm">${cr(ovr)} of it, ${owe?Math.round(ovr/owe*100):0}%, is above parties' credit limits.</p></div></div>
+  <div class="tiles k4"><div class="tile wide"><span>Total outstanding</span><b>${rs(owe)}</b><div class="share" data-tip="Within limits: ${rs(owe-ovr)}&#10;Above limits: ${rs(ovr)}"><i style="flex:${owe-ovr};background:var(--k0)"></i><i style="flex:${ovr};background:var(--k1)"></i></div><em>Blue within credit limits, red above them</em></div>
+  <div class="tile"><span>Received in ${esc(rmt)||'—'}</span><b>${cr(rec)}</b><em>${owe?Math.round(rec/owe*100):0}% of today's dues</em></div>
+  <div class="tile"><span>Visits, last 7 days</span><b>${vis.length}</b><em>${openP} payment promises open</em></div>
+  <div class="tile"><span>Checked in today</span><b>${att.length} of ${ss.length}</b><em>${notIn.length?'Not in: '+esc(notIn.slice(0,3).map(cap).join(', '))+(notIn.length>3?' +'+(notIn.length-3):''):'Everyone is in'}</em></div></div>
+  <div class="dg">
+  <section class="card"><h3>Outstanding by salesman</h3>${key(['Within limit','Above credit limit'])}${hbars(so,r=>cr(r.o),'k',['Within limit','Above limit'])}</section>
+  <section class="card"><h3>Received in ${esc(rmt)} by salesman</h3><p class="sm">Right column: received as a share of what their parties owe now.</p>${hbars(sr,r=>cr(r.v[0])+' · '+(r.o&&r.n!=='Not assigned'?Math.round(r.v[0]/r.o*100)+'%':'—'))}</section>
+  <section class="card"><h3>Visits in the last 7 days</h3>${key(OUT,'o')}${sv.some(r=>r.c)?hbars(sv.filter(r=>r.c),r=>r.c+' visits','o',OUT):'<p class="empty">No visits recorded yet.</p>'}</section>
+  <section class="card"><h3>Receipts by month</h3>${hbars(mt,r=>cr(r.v[0]))}<p class="sm">More months appear as you upload receipt registers.</p></section>
+  <section class="card"><h3>Check-in times this week</h3><div class="scroll"><table><thead><tr><th>Salesman</th>${wk.map(d=>`<th>${pd(d).toLocaleDateString('en-IN',{weekday:'short'})}</th>`).join('')}</tr></thead><tbody>${ss.map(s=>`<tr><td>${esc(s)}</td>${wk.map(d=>{const a=D.att.find(x=>x.s===s&&x.d===d);return`<td class="num">${a?esc(new Date(a.t).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'})):'<span class="sm">—</span>'}</td>`}).join('')}</tr>`).join('')}</tbody></table></div></section>
+  <section class="card"><h3>Top 10 areas by outstanding</h3>${hbars(ar,r=>cr(r.v[0]))}</section>
+  </div>
+  <div class="bar"><h2>Parties owing the most</h2></div>${top.map(p=>`<div class="row"><div><h3>${esc(p.n)}${over(p)?'<span class="tag r">Over limit</span>':''}</h3><p class="sm">${esc(p.a||'No area')}, ${esc(p.s||'Not assigned')}${p.l?', limit '+rs(p.l):''}</p></div><b class="num nw">${rs(p.net)}</b></div>`).join('')}`}
+
+// ---------- visit dialog ----------
+function kind(){const o=st.vo,pr=o==='Promised payment',co=o==='Collected payment';$('vo').innerHTML=OUT.map(x=>`<button type="button" data-o="${x}" aria-pressed="${x===o}">${x}</button>`).join('');
+  $('vx').style.display=pr||co?'grid':'none';$('vdl').style.display=pr?'grid':'none';$('val').textContent=pr?'Amount promised (₹)':'Amount collected (₹)';$('va').required=pr||co;$('vd').required=pr;
+  $('vh').textContent=co?'This is a note for the office. Outstanding drops when the receipt is entered in Tally and uploaded.':pr?'You will be reminded on the promised date.':''}
+function openV(n){const ps=mine();$('vl').innerHTML=ps.map(p=>`<option value="${esc(p.n)}">`).join('');$('vq').value=n||'';st.vo=OUT[0];$('va').value='';$('vn').value='';$('vd').min=today();const d=new Date();d.setDate(d.getDate()+3);$('vd').value=iso(d);
+  const p=B.idx.get(K(n));if(p&&p.net>0)$('va').value=Math.round(p.net);kind();$('dlg').showModal()}
+let tt;const say=m=>{$('toast').textContent=m;clearTimeout(tt);tt=setTimeout(()=>$('toast').textContent='',3500)};
+$('vo').addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(b){st.vo=b.dataset.o;kind()}});$('vc').onclick=()=>$('dlg').close();
+$('vf').onsubmit=async e=>{e.preventDefault();const n=$('vq').value.trim(),p=B.idx.get(K(n));if(!p){say('Pick a party from the list.');return}
+  const s=me()||p.s;if(!s){say('This party has no salesman. Assign it in Setup first.');return}
+  const now=new Date(),v={p:p.n,s,by:st.uid||'',t:now.toISOString(),d:iso(now),o:st.vo,note:$('vn').value.trim().slice(0,300)};
+  if(st.vo==='Promised payment'||st.vo==='Collected payment')v.amt=+$('va').value||0;if(st.vo==='Promised payment')v.on=$('vd').value;
+  const id=iso(now).replace(/-/g,'')+'_'+Math.random().toString(36).slice(2,9);
+  try{await put('visits/'+id,v);if(st.local)D.visits.push({id,...v});$('dlg').close();show();say('Visit saved')}catch(err){say('Could not save. Check your connection and try again.')}};
+
+// ---------- tooltip ----------
+document.addEventListener('pointermove',e=>{const t=e.target.closest?.('[data-tip]'),tp=$('tip');if(!t){tp.textContent='';return}tp.textContent=t.dataset.tip;const w=tp.offsetWidth,x=Math.min(innerWidth-w-8,e.clientX+12);tp.style.left=Math.max(8,x)+'px';tp.style.top=(e.clientY-tp.offsetHeight-12)+'px'});
+document.addEventListener('pointerleave',()=>{$('tip').textContent=''});
+// ---------- events ----------
+async function saveMap(path,m,local){if(!st.local)await st.db.doc(path).set({m});local();B=book();show()}
+document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||b.closest('#vo'))return;const d=b.dataset;
+  if(d.tab){st.tab=d.tab;show();scrollTo(0,0)}else if(d.sub){st.sub=d.sub;show()}else if(d.cat!==undefined){st.cat=d.cat;show()}
+  else if(d.view!==undefined){st.view=d.view;st.tab='today';show()}
+  else if('visit'in d)openV(d.visit);
+  else if(d.in){const s=me(),t=today(),now=new Date();const id=(st.uid||s)+'_'+t;try{await put('att/'+id,{s,by:st.uid||'',d:t,t:now.toISOString()});if(st.local)D.att.push({id,s,d:t,t:now.toISOString()});show();say('Checked in')}catch(err){say('Could not check in. Try again.')}}
+  else if(d.pub){const u=st.up[d.pub];if(!u?.res||u.busy)return;u.busy='Saving…';show();try{await publish(d.pub,u.res,(i,n)=>{u.busy=`Saving ${i+1} of ${n}…`;b.textContent=u.busy});st.up[d.pub]=null;show();say('Saved for the team')}catch(err){u.busy='';u.err='Saving failed. Only the admin and managers shared as Editor can upload. '+(err.message||err);show()}}
+  else if(d.alias){const ov={...D.ov,[d.alias]:{alias:d.to}};await saveMap('assign/ov',ov,()=>D.ov=ov);say('Merged')}
+  else if(d.save){const s=document.querySelector(`[data-as="${CSS.escape(d.save)}"]`).value,a=K(document.querySelector(`[data-aa="${CSS.escape(d.save)}"]`).value);if(!s){say('Pick a salesman.');return}const ov={...D.ov,[d.save]:{s,a}};await saveMap('assign/ov',ov,()=>D.ov=ov);say('Assigned to '+s)}
+  else if(d.setpin){const p=document.querySelector(`[data-pin="${CSS.escape(d.setpin)}"]`).value.trim();if(!/^\d{4,8}$/.test(p)){say('Use 4 to 8 digits.');return}const m={...D.pins,[d.setpin]:await hash(d.setpin+':'+p)};try{if(!st.local)await st.db.doc('team/pins').set({m});D.pins=m;show();say('PIN saved')}catch(err){say('Could not save the PIN.')}}
+  else if(d.signout)signOut();
+  else if(d.ex){const ov={...D.ov,[d.ex]:{x:1}};await saveMap('assign/ov',ov,()=>D.ov=ov);say('Hidden')}
+  else if(d.merge||d.mgo){const a=d.merge||d.mgo,to=d.merge?d.to:K(document.querySelector(`[data-mi="${CSS.escape(a)}"]`).value);if(!to||to===a){say('Type the area to merge into.');return}const m={...D.amap,[a]:to};await saveMap('assign/area',m,()=>D.amap=m);say('Merged into '+to)}
+  else if(d.unmerge){const m={...D.amap};delete m[d.unmerge];await saveMap('assign/area',m,()=>D.amap=m)}
+});
+document.addEventListener('submit',e=>{if(e.target.id==='lf'){e.preventDefault();signIn()}});
+document.addEventListener('change',async e=>{const t=e.target,d=t.dataset;
+  if(t.id==='who'){st.view=t.value;st.tab='today';show()}else if(t.id==='os'){st.os=t.value;show()}else if(t.id==='rm'){st.rm=t.value;show()}
+  else if(d.tr!==undefined||d.ts!==undefined){const id=d.tr??d.ts,m={...D.team},cur=tm(id)||{};if(d.tr!==undefined){if(!t.value)delete m[id];else m[id]={r:t.value,s:t.value==='salesman'?(cur.s||''):''}}else m[id]={r:'salesman',s:t.value};await saveMap('team/map',m,()=>D.team=m);say('Saved')}
+  else if(t.id?.startsWith('f_')&&t.files[0]){const k=t.id.slice(2);st.up[k]={};try{if(!window.XLSX)throw new Error('The Excel reader did not load. Check the connection and reload.');const wb=XLSX.read(await t.files[0].arrayBuffer(),{type:'array'});st.up[k]={res:({master:pMaster,outs:pOuts,rcpt:pRcpt,rates:pRates})[k](wb)}}catch(err){st.up[k]={err:err.message||String(err)}}show()}
+});
+let qt;document.addEventListener('input',e=>{const t=e.target;if(t.id==='q'||t.id==='q2'){st[t.id==='q'?'q':'q2']=t.value;clearTimeout(qt);qt=setTimeout(()=>{const pos=t.selectionStart;show();const n=$(t.id);if(n){n.focus();n.setSelectionRange(pos,pos)}},250)}});
+st.admin=true;boot();
+}
+</script></body></html>

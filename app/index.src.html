@@ -238,12 +238,17 @@ async function publish(kind,res,prog){
     meta.rc=c.length;meta.rates={at:now};D.rates=its}
   await put('book/meta',meta);D.meta=meta;B=book();show()}
 
+// ---------- device-only storage (demo mode) ----------
+const LK=['meta','master','outs','rcpt','rates','ov','amap','visits','att','pins','log'];
+function loadLocal(){try{const j=JSON.parse(localStorage.getItem('at_demo')||'null');if(j){for(const k of LK)if(j[k]!==undefined)D[k]=j[k];B=book()}}catch(e){}}
+let lsT;function saveLocal(){if(!st.local)return;clearTimeout(lsT);lsT=setTimeout(()=>{try{const o={};for(const k of LK)o[k]=D[k];localStorage.setItem('at_demo',JSON.stringify(o))}catch(e){}},400)}
+
 // ---------- load from db ----------
 async function boot(){
   show();
-  const t=setTimeout(()=>{if(st.local)banner('Preview mode: nothing is saved. Open the app from its claude.ai link to save and share data.')},8000);
+  loadLocal();const t=setTimeout(()=>{if(st.local)banner('Demo mode: files you upload and visits you record stay on this device only. They are not shared with other phones.')},4000);
   let db=null,user=null;try{[db,user]=await Promise.all([window.claude?.use?.('db'),window.claude?.use?.('user')])}catch(e){}
-  if(!db){clearTimeout(t);banner('Preview mode: nothing is saved. Open the app from its claude.ai link to save and share data.');return}
+  if(!db){clearTimeout(t);banner('Demo mode: files you upload and visits you record stay on this device only. They are not shared with other phones.');return}
   clearTimeout(t);st.db=db;st.user=user;st.local=false;banner('');
   st.admin=(await user?.isOwner?.())??false;st.editor=(await user?.canEdit?.())??false;st.uid=user?(await user.id()):null;st.view='';
   const coll=(name,fn)=>db.collection(name).onSnapshot(s=>{fn(s.docs);B=book();show()},()=>{});
@@ -284,13 +289,14 @@ function signOut(){sess=null;try{sessionStorage.removeItem('at_sess')}catch(e){}
 const ICO={"dash": "<path d=\"M4 20V10M10 20V4M16 20v-7M22 20H2\"/>", "today": "<rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M3 10h18M8 3v4M16 3v4\"/>", "visits": "<path d=\"M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z\"/><circle cx=\"12\" cy=\"9.5\" r=\"2.5\"/>", "outs": "<rect x=\"2.5\" y=\"6\" width=\"19\" height=\"13\" rx=\"2\"/><path d=\"M2.5 10h19M16 15h2\"/>", "rcpt": "<path d=\"M6 3h12v18l-3-2-3 2-3-2-3 2z\"/><path d=\"M9 8h6M9 12h6\"/>", "rates": "<path d=\"M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z\"/><circle cx=\"7.5\" cy=\"7.5\" r=\"1.5\"/>", "setup": "<path d=\"M12 16V4M7 9l5-5 5 5M4 20h16\"/>"};
 const tabs=()=>role()==='manager'?[['setup','Upload data']]:[...(A()&&!st.view?[['dash','<span class="tl">Dashboard</span><span class="ts">Charts</span>']]:[]),['today','Today'],['visits','Visits'],['outs','<span class="tl">Outstanding</span><span class="ts">Dues</span>'],['rcpt','Receipts'],['rates','Rates'],...(boss()&&!st.view?[['setup','Setup']]:[])];
 function show(){
+  saveLocal();
   if(!sess){loginScr();return}
   $('me').textContent=sess.n;document.querySelector('[data-signout]').hidden=false;
   if(false){$('nav').innerHTML='';$('main').innerHTML=`<h2>Almost there</h2><p style="margin-top:10px">Your login is not linked to a salesman yet. Ask the owner to open Setup, then Team, and link you.</p>`;return}
   if(st.view&&(st.tab==='setup'||st.tab==='dash'))st.tab='today';if(!boss()&&st.tab==='setup'||!A()&&st.tab==='dash')st.tab='today';if(role()==='manager')st.tab='setup';
   $('vw').hidden=!A();if(A()){const ss=salesmen();$('who').innerHTML=`<option value="">Admin</option>`+ss.map(s=>`<option${s===st.view?' selected':''}>${esc(s)}</option>`).join('')}
   const mo=D.meta.outs;$('asof').innerHTML=mo?`Data as of <b>${esc(dshow(mo.asOf)||'—')}</b><span class="upl"> · uploaded ${esc(new Date(mo.at).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}))}</span>`:'No outstanding uploaded yet';
-  const old=mo&&mo.asOf&&days(mo.asOf,today())>1;$('fresh').classList.toggle('old',!!old||!mo);if(old&&!$('bant').textContent.startsWith('Preview'))banner(`Outstanding is ${days(mo.asOf,today())} days old. Payments made since then are not shown.`);
+  const old=mo&&mo.asOf&&days(mo.asOf,today())>1;$('fresh').classList.toggle('old',!!old||!mo);if(old&&!$('bant').textContent.startsWith('Demo mode'))banner(`Outstanding is ${days(mo.asOf,today())} days old. Payments made since then are not shown.`);
   $('nav').innerHTML=tabs().map(([k,n])=>`<button data-tab="${k}"${k===st.tab?' aria-current="page"':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k]||''}</svg><span>${n}</span></button>`).join('');
   $('main').innerHTML=({dash,today:todayScr,visits,outs,rcpt,rates,setup})[st.tab]();
 }

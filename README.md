@@ -30,11 +30,17 @@ self-hosted version (planned: hosted app + database with proper sign-in).
 
 - `app/index.src.html`: the app source (logo placeholder `__LOGO__`)
 - `app/logo.webp`: Anurag Traders logo
-- `app/index.html`: built single-file app (run `python3 build.py` after editing the source)
+- `app/index.html` and `docs/index.html`: built single-file app (run `python3 build.py` after editing the source)
 
-The current live version runs as a claude.ai artifact, which stores shared data.
-Opened on its own (for example from GitHub Pages) it runs in preview mode: uploads stay
-in that browser and nothing is shared or saved.
+## Where it runs
+
+- **GitHub Pages** (`docs/index.html`): https://anuragic2026.github.io/anuragtraders/
+  Runs in demo mode. Uploaded files and recorded visits are kept in that browser only
+  and are not shared between phones.
+- **claude.ai artifact**: the same app with shared storage, so uploads and visits are
+  shared across the team (each person needs a claude.ai login).
+
+Shared data on the GitHub Pages version needs a database (planned).
 
 ## Rule for this repository
 

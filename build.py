@@ -3,5 +3,10 @@ import base64, pathlib
 root = pathlib.Path(__file__).parent / "app"
 src = (root / "index.src.html").read_text()
 logo = base64.b64encode((root / "logo.webp").read_bytes()).decode()
-(root / "index.html").write_text(src.replace("__LOGO__", logo))
-print("built app/index.html")
+out = src.replace("__LOGO__", logo)
+(root / "index.html").write_text(out)
+docs = root.parent / "docs"
+docs.mkdir(exist_ok=True)
+(docs / "index.html").write_text(out)
+(docs / ".nojekyll").write_text("")
+print("built app/index.html and docs/index.html")
