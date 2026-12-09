@@ -283,18 +283,27 @@ function pRcpt(wb){const r=rowsOf(wb,wb.SheetNames[0]),per=period(r);const hi=r.
   const ds=out.map(o=>o.d).filter(Boolean).sort();
   return{data:out,per:per||{from:ds[0],to:ds[ds.length-1],label:''},iss,sum:`${L.length} vouchers, ${out.length} party lines, ${rs(t)} received${per?`, ${dshow(per.from)} to ${dshow(per.to)}`:''}`}}
 function pRates(wb){const items=[],iss=[];let id=0;
-  for(const name of wb.SheetNames){const r=rowsOf(wb,name);let map=null,cat=name;
-    for(const x of r){const h=x.map(K);const ci=h.findIndex(c=>c==='CASH');
-      if(ci>=0&&(h.includes('MRP')||h.includes('INVOICE PRICE'))){map={};h.forEach((c,i)=>{if(c)map[c]=i});cat=(x[0]&&!/SKU|NAME/i.test(x[0])?String(x[0]).trim():name).replace(/\s+/g,' ').replace(/\s*(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)[A-Z]*\s*'?\d{2,4}\s*$/i,'').replace(/\s*PRICE-?$/i,'').trim();if(/^CG/i.test(name)&&!/^CG/i.test(cat))cat='CG '+cat;continue}
-      if(!map||!x.some(c=>c!=null))continue;
-      const g=k=>map[k]!=null?x[map[k]]:null;
-      let n=x[0]||g('PRODUCT NAME')||g('NEW CODE');if(!n||String(n).trim()===''||num(g('CASH'))===0&&num(g('MRP'))===0&&num(g('PP'))===0&&num(g('P.P'))===0&&num(g('BASIC PRICE'))===0)continue;
-      n=String(n).replace(/\s+/g,' ').trim();const v=map['NEW CODE']!=null&&x[0]?String(g('NEW CODE')||''):String(x[1]??'').trim();
-      const it={i:id++,c:cat,sh:name,n,v:v==='null'?'':v,mrp:num(g('MRP')),cash:num(g('CASH')),p15:num(g('15 DAYS')),p30:num(g('30 DAYS')),p60:num(g('60 DAYS')),p6p:num(g('60+ DAYS')),inv:num(g('INVOICE PRICE'))};
-      const pp=num(g('PP'))||num(g('P.P'))||num(g('BASIC PRICE'));items.push({it,pp,pd:ser(g('DATE'))})}}
-  if(!items.length)throw new Error('No price tables found (need a header row with MRP and CASH).');
+  const clean=t=>String(t).replace(/\s+/g,' ').trim().replace(/\s*(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)[A-Z]*\s*'?\d{2,4}\s*$/i,'').replace(/\s*PRICE\s*-?$/i,'').trim();
+  const r0=v=>Math.round(num(v));
+  for(const name of wb.SheetNames){const r=rowsOf(wb,name),cg=/^CG/i.test(name);let map=null,cat=clean(name),title=null,last='',skipped=0;
+    for(const x of r){if(!x.some(c=>c!=null&&String(c).trim()!==''))continue;const h=x.map(K);
+      if(h.includes('CASH')&&(h.includes('MRP')||h.includes('PP')||h.includes('P.P')||h.includes('INVOICE PRICE'))){map={};h.forEach((c,i)=>{if(c&&map[c]==null)map[c]=i});const t0=String(x[0]??'').trim();cat=t0&&!/SKU|NAME|PRODUCT/i.test(t0)?clean(t0):(title||clean(name));title=null;last='';continue}
+      const filled=x.filter(c=>c!=null&&String(c).trim()!=='').length;
+      if(filled===1&&typeof x[0]==='string'&&isNaN(+x[0])){title=clean(x[0]);if(map)cat=title;continue}
+      if(!map)continue;
+      const g=k=>map[k]!=null?x[map[k]]:null,ht=map['PRODUCT NAME']!=null||map['NEW CODE']!=null;let n,v;
+      if(ht){const pn=String(g('PRODUCT NAME')??'').replace(/\s+/g,' ').trim(),sku=String(x[0]??'').trim(),nc=String(g('NEW CODE')??'').trim();
+        if(pn)last=pn;else if(/^ACGRH/i.test(sku))last=sku.replace(/^ACGRH\s*-\s*/i,'');else if(/^ACGRH/i.test(nc))last=nc.replace(/^ACGRH\s*-\s*/i,'');
+        n=last||sku||nc;v=[g('PRODUCT HIERARCHY 2 (SUB CATEGORY'),nc].filter(Boolean).join(' · ')}
+      else{n=String(x[0]??'').replace(/\s+/g,' ').trim();v=x[1]!=null?String(x[1]).replace(/\s+/g,' ').trim():''}
+      const pp=r0(g('INVOICE PRICE'))||r0(g('PP'))||r0(g('P.P')),cash=r0(g('CASH')),mrp=r0(g('MRP'));
+      if(!n||(!pp&&!cash&&!mrp)){if(n)skipped++;continue}
+      items.push({it:{i:id++,c:cg&&!/^CG/i.test(cat)?'CG '+cat:cat,sh:name,co:cg?'CG':'Crompton',n,v,mrp,cash,p15:r0(g('15 DAYS')),p30:r0(g('30 DAYS')),p60:r0(g('60 DAYS')),p6p:r0(g('60+ DAYS')),inv:0},pp,pd:ser(g('DATE'))})}
+    if(skipped)iss.push(`${skipped} row${skipped>1?'s':''} in ${name} had no prices and ${skipped>1?'were':'was'} left out.`)}
+  if(!items.length)throw new Error('No price tables found (need a header row with CASH and MRP or PP).');
   const noc=items.filter(x=>!x.it.cash).length;if(noc)iss.push(`${noc} items have no cash price yet.`);
-  return{data:items,iss,sum:`${items.length} items in ${new Set(items.map(x=>x.it.c)).size} tables`}}
+  const byCo=c=>items.filter(x=>x.it.co===c).length;
+  return{data:items,iss,sum:`${items.length} items: ${byCo('Crompton')} Crompton, ${byCo('CG')} CG, in ${new Set(items.map(x=>x.it.co+x.it.c)).size} tables`}}
 
 // ---------- sample data (shown until real files are uploaded) ----------
 function makeSample(){let sd=20261209;const rnd=()=>(sd=sd*16807%2147483647)/2147483647,pick=a=>a[Math.floor(rnd()*a.length)];
@@ -497,7 +506,7 @@ function rcpt(){if(!D.rcpt.length)return`<h2>Receipts</h2><p class="empty">${bos
   return`<div class="bar" style="margin-top:0"><div><h2>${rs(sum(l,r=>r.a))} received</h2><p class="sm">Covers ${esc(rp)}. Credited to the salesman who holds the party.</p></div><select id="rm" aria-label="Month">${months.map(m=>`<option value="${m}"${m===st.rm?' selected':''}>${pd(m+'-01').toLocaleDateString('en-IN',{month:'long',year:'numeric'})}</option>`).join('')}</select></div>
   <div class="bars">${by.map(([n,v])=>`<div class="row"><b>${esc(tc(n))}</b><div class="meter g" style="width:${v/mx*100}%"></div><span class="num nw">${rs(v)}</span></div>`).join('')}</div>
   <div class="bar"><h2>Each receipt</h2></div>${l.sort((a,b)=>a.d<b.d?1:-1).slice(0,300).map(r=>`<div class="row"><div><h3>${esc(tc(r.p))}</h3><p class="sm">${dshow(r.d)}, ${esc(r.ac)}, no. ${esc(r.no)}${s?'':', '+esc(tc(r.s)||'Not assigned')}</p></div><b class="num nw">${rs(r.a)}</b></div>`).join('')}`}
-const coOf=r=>r.co||(/^CG/i.test(r.sh||'')||/^CG\b/i.test(r.c||'')?'CG':'Crompton'),catOf=r=>{const x=tc(String(r.c||'').replace(/^(CG|CROMPTON)\s+/i,'').trim())||'Other';return x[0].toUpperCase()+x.slice(1)};
+const coOf=r=>r.co||(/^CG/i.test(r.sh||'')||/^CG\b/i.test(r.c||'')?'CG':'Crompton'),catOf=r=>{let x=String(r.c||'').replace(/^(CG|CROMPTON)\s+/i,'').trim().toLowerCase()||'other';x=x.replace(/gyeser/,'geyser').replace(/^model pumps$/,'pumps').replace(/^sda$/,'small appliances').replace(/^heaters$/,'room heaters').replace(/^room heater$/,'heater codes').replace(/\bbldc\b/,'BLDC');return x[0].toUpperCase()+x.slice(1)};
 function rates(){if(!D.rates.length)return`<h2>Rate list</h2><p class="empty">${boss()?'Upload the rate list in Setup.':'No rate list uploaded yet.'}</p>`;
   const cos=['Crompton','CG'].filter(c=>D.rates.some(r=>coOf(r)===c));if(!cos.includes(st.co))st.co=cos[0];
   const inCo=D.rates.filter(r=>coOf(r)===st.co),cats=[...new Set(inCo.map(catOf))];if(st.cat&&!cats.includes(st.cat))st.cat='';
