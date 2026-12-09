@@ -21,7 +21,7 @@ uploaded by the admin or manager:
 | Manager | Upload screens only (upload, new parties, areas) |
 | Salesman | His own parties, plan, visits, receipts, rate list |
 
-Logins are name + PIN. Demo PINs: Admin 9000, Manager 8000, salesmen 1001 to 1008
+Logins: tap your name, then enter a 4-digit PIN on the keypad. Demo PINs: Admin 9000, Manager 8000, salesmen 1001 to 1008
 in alphabetical order (Anurag 1001 ... Shibu 1008). Change them in Setup > Team.
 **These are demo logins, not real security.** Real per-person accounts need the
 self-hosted version (planned: hosted app + database with proper sign-in).
