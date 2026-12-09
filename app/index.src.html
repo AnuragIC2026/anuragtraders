@@ -146,6 +146,13 @@ main{max-width:1180px}
 .pill{display:inline-block;font-size:12.5px;font-weight:600;padding:2px 9px;border-radius:999px}.pill.a{background:var(--amber-bg);color:var(--amber-ic)}.pill.r{background:var(--red-bg);color:var(--red-ic)}
 .chips2 span{background:var(--card)!important;color:var(--violet-ic)!important;border:1px solid color-mix(in srgb,var(--violet-ic) 25%,transparent)}
 .tag.r{background:var(--red-bg);color:var(--red-ic)}
+.pill.t{background:var(--teal-bg);color:var(--teal-ic)}.ic.teal{background:var(--teal-bg);color:var(--teal-ic)}
+.att3 .card.tn-teal{background:color-mix(in srgb,var(--teal-bg) 50%,var(--card));border-color:color-mix(in srgb,var(--teal-ic) 18%,var(--line))}
+.tile.tn-violet{background:color-mix(in srgb,var(--violet-bg) 55%,var(--card))}.tile.tn-blue{background:color-mix(in srgb,var(--blue-bg) 55%,var(--card))}.tile.tn-green{background:color-mix(in srgb,var(--green-bg) 55%,var(--card))}
+.chips.routes button{display:inline-flex;align-items:center;gap:8px;min-height:42px}.cnt{font-size:12px;font-weight:600;background:var(--track);color:var(--mute);border-radius:999px;padding:1px 7px}
+.chips button[aria-pressed=true] .cnt,.seg button[aria-pressed=true] .cnt{background:rgba(255,255,255,.22);color:#fff}
+.seg{display:inline-flex;background:var(--track);border-radius:12px;padding:4px;gap:4px}.seg button{border:0;background:none;min-height:40px;padding:8px 18px;border-radius:9px;font-weight:600;display:inline-flex;gap:8px;align-items:center;color:var(--mute)}.seg button[aria-pressed=true]{background:var(--brand);color:#fff}
+.ach{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px 14px}.ach label{display:flex;align-items:center;gap:8px;font-size:14px;min-height:36px}.ach input{width:18px;height:18px;min-height:0}
 /* login */
 body.lgm .side,body.lgm .top,body.lgm .banner{display:none!important}
 body.lgm .app{display:block}body.lgm main{padding:0;max-width:none}
@@ -190,6 +197,12 @@ input[type=file]{width:100%;font-size:14px;padding:8px}
 <p class="sm" id="vh"></p>
 <div class="acts" style="justify-content:flex-end"><button type="button" id="vc">Cancel</button><button class="pri">Save visit</button></div>
 </form></dialog>
+<dialog id="bdlg" aria-labelledby="bt"><form id="bf"><h2 id="bt">Report bounced cheque</h2>
+<label for="bq">Party<input id="bq" list="bl" autocomplete="off" placeholder="Type to search" required><datalist id="bl"></datalist></label>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><label for="ba">Amount (₹)<input id="ba" type="number" min="1" inputmode="numeric" required></label><label for="bn">Cheque no.<input id="bn" inputmode="numeric" required></label></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><label for="bd">Cheque date<input id="bd" type="date"></label><label for="bb">Bank<input id="bb" placeholder="e.g. SBI"></label></div>
+<label for="bnt">Reason or note (optional)<textarea id="bnt" rows="2"></textarea></label>
+<div class="acts" style="justify-content:flex-end"><button type="button" id="bc">Cancel</button><button class="pri">Save</button></div></form></dialog>
 <div id="toast" role="status"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
@@ -201,7 +214,7 @@ const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${Str
 const today=()=>iso(new Date()),pd=s=>{const[y,m,d]=s.split('-');return new Date(+y,m-1,+d)};
 const dshow=s=>s?pd(s).toLocaleDateString('en-IN',{day:'numeric',month:'short'}):'';
 const cr=n=>{const a=Math.abs(n),g=n<0?'-':'';return a>=1e7?g+'₹'+(a/1e7).toFixed(2)+' Cr':a>=1e5?g+'₹'+(a/1e5).toFixed(1)+' L':rs(n)};
-const tc=x=>/^[A-Z]{2,3}$/.test(String(x??''))?x[0]+x.slice(1).toLowerCase():String(x??'').replace(/[A-Z]{4,}/g,m=>m[0]+m.slice(1).toLowerCase()).replace(/(\S)\s(AND|THE|OF)\b/g,(m,a,b)=>a+' '+b.toLowerCase());
+const tc=x=>/^[A-Z]{2,3}$/.test(String(x??''))?x[0]+x.slice(1).toLowerCase():String(x??'').replace(/[A-Z]{4,}/g,m=>m[0]+m.slice(1).toLowerCase()).replace(/(\S)\s(AND|THE|OF)\b/g,(m,a,b)=>a+' '+b.toLowerCase()).replace(/\b(SIX|NEW|OLD|ONE|TWO|TEN|SRI|SAI|OM)\b/g,m=>m[0]+m.slice(1).toLowerCase());
 const cap=s=>String(s||'').toLowerCase().replace(/\b\w/g,c=>c.toUpperCase());
 const days=(a,b)=>Math.round((pd(b)-pd(a))/864e5);
 const ser=v=>{if(typeof v==='number'&&v>20000&&v<80000)return iso(new Date(1899,11,30+Math.floor(v)));if(typeof v==='string'){let m=v.trim().match(/^(\d{1,2})[.\-/](\d{1,2})[.\-/](\d{2,4})$/);if(m){let y=+m[3];if(y<100)y+=2000;return iso(new Date(y,m[2]-1,+m[1]))}}return null};
@@ -214,7 +227,7 @@ const NOTAREA=new Set(['ABC','AREA','NA','N/A','NONE','TEAM','RETAIL','CONTRACTO
 const OUT=['Collected payment','Promised payment','Met, no commitment','Shop closed'];
 
 // ---------- state ----------
-const D={pins:{},log:[],meta:{},master:[],outs:null,rcpt:[],rates:[],cost:{},ov:{},amap:{},team:{},visits:[],att:[],join:[]};
+const D={routes:{},bounce:[],rt:[],pins:{},log:[],meta:{},master:[],outs:null,rcpt:[],rates:[],cost:{},ov:{},amap:{},team:{},visits:[],att:[],join:[]};
 const st={db:null,user:null,uid:null,admin:false,local:true,view:'',tab:'today',sub:'up',q:'',cat:'',rm:'',os:'',vo:OUT[0],up:{}};
 const tm=id=>{const v=D.team[id];return!v?null:typeof v==='string'?{r:'salesman',s:v}:v};
 let sess=null;try{sess=JSON.parse(sessionStorage.getItem('at_sess')||'null')}catch(e){}
@@ -299,12 +312,12 @@ function makeSample(){let sd=20261209;const rnd=()=>(sd=sd*16807%2147483647)/214
   const now=new Date(),y=now.getFullYear(),m=now.getMonth(),last=new Date(y,m,0).getDate(),rcpt=[],AC=['Union Bank of India','State Bank of India','Cash','HDFC Bank'];let vno=4101;
   for(let d=1;d<=last;d++){const dd=new Date(y,m-1,d);if(dd.getDay()===0)continue;const k=4+Math.floor(rnd()*8);for(let j=0;j<k;j++){const p=rnd()<.07?pick(NEW):pick(master).n;rcpt.push({d:iso(dd),no:String(vno++),p,a:Math.round((3000+Math.exp(8.6+rnd()*3.6))/10)*10,ac:pick(AC)})}}
   for(let d=1;d<now.getDate();d++){const dd=new Date(y,m,d);if(dd.getDay()===0)continue;const k=3+Math.floor(rnd()*7);for(let j=0;j<k;j++)rcpt.push({d:iso(dd),no:String(vno++),p:pick(master).n,a:Math.round((1500+Math.exp(7.4+rnd()*3.9))/10)*10,ac:pick(AC)})}
-  const RT=[['Ceiling fan',[['AirFlo 1200mm','Brown / White',1380],['AirFlo 900mm','Brown / White',1460],['Silent Pro BLDC 1200mm','Matt Black',3290],['Deco Glide 1200mm','Antique Copper',2340]]],
+  const RT=[['CG pumps',[['AquaFlow 0.5HP','',2490],['AquaFlow 1HP','',3130],['Openwell 1HP','',7150]]],['CG geyser',[['Fiera 10L','',4850],['Fiera 15L','',5140]]],['CG ceiling fan',[['Breezer 1200mm','White',1290]]],['Ceiling fan',[['AirFlo 1200mm','Brown / White',1380],['AirFlo 900mm','Brown / White',1460],['Silent Pro BLDC 1200mm','Matt Black',3290],['Deco Glide 1200mm','Antique Copper',2340]]],
     ['Wall fan',[['WindMax 300mm','White',2105],['WindMax 400mm','White / Black',2170]]],['Pedestal fan',[['TurboStand 400mm','Black',2580]]],['Exhaust fan',[['FreshAir 150mm','',800],['FreshAir 225mm','',1130]]],
     ['Geyser',[['InstaHot 3L','',2620],['HeatWave 6L','5 star',4950],['HeatWave 10L','5 star',5350],['HeatWave 15L','5 star',5830],['HeatWave 25L','5 star',6770]]],
-    ['Pumps',[['AquaFlow 0.5HP','',2490],['AquaFlow 1HP','',3130],['Openwell 1HP','',7150]]],['Room heater',[['WarmRoom Quartz 800W','',1140],['WarmRoom Halogen 1200W','',2020],['Oil Radiator 9 fin','',9560]]],
+    ['Room heater',[['WarmRoom Quartz 800W','',1140],['WarmRoom Halogen 1200W','',2020],['Oil Radiator 9 fin','',9560]]],
     ['Lighting',[['LED Batten 20W','Cool white',210],['LED Bulb 9W','Cool white',72],['Panel Light 15W','Round',340]]]];
-  const rates=[];let ri=0;for(const[c,its]of RT)for(const[n,v,pp]of its){const cash=Math.round(pp*(.985+rnd()*.03));rates.push({i:ri++,c,sh:c,n,v,mrp:Math.round(pp*1.85/10)*10-1,cash,p15:Math.round(cash*1.01),p30:Math.round(cash*1.02),p60:Math.round(cash*1.04),p6p:Math.round(cash*1.062),inv:0,pp,pd:iso(now)})}
+  const rates=[];let ri=0;for(const[c,its]of RT)for(const[n,v,pp]of its){const cash=Math.round(pp*(.985+rnd()*.03));rates.push({i:ri++,c,sh:c,co:/^CG/.test(c)?'CG':'Crompton',n,v,mrp:Math.round(pp*1.85/10)*10-1,cash,p15:Math.round(cash*1.01),p30:Math.round(cash*1.02),p60:Math.round(cash*1.04),p6p:Math.round(cash*1.062),inv:0,pp,pd:iso(now)})}
   const visits=[],att=[],log=[],td=iso(now);
   for(let back=6;back>=0;back--){const dd=new Date(y,m,now.getDate()-back);if(dd.getDay()===0)continue;const dk=iso(dd);
     S.forEach((sm,si)=>{if(back===0&&si%3===2)return;const h=9+Math.floor(rnd()*2),mi=Math.floor(rnd()*55);const t=new Date(dd);t.setHours(h,mi,0,0);att.push({id:sm+'_'+dk,s:sm,d:dk,t:t.toISOString()});log.unshift({u:cap(sm),r:'salesman',s:sm,t:t.toISOString(),dev:'Android phone'});
@@ -313,10 +326,12 @@ function makeSample(){let sd=20261209;const rnd=()=>(sd=sd*16807%2147483647)/214
         if(o===OUT[0])v.amt=Math.round(p.o*(.2+rnd()*.5)/100)*100;if(o===OUT[1]){v.amt=Math.round(p.o*(.3+rnd()*.7)/100)*100;const due=new Date(dd);due.setDate(due.getDate()+1+Math.floor(rnd()*7));v.on=iso(due)}visits.push(v)}})}
   const mlog=new Date(now);mlog.setHours(9,40,0,0);log.unshift({u:'Manager',r:'manager',s:'',t:mlog.toISOString(),dev:'Computer'});
   const meta={master:{at:now.toISOString()},outs:{at:now.toISOString(),asOf:td},rates:{at:now.toISOString()},rp:[{id:'sample',from:iso(new Date(y,m-1,1)),to:td,n:1,at:now.toISOString()}]};
-  return{meta,master,outs,rcpt,rates,visits,att,log,ov:{},amap:{}}}
+  const routes={},rt=[];S.forEach((sm,i)=>{const h=home[sm];routes['r'+i+'a']={n:tc(h[0])+' & '+tc(h[1]),s:sm,a:[h[0],h[1]]};routes['r'+i+'b']={n:tc(h[2])+' & outstation',s:sm,a:[h[2],AR[20+i%4]]};if(i%3!==2)rt.push({s:sm,d:td,r:'r'+i+(i%2?'b':'a')})});
+  const bounce=[];['BIKASH','JOY'].forEach((sm,i)=>{const p=master.filter(x=>x.s===sm&&x.o>0)[i+1];if(!p)return;const bd=new Date(y,m,now.getDate()-1-i*2);bounce.push({id:'b'+i,p:p.n,s:sm,amt:Math.round(p.o*.4/100)*100,no:String(204511+i*733),bank:i?'SBI':'Union Bank',cd:iso(new Date(y,m,now.getDate()-6-i)),note:i?'Insufficient funds':'Signature mismatch',by:i?'Manager':cap(sm),t:bd.toISOString(),d:iso(bd),st:'open'})});
+  return{meta,master,outs,rcpt,rates,visits,att,log,ov:{},amap:{},routes,bounce,rt}}
 const SAMPLE_KEYS=['meta','master','outs','rcpt','rates','visits','att','log','ov','amap'];
 function useSample(){if(D.master.length||D.sample)return;Object.assign(D,makeSample());D.sample=true;B=book()}
-function clearSample(){if(!D.sample)return;Object.assign(D,{meta:{},master:[],outs:null,rcpt:[],rates:[],visits:[],att:[],log:[],ov:{},amap:{}});D.sample=false;B=book()}
+function clearSample(){if(!D.sample)return;Object.assign(D,{meta:{},master:[],outs:null,rcpt:[],rates:[],visits:[],att:[],log:[],ov:{},amap:{},routes:{},bounce:[],rt:[]});D.sample=false;B=book()}
 
 // ---------- storage ----------
 const chunk=(a,n)=>{const o=[];for(let i=0;i<a.length;i+=n)o.push(a.slice(i,i+n));return o.length?o:[[]]};
@@ -337,7 +352,7 @@ async function publish(kind,res,prog){
   await put('book/meta',meta);D.meta=meta;B=book();show()}
 
 // ---------- device-only storage (demo mode) ----------
-const LK=['meta','master','outs','rcpt','rates','ov','amap','visits','att','pins','log'];
+const LK=['meta','master','outs','rcpt','rates','ov','amap','visits','att','pins','log','routes','bounce','rt'];
 function loadLocal(){try{const j=JSON.parse(localStorage.getItem('at_demo')||'null');if(j){for(const k of LK)if(j[k]!==undefined)D[k]=j[k];B=book()}}catch(e){}}
 let lsT;function saveLocal(){if(!st.local||D.sample)return;clearTimeout(lsT);lsT=setTimeout(()=>{try{const o={};for(const k of LK)o[k]=D[k];localStorage.setItem('at_demo',JSON.stringify(o))}catch(e){}},400)}
 
@@ -349,12 +364,13 @@ async function boot(){
   if(!db){clearTimeout(t);banner('Demo mode: data stays on this device only and is not shared with other phones.');return}
   clearTimeout(t);st.db=db;st.user=user;st.local=false;banner('');
   st.admin=(await user?.isOwner?.())??false;st.editor=(await user?.canEdit?.())??false;st.uid=user?(await user.id()):null;st.view='';
-  const DK=new Set(['book','master','outs','rcpt','rates','assign','visits','att']);
+  const DK=new Set(['book','master','outs','rcpt','rates','assign','visits','att','bounce','route']);
   const coll=(name,fn)=>db.collection(name).onSnapshot(s=>{if(D.sample&&DK.has(name)){if(!s.docs.length)return;if(name==='master'||name==='outs')clearSample();else return}fn(s.docs);B=book();show()},()=>{});
   const rows=docs=>docs.sort((a,b)=>a.id.localeCompare(b.id,undefined,{numeric:true})).flatMap(d=>d.data().rows||[]);
   coll('book',d=>{const m=d.find(x=>x.id==='meta');D.meta=m?{...m.data()}:{}});
   coll('master',d=>{D.master=rows(d)});coll('outs',d=>{D.outs=d.length?rows(d):null});coll('rcpt',d=>{D.rcpt=rows(d)});coll('rates',d=>{D.rates=rows(d)});
-  coll('assign',d=>{const o=d.find(x=>x.id==='ov'),a=d.find(x=>x.id==='area');D.ov=o?{...(o.data().m||{})}:{};D.amap=a?{...(a.data().m||{})}:{}});
+  coll('assign',d=>{const o=d.find(x=>x.id==='ov'),a=d.find(x=>x.id==='area'),ro=d.find(x=>x.id==='routes');D.ov=o?{...(o.data().m||{})}:{};D.amap=a?{...(a.data().m||{})}:{};D.routes=ro?{...(ro.data().m||{})}:{}});
+  coll('bounce',d=>{D.bounce=d.map(x=>({id:x.id,...x.data()}))});coll('route',d=>{D.rt=d.map(x=>x.data())});
   coll('team',d=>{const m=d.find(x=>x.id==='map'),pz=d.find(x=>x.id==='pins');D.pins=pz?{...(pz.data().m||{})}:{};D.team=m?{...(m.data().m||{})}:{};});
   try{db.collection('log').orderBy('t','desc').limit(300).onSnapshot(s=>{D.log=s.docs.map(x=>({id:x.id,...x.data()}));if(st.sub==='log')show()},()=>{})}catch(e){}
   coll('visits',d=>{D.visits=d.map(x=>({id:x.id,...x.data()}))});coll('att',d=>{D.att=d.map(x=>({id:x.id,...x.data()}))});
@@ -409,31 +425,62 @@ function show(){
 }
 function noData(){return!D.master.length?`<div class="card" style="margin-top:16px"><h3>No data yet</h3><p class="sm">${boss()?'Open Setup and upload the party sheet and the outstanding file.':'The office has not uploaded the party list yet.'}</p></div>`:''}
 
-function plan(){const s=me(),t=today(),pr=new Map(promises().map(v=>[K(v.p),v])),vt=new Set(D.visits.filter(v=>v.d===t&&(!s||v.s===s)).map(v=>K(v.p)));
-  const c=mine().filter(p=>(p.net>0||pr.has(p.k))&&!vt.has(p.k)).map(p=>{const v=pr.get(p.k),lv=lastVisit(p.k);let sc=Math.min(30,p.net/20000)+(p.l&&p.net>p.l?20:0)+Math.min(20,(lv?days(lv,t):60)/3);
-    if(v){if(v.on<=t)sc+=100;else sc=-1}return{...p,sc,v,lv}}).filter(p=>p.sc>0).sort((a,b)=>b.sc-a.sc);
-  const N=8,pick=[];while(pick.length<N&&c.length){const top=c.shift();pick.push(top);const same=c.filter(p=>p.a===top.a);for(const p of same){if(pick.length>=N)break;pick.push(p);c.splice(c.indexOf(p),1)}}
-  return{pick,done:D.visits.filter(v=>v.d===t&&(!s||v.s===s))}}
-function why(p){if(p.v&&p.v.on<=today())return`<span class="pill a">Promised ${rs(p.v.amt||0)} for ${dshow(p.v.on)}</span>`;if(p.l&&p.net>p.l)return`<span class="pill r">${rs(p.net-p.l)} over credit limit</span>`;return p.lv?`Last visit ${dshow(p.lv)}`:'Not visited in the app yet'}
+// ---------- beat routes ----------
+function routesOf(x){const own=Object.entries(D.routes||{}).filter(([,r])=>r.s===x).map(([id,r])=>({id,...r}));if(own.length)return own;
+  const cnt=new Map();for(const p of B.parties)if(p.s===x)cnt.set(p.a||'',(cnt.get(p.a||'')||0)+1);return[...cnt.keys()].sort((a,b)=>cnt.get(b)-cnt.get(a)).map(a=>({id:'auto:'+a,n:tc(a)||'No area',s:x,a:[a],auto:true}))}
+const routeToday=x=>D.rt.find(r=>r.s===x&&r.d===today())?.r||'';
+const routeName=x=>{const id=routeToday(x);return id?(routesOf(x).find(r=>r.id===id)?.n||''):''};
+const vCount=(k,m)=>D.visits.filter(v=>K(v.p)===k&&v.d.startsWith(m)).length;
+const openBounce=()=>D.bounce.filter(b=>b.st!=='cleared');
+function gapList(x){const t=today();return(x?B.parties.filter(p=>p.s===x):B.parties.filter(p=>p.s)).filter(p=>p.net>0).map(p=>{const lv=lastVisit(p.k);return{...p,lv,gap:lv?days(lv,t):null}}).filter(p=>p.gap===null||p.gap>=7).sort((a,b)=>b.net-a.net)}
+function plan(){const x=me(),t=today(),pr=new Map(promises().map(v=>[K(v.p),v])),bo=new Map(openBounce().map(b=>[K(b.p),b])),vt=new Set(D.visits.filter(v=>v.d===t&&(!x||v.s===x)).map(v=>K(v.p)));
+  const rs_=routesOf(x),rt=rs_.find(r=>r.id===routeToday(x)),areas=new Set(rt?rt.a.map(K):[]),m=t.slice(0,7);
+  const deco=p=>{const lv=lastVisit(p.k);return{...p,v:pr.get(p.k),lv,b:bo.get(p.k),vc:vCount(p.k,m),gap:lv?days(lv,t):null}},my=mine();
+  const due=my.filter(p=>{const v=pr.get(p.k);return v&&v.on<=t&&!vt.has(p.k)}).map(deco);
+  const bnc=my.filter(p=>bo.has(p.k)&&!vt.has(p.k)&&!due.some(q=>q.k===p.k)).map(deco);
+  const taken=new Set([...due,...bnc].map(p=>p.k));
+  const route=rt?my.filter(p=>areas.has(K(p.a))&&!taken.has(p.k)&&!vt.has(p.k)).map(deco).sort((a,b)=>(((b.gap??99)>=7)-((a.gap??99)>=7))||b.net-a.net):[];
+  return{due,bnc,route,rt,routes:rs_,done:D.visits.filter(v=>v.d===t&&(!x||v.s===x)),pick:[...due,...bnc,...route]}}
+function why(p){const t=today();if(p.b)return`<span class="pill r">Cheque bounced ${rs(p.b.amt||0)}</span>`;if(p.v&&p.v.on<=t)return`<span class="pill a">Promised ${rs(p.v.amt||0)} for ${dshow(p.v.on)}</span>`;if(p.l&&p.net>p.l)return`<span class="pill r">${rs(p.net-p.l)} over credit limit</span>`;return p.lv?(days(p.lv,t)>=7?`<span class="pill t">Not visited for ${days(p.lv,t)} days</span>`:`Last visit ${dshow(p.lv)}`):'<span class="pill t">Never visited</span>'}
+const prow=p=>`<div class="row"><div><h3>${esc(tc(p.n))}</h3><p class="sm">${why(p)}${p.vc?` · ${p.vc} visit${p.vc>1?'s':''} this month`:''}</p></div><div class="acts" style="justify-content:flex-end">${p.net>0?`<b class="num nw">${rs(p.net)}</b>`:p.net<0?`<span class="tag g">Advance ${rs(-p.net)}</span>`:'<span class="sm">No dues</span>'}<button data-visit="${esc(p.n)}">Visit</button></div></div>`;
+const tm_=v=>esc(new Date(v.t).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'}));
 function todayScr(){
-  const s=me();if(!s&&boss())return teamDay();const nd=noData();if(nd)return nd;
-  const{pick,done}=plan(),my=mine(),t=today(),att=D.att.find(a=>a.s===s&&a.d===t),due=promises().filter(v=>v.s===s&&v.on<=t);
-  const groups=[];for(const p of pick){let g=groups.find(g=>g.a===p.a);if(!g){g={a:p.a,l:[]};groups.push(g)}g.l.push(p)}
-  return`<section class="hero"><div><p class="sm">${new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'})}</p><h1>Hello, ${esc(cap(s))}</h1></div>
-  ${att?`<span class="done">✓ Checked in at ${esc(new Date(att.t).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'}))}</span>`:`<button class="big" data-in="1">Check in for today</button>`}
-  ${pick[0]?`<div class="next"><p class="nl">Next stop</p><div class="nx"><div><b>${esc(tc(pick[0].n))}</b><span>${esc(tc(pick[0].a)||'No area')} · ${rs(pick[0].net)}</span><span class="nw2">${esc(why(pick[0]).replace(/<[^>]+>/g,''))}</span></div><button class="pri" data-visit="${esc(pick[0].n)}">Record visit</button></div></div>`:''}
-  <div class="stats"><div><b>${cr(sum(my,p=>Math.max(0,p.net)))}</b><span>my parties owe</span></div><div><b>${due.length}</b><span>promises due</span></div><div><b>${done.length}</b><span>visits today</span></div><div><b>${my.filter(p=>p.l&&p.net>p.l).length}</b><span>over credit limit</span></div></div></section>
-  <div class="bar"><h2>Today's plan</h2><button data-visit="">Record another visit</button></div>
-  <p class="sm">Grouped by area. Shop locations are not in the data yet, so the order is by area, not by road distance.</p>
-  ${groups.map(g=>`<div class="grp"><span>${esc(tc(g.a)||'No area')}</span><span class="nw">${g.l.length} ${g.l.length>1?'parties':'party'}</span></div>`+g.l.map(p=>`<div class="row"><div><h3>${esc(tc(p.n))}</h3><p class="sm">${why(p)}</p></div><div class="acts" style="justify-content:flex-end"><b class="num nw">${rs(p.net)}</b><button data-visit="${esc(p.n)}">Visit</button></div></div>`).join('')).join('')||'<p class="empty">Nothing to chase today.</p>'}
-  ${done.length?`<div class="grp"><span>Done today</span><span>${done.length}</span></div>`+done.map(v=>`<div class="row"><div><h3>${esc(tc(v.p))}</h3><p class="sm">${esc(v.o)}${v.amt?' '+rs(v.amt):''}</p></div><span class="sm">${esc(new Date(v.t).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'}))}</span></div>`).join(''):''}`}
-function teamDay(){const nd=noData();if(nd)return`<h2>Team today</h2>`+nd;const t=today(),ss=salesmen();
-  return`<h2>Team today</h2><p class="sm" style="margin-top:4px">Pick a salesman in "Viewing as" to see their plan.</p>
-  <div class="scroll" style="margin-top:14px"><table><thead><tr><th>Salesman</th><th>Check-in</th><th>Visits</th><th>Promises due</th><th>Parties owe</th></tr></thead><tbody>${ss.map(s=>{const a=D.att.find(x=>x.s===s&&x.d===t);return`<tr><td><button class="lnk" data-view="${esc(s)}">${esc(tc(s))}</button></td><td>${a?esc(new Date(a.t).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'})):'<span class="red">Not in</span>'}</td><td class="num">${D.visits.filter(v=>v.s===s&&v.d===t).length}</td><td class="num">${promises().filter(v=>v.s===s&&v.on<=t).length}</td><td class="num">${rs(sum(B.parties.filter(p=>p.s===s),p=>Math.max(0,p.net)))}</td></tr>`}).join('')}</tbody></table></div>`}
-function visits(){const s=me(),t=today(),l=D.visits.filter(v=>!s||v.s===s).sort((a,b)=>a.t<b.t?1:-1).slice(0,200),pr=promises().filter(v=>!s||v.s===s).sort((a,b)=>a.on<b.on?-1:1);
-  return`<div class="bar" style="margin-top:0"><h2>Payment promises</h2><button class="pri" data-visit="">Record visit</button></div>
-  ${pr.map(v=>`<div class="row"><div><h3>${esc(tc(v.p))}</h3><p class="sm">${s?'':esc(tc(v.s))+', '}promised ${dshow(v.d)}${v.note?'. '+esc(v.note):''}</p></div><div><b class="num nw">${rs(v.amt||0)}</b><p class="${v.on<=t?'red':'sm'} nw">${v.on<t?'Missed '+dshow(v.on):v.on===t?'Due today':'Due '+dshow(v.on)}</p></div></div>`).join('')||'<p class="empty">No open promises.</p>'}
-  <div class="bar"><h2>Visit record</h2></div>${l.map(v=>`<div class="row"><div><h3>${esc(tc(v.p))}</h3><p>${esc(v.o)}${v.amt?' '+rs(v.amt):''}${v.on?' for '+dshow(v.on):''}</p>${v.note?`<p class="sm">${esc(v.note)}</p>`:''}</div><p class="sm nw">${v.d===t?'Today':dshow(v.d)}, ${esc(new Date(v.t).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'}))}${s?'':'<br>'+esc(tc(v.s))}</p></div>`).join('')||'<p class="empty">No visits recorded yet.</p>'}`}
+  const x=me();if(!x&&boss())return teamDay();const nd=noData();if(nd)return nd;
+  const q=plan(),my=mine(),t=today(),att=D.att.find(a=>a.s===x&&a.d===t),nx=q.pick[0],gaps=gapList(x).length;
+  return`<section class="hero"><div><p class="sm">${new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'})}</p><h1>Hello, ${esc(cap(x))}</h1></div>
+  ${att?`<span class="done">✓ Checked in at ${tm_(att)}</span>`:`<button class="big" data-in="1">Check in for today</button>`}
+  ${nx?`<div class="next"><p class="nl">Next stop</p><div class="nx"><div><b>${esc(tc(nx.n))}</b><span>${esc(tc(nx.a)||'No area')} · ${rs(nx.net)}</span><span class="nw2">${esc(why(nx).replace(/<[^>]+>/g,''))}</span></div><button class="pri" data-visit="${esc(nx.n)}">Record visit</button></div></div>`:''}
+  <div class="stats"><div><b>${cr(sum(my,p=>Math.max(0,p.net)))}</b><span>my parties owe</span></div><div><b>${q.due.length}</b><span>promised for today</span></div><div><b>${q.done.length}</b><span>visits today</span></div><div><b>${gaps}</b><span>not visited 7+ days</span></div></div></section>
+  <div class="bar"><h2>Which route today?</h2><button data-visit="">Record visit</button></div>
+  <div class="chips routes">${q.routes.map(r=>`<button data-route="${esc(r.id)}" aria-pressed="${!!q.rt&&q.rt.id===r.id}">${esc(r.n)}<span class="cnt">${my.filter(p=>r.a.map(K).includes(K(p.a))).length}</span></button>`).join('')}</div>
+  ${q.due.length?`<div class="grp"><span>Payment promised for today</span><span>${q.due.length}</span></div>`+q.due.map(prow).join(''):''}
+  ${q.bnc.length?`<div class="grp"><span>Cheque bounced, collect again</span><span>${q.bnc.length}</span></div>`+q.bnc.map(prow).join(''):''}
+  ${q.rt?`<div class="grp"><span>${esc(q.rt.n)} · ${esc(q.rt.a.map(a=>tc(a)||'No area').join(', '))}</span><span class="nw">${q.route.length} parties</span></div>`+(q.route.map(prow).join('')||'<p class="empty">Every party on this route is visited today.</p>'):'<p class="empty">Pick the route you are travelling today. Every party on it will be listed here.</p>'}
+  ${q.done.length?`<div class="grp"><span>Done today</span><span>${q.done.length}</span></div>`+q.done.map(v=>`<div class="row"><div><h3>${esc(tc(v.p))}</h3><p class="sm">${esc(v.o)}${v.amt?' '+rs(v.amt):''}</p></div><span class="sm">${tm_(v)}</span></div>`).join(''):''}`}
+function teamTable(){const t=today(),ss=salesmen(),m=t.slice(0,7);
+  return`<div class="scroll"><table><thead><tr><th>Salesman</th><th>Route today</th><th>Check-in</th><th>Visits today</th><th>This month</th><th>Not visited 7+ d</th><th>Promises due</th><th>Parties owe</th></tr></thead><tbody>${ss.map(x=>{const a=D.att.find(y=>y.s===x&&y.d===t);return`<tr><td><button class="lnk" data-view="${esc(x)}">${esc(tc(x))}</button></td><td>${esc(routeName(x))||'<span class="sm">Not picked</span>'}</td><td>${a?tm_(a):'<span class="red">Not in</span>'}</td><td class="num">${D.visits.filter(v=>v.s===x&&v.d===t).length}</td><td class="num">${D.visits.filter(v=>v.s===x&&v.d.startsWith(m)).length}</td><td class="num">${gapList(x).length}</td><td class="num">${promises().filter(v=>v.s===x&&v.on<=t).length}</td><td class="num">${cr(sum(B.parties.filter(p=>p.s===x),p=>Math.max(0,p.net)))}</td></tr>`}).join('')}</tbody></table></div>`}
+function teamDay(){const nd=noData();if(nd)return`<h2>Team today</h2>`+nd;
+  return`<h2>Team today</h2><p class="sm" style="margin:4px 0 14px">Tap a name to open that salesman's own view.</p>${teamTable()}`}
+function visits(){const x=me(),t=today(),vt=st.vt||'promise',ob=openBounce().filter(b=>!x||b.s===x).length,gl=gapList(x).length;
+  const tabs=[['promise','Promises'],['gap',`Not visited 7+ days (${gl})`],['month','Monthly report'],['log','Visit log'],['bounce',`Bounced cheques${ob?` (${ob})`:''}`]];
+  return`<div class="bar" style="margin-top:0"><h2>Visits${x&&boss()?' · '+esc(tc(x)):''}</h2><span class="acts"><button data-bounce="">Report bounced cheque</button><button class="pri" data-visit="">Record visit</button></span></div>
+  <div class="chips" style="margin-bottom:14px">${tabs.map(([k,n])=>`<button data-vt="${k}" aria-pressed="${k===vt}">${n}</button>`).join('')}</div>`+({promise:vPromise,gap:vGap,month:vMonth,log:vLog,bounce:vBounce})[vt](x,t)}
+function vPromise(x,t){const pr=promises().filter(v=>!x||v.s===x).sort((a,b)=>a.on<b.on?-1:1);
+  return pr.map(v=>`<div class="row"><div><h3>${esc(tc(v.p))}</h3><p class="sm">${x?'':esc(tc(v.s))+', '}promised on ${dshow(v.d)}${v.note?'. '+esc(v.note):''}</p></div><div><b class="num nw">${rs(v.amt||0)}</b><p class="nw" style="margin-top:2px">${v.on<t?`<span class="pill r">Missed ${dshow(v.on)}</span>`:v.on===t?'<span class="pill a">Due today</span>':`<span class="sm">Due ${dshow(v.on)}</span>`}</p></div></div>`).join('')||'<p class="empty">No open promises.</p>'}
+function vGap(x){const l=gapList(x);
+  return`<p class="sm" style="margin-bottom:10px">Parties that owe money and have not had a visit recorded in the last 7 days, largest dues first.</p>`+(l.map(p=>`<div class="row"><div><h3>${esc(tc(p.n))}</h3><p class="sm">${esc(tc(p.a)||'No area')}${x?'':', '+esc(tc(p.s))} · ${p.lv?`<span class="pill t">Last visit ${dshow(p.lv)}, ${p.gap} days ago</span>`:'<span class="pill t">Never visited</span>'}</p></div><b class="num nw">${rs(p.net)}</b></div>`).join('')||'<p class="empty">Every party with dues was visited this week.</p>')}
+function vMonth(x,t){const ms=[...new Set([t.slice(0,7),...D.visits.map(v=>v.d.slice(0,7))])].sort().reverse();if(!st.vm||!ms.includes(st.vm))st.vm=ms[0];const m=st.vm,V=D.visits.filter(v=>v.d.startsWith(m));
+  const sel=`<div class="bar" style="margin-top:0"><select id="vm" aria-label="Month">${ms.map(k=>`<option value="${k}"${k===m?' selected':''}>${pd(k+'-01').toLocaleDateString('en-IN',{month:'long',year:'numeric'})}</option>`).join('')}</select></div>`;
+  const sum3=l=>({n:l.length,paid:sum(l.filter(v=>v.o===OUT[0]),v=>v.amt||0),prom:sum(l.filter(v=>v.o===OUT[1]),v=>v.amt||0)});
+  if(!x){const ss=salesmen();return sel+`<div class="scroll"><table><thead><tr><th>Salesman</th><th>Visits</th><th>Parties visited</th><th>Parties held</th><th>Coverage</th><th>Collected</th><th>Promised</th></tr></thead><tbody>${ss.map(y=>{const l=V.filter(v=>v.s===y),held=B.parties.filter(p=>p.s===y&&p.net>0).length,cov=new Set(l.map(v=>K(v.p))).size,s3=sum3(l);return`<tr><td><button class="lnk" data-view="${esc(y)}">${esc(tc(y))}</button></td><td class="num">${s3.n}</td><td class="num">${cov}</td><td class="num">${held}</td><td class="num">${held?Math.round(cov/held*100):0}%</td><td class="num">${cr(s3.paid)}</td><td class="num">${cr(s3.prom)}</td></tr>`}).join('')}</tbody></table></div><p class="sm" style="margin-top:8px">Tap a name to see that salesman's party-by-party report. Coverage is the share of his parties with dues that got at least one visit.</p>`}
+  const mineP=B.parties.filter(p=>p.s===x&&(p.net>0||V.some(v=>K(v.p)===p.k))),l=V.filter(v=>v.s===x),s3=sum3(l),wd=new Set(l.map(v=>v.d)).size;
+  const rows=mineP.map(p=>{const pv=l.filter(v=>K(v.p)===p.k);return{p,n:pv.length,paid:sum(pv.filter(v=>v.o===OUT[0]),v=>v.amt||0),prom:sum(pv.filter(v=>v.o===OUT[1]),v=>v.amt||0),lv:lastVisit(p.k)}}).sort((a,b)=>b.n-a.n||b.p.net-a.p.net);
+  return sel+`<div class="tiles"><div class="tile tn-violet"><span>Visits</span><b>${s3.n}</b><em>${wd} working days, ${wd?(s3.n/wd).toFixed(1):0} a day</em></div><div class="tile tn-blue"><span>Parties visited</span><b>${rows.filter(r=>r.n).length} of ${rows.length}</b><em>${rows.filter(r=>!r.n).length} not visited this month</em></div><div class="tile tn-green"><span>Collected on visits</span><b>${cr(s3.paid)}</b><em>${cr(s3.prom)} promised</em></div></div>
+  <div class="scroll" style="margin-top:14px"><table><thead><tr><th>Party</th><th>Visits</th><th>Collected</th><th>Promised</th><th>Last visit</th><th>Owes</th></tr></thead><tbody>${rows.map(r=>`<tr><td><b>${esc(tc(r.p.n))}</b><br><span class="sm">${esc(tc(r.p.a)||'No area')}</span></td><td class="num">${r.n?r.n:'<span class="pill t">0</span>'}</td><td class="num">${r.paid?cr(r.paid):'—'}</td><td class="num">${r.prom?cr(r.prom):'—'}</td><td class="num">${r.lv?dshow(r.lv):'Never'}</td><td class="num">${cr(r.p.net)}</td></tr>`).join('')}</tbody></table></div>`}
+function vLog(x,t){const l=D.visits.filter(v=>!x||v.s===x).sort((a,b)=>a.t<b.t?1:-1).slice(0,200);
+  return l.map(v=>`<div class="row"><div><h3>${esc(tc(v.p))}</h3><p>${esc(v.o)}${v.amt?' '+rs(v.amt):''}${v.on?' for '+dshow(v.on):''}</p>${v.note?`<p class="sm">${esc(v.note)}</p>`:''}</div><p class="sm nw">${v.d===t?'Today':dshow(v.d)}, ${tm_(v)}${x?'':'<br>'+esc(tc(v.s))}</p></div>`).join('')||'<p class="empty">No visits recorded yet.</p>'}
+function vBounce(x){const l=D.bounce.filter(b=>!x||b.s===x).sort((a,b)=>(a.st==='cleared')-(b.st==='cleared')||(a.t<b.t?1:-1));
+  return`<p class="sm" style="margin-bottom:10px">Report a bounced cheque as soon as the bank returns it. The party goes to the top of the salesman's list until it is marked cleared.</p>`+(l.map(b=>`<div class="row"><div><h3>${esc(tc(b.p))} ${b.st==='cleared'?'<span class="tag g">Cleared</span>':'<span class="tag r">Open</span>'}</h3><p class="sm">Cheque ${esc(b.no)}${b.bank?', '+esc(b.bank):''}${b.cd?', dated '+dshow(b.cd):''} · reported by ${esc(b.by)} on ${dshow(b.d)}${x?'':' · '+esc(tc(b.s))}${b.note?'. '+esc(b.note):''}${b.st==='cleared'?` · cleared ${dshow(b.cl)} by ${esc(b.clBy||'')}`:''}</p></div><div class="acts" style="justify-content:flex-end"><b class="num nw">${rs(b.amt||0)}</b>${b.st!=='cleared'&&boss()?`<button data-clr="${esc(b.id)}">Mark cleared</button>`:''}</div></div>`).join('')||'<p class="empty">No bounced cheques reported.</p>')}
 function outs(){const nd=noData();if(nd)return`<h2>Outstanding</h2>`+nd;const s=me(),ps=mine(),q=K(st.q);
   const owe=sum(ps,p=>Math.max(0,p.net)),adv=sum(ps,p=>Math.max(0,-p.net)),ss=s?[s]:[...salesmen(),''];
   const by=ss.map(x=>[x||'Not assigned',sum(B.parties.filter(p=>p.s===x),p=>Math.max(0,p.net))]).filter(x=>x[1]>0),mx=Math.max(1,...by.map(x=>x[1]));
@@ -450,18 +497,21 @@ function rcpt(){if(!D.rcpt.length)return`<h2>Receipts</h2><p class="empty">${bos
   return`<div class="bar" style="margin-top:0"><div><h2>${rs(sum(l,r=>r.a))} received</h2><p class="sm">Covers ${esc(rp)}. Credited to the salesman who holds the party.</p></div><select id="rm" aria-label="Month">${months.map(m=>`<option value="${m}"${m===st.rm?' selected':''}>${pd(m+'-01').toLocaleDateString('en-IN',{month:'long',year:'numeric'})}</option>`).join('')}</select></div>
   <div class="bars">${by.map(([n,v])=>`<div class="row"><b>${esc(tc(n))}</b><div class="meter g" style="width:${v/mx*100}%"></div><span class="num nw">${rs(v)}</span></div>`).join('')}</div>
   <div class="bar"><h2>Each receipt</h2></div>${l.sort((a,b)=>a.d<b.d?1:-1).slice(0,300).map(r=>`<div class="row"><div><h3>${esc(tc(r.p))}</h3><p class="sm">${dshow(r.d)}, ${esc(r.ac)}, no. ${esc(r.no)}${s?'':', '+esc(tc(r.s)||'Not assigned')}</p></div><b class="num nw">${rs(r.a)}</b></div>`).join('')}`}
+const coOf=r=>r.co||(/^CG/i.test(r.sh||'')||/^CG\b/i.test(r.c||'')?'CG':'Crompton'),catOf=r=>{const x=tc(String(r.c||'').replace(/^(CG|CROMPTON)\s+/i,'').trim())||'Other';return x[0].toUpperCase()+x.slice(1)};
 function rates(){if(!D.rates.length)return`<h2>Rate list</h2><p class="empty">${boss()?'Upload the rate list in Setup.':'No rate list uploaded yet.'}</p>`;
-  const cats=[...new Set(D.rates.map(r=>r.c))],q=K(st.q2||''),own=A()&&!st.view;
-  const l=D.rates.filter(r=>(!st.cat||r.c===st.cat)&&(!q||K(r.n+' '+r.v).includes(q)));const c=v=>v?Math.round(v).toLocaleString('en-IN'):'—';
+  const cos=['Crompton','CG'].filter(c=>D.rates.some(r=>coOf(r)===c));if(!cos.includes(st.co))st.co=cos[0];
+  const inCo=D.rates.filter(r=>coOf(r)===st.co),cats=[...new Set(inCo.map(catOf))];if(st.cat&&!cats.includes(st.cat))st.cat='';
+  const q=K(st.q2||''),l=(q?D.rates:inCo).filter(r=>(q||!st.cat||catOf(r)===st.cat)&&(!q||K(r.n+' '+r.v+' '+r.c).includes(q)));const c=v=>v?Math.round(v).toLocaleString('en-IN'):'—';
   return`<h2>Rate list</h2><p class="sm">Uploaded ${D.meta.rates?new Date(D.meta.rates.at).toLocaleDateString('en-IN',{day:'numeric',month:'short'}):''}. Invoice price is what we pay. Selling price goes up with the party's credit period.</p>
-  <div class="bar"><input id="q2" type="search" placeholder="Search product" value="${esc(st.q2||'')}" style="flex:1;max-width:420px" aria-label="Search product"></div>
-  <div class="chips"><button data-cat="" aria-pressed="${!st.cat}">All</button>${cats.map(x=>`<button data-cat="${esc(x)}" aria-pressed="${x===st.cat}">${esc(x)}</button>`).join('')}</div>
-  <div class="scroll" style="margin-top:12px"><table><thead><tr><th>Product</th><th>MRP</th><th>Invoice price</th><th>Cash</th><th>15 days</th><th>30 days</th><th>60 days</th><th>60+ days</th></tr></thead><tbody>${l.map(r=>`<tr><td><b>${esc(r.n)}</b>${r.v?`<br><span class="sm">${esc(r.v)}</span>`:''}</td><td class="num">${c(r.mrp)}</td><td class="num">${c(r.pp||D.cost[r.i]?.[0])}</td><td class="num"><b>${c(r.cash)}</b></td><td class="num">${c(r.p15)}</td><td class="num">${c(r.p30)}</td><td class="num">${c(r.p60)}</td><td class="num">${c(r.p6p)}</td></tr>`).join('')}</tbody></table></div>`}
+  <div class="seg" role="group" aria-label="Company" style="margin-top:16px">${cos.map(x=>`<button data-co="${esc(x)}" aria-pressed="${x===st.co}">${esc(x)}<span class="cnt">${D.rates.filter(r=>coOf(r)===x).length}</span></button>`).join('')}</div>
+  <div class="bar" style="margin-top:14px"><input id="q2" type="search" placeholder="Search all products" value="${esc(st.q2||'')}" style="flex:1;max-width:420px" aria-label="Search all products"></div>
+  ${q?`<p class="sm">Showing matches from both companies.</p>`:`<div class="chips"><button data-cat="" aria-pressed="${!st.cat}">All ${esc(st.co)}</button>${cats.map(x=>`<button data-cat="${esc(x)}" aria-pressed="${x===st.cat}">${esc(x)}</button>`).join('')}</div>`}
+  <div class="scroll" style="margin-top:12px"><table><thead><tr><th>Product</th><th>MRP</th><th>Invoice price</th><th>Cash</th><th>15 days</th><th>30 days</th><th>60 days</th><th>60+ days</th></tr></thead><tbody>${l.map(r=>`<tr><td><b>${esc(r.n)}</b>${r.v?`<br><span class="sm">${esc(r.v)}</span>`:''}${q||!st.cat?`<br><span class="sm">${esc(q?coOf(r)+' · ':'')}${esc(catOf(r))}</span>`:''}</td><td class="num">${c(r.mrp)}</td><td class="num">${c(r.pp||D.cost[r.i]?.[0])}</td><td class="num"><b>${c(r.cash)}</b></td><td class="num">${c(r.p15)}</td><td class="num">${c(r.p30)}</td><td class="num">${c(r.p60)}</td><td class="num">${c(r.p6p)}</td></tr>`).join('')||'<tr><td colspan="8" class="sm">No products match.</td></tr>'}</tbody></table></div>`}
 
 // ---------- setup ----------
 const UP=[['master','Party sheet','Your Excel with PARTY LIST, VISITORS (salesman), PLACE (area) and LIMIT. Upload when parties or salesmen change.'],['outs','Outstanding','Tally Group Summary of Sundry Debtors, exported to Excel. Upload daily.'],['rcpt','Receipts','Tally Receipt Register exported to Excel. Re-uploading the same period replaces it.'],['rates','Rate list','Monthly rate list workbook. Upload whenever prices change.']];
-function setup(){const sb=[['up','Upload'],['new','New parties'],['area','Areas'],...(A()?[['team','Team'],['log','Sign-in log']]:[])];if(!A()&&(st.sub==='team'||st.sub==='log'))st.sub='up';
-  return`<div class="chips" style="margin-bottom:16px">${sb.map(([k,n])=>`<button data-sub="${k}" aria-pressed="${k===st.sub}">${n}${k==='new'&&unmatched().length?` (${unmatched().length})`:''}${k==='team'&&pendingJoin().length?` (${pendingJoin().length})`:''}</button>`).join('')}</div>`+({up:sUp,new:sNew,area:sArea,team:sTeam,log:sLog})[st.sub]()}
+function setup(){const sb=[['up','Upload'],['new','New parties'],['area','Areas'],['routes','Beat routes'],['bounce','Bounced cheques'],...(A()?[['team','Team'],['log','Sign-in log']]:[])];if(!A()&&(st.sub==='team'||st.sub==='log'))st.sub='up';
+  return`<div class="chips" style="margin-bottom:16px">${sb.map(([k,n])=>`<button data-sub="${k}" aria-pressed="${k===st.sub}">${n}${k==='new'&&unmatched().length?` (${unmatched().length})`:''}${k==='team'&&pendingJoin().length?` (${pendingJoin().length})`:''}</button>`).join('')}</div>`+({up:sUp,new:sNew,area:sArea,routes:sRoutes,bounce:sBounce,team:sTeam,log:sLog})[st.sub]()}
 function sUp(){const at=k=>{const m=k==='rcpt'?(D.meta.rp||[]).slice(-1)[0]:D.meta[k];return m?.at?'Last uploaded '+new Date(m.at).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'Not uploaded yet'};
   return`<h2>Upload files</h2><p class="sm" style="margin:4px 0 14px">Files are read on this phone or computer. Only the figures the app needs are saved. Nothing is sent to Tally.</p><div class="cards">${UP.map(([k,n,d])=>{const u=st.up[k];return`<div class="card"><h3 style="display:flex;align-items:center;gap:10px">${ic('file',{master:'blue',outs:'amber',rcpt:'green',rates:'violet'}[k])}${n}</h3><p class="sm">${d}</p><p class="sm">${at(k)}</p><input type="file" id="f_${k}" accept=".xlsx,.xlsm,.xls" aria-label="Choose ${n} file">
   ${u?.err?`<p class="red">${esc(u.err)}</p>`:''}${u?.res?`<p><b>${esc(u.res.sum)}</b></p>${u.res.iss.length?`<ul class="iss">${u.res.iss.map(i=>`<li>${esc(i)}</li>`).join('')}</ul>`:''}<button class="pri" data-pub="${k}">${u.busy?esc(u.busy):'Save for the team'}</button>`:''}</div>`}).join('')}</div>`}
@@ -483,6 +533,15 @@ function sArea(){const cnt=new Map();for(const p of D.master){const a=K(p.a);cnt
   <datalist id="gl">${good.map(a=>`<option value="${esc(a)}">`).join('')}</datalist>
   ${all.map(a=>{const s=sug(a),m=D.amap[a];return`<div class="row"><div><h3>${esc(a||'(blank)')}<span class="tag">${cnt.get(a)}</span>${NOTAREA.has(a)?'<span class="tag r">Not an area</span>':''}</h3><p class="sm">${m!==undefined?'Merged into '+esc(fin(a)||'No area'):s?`<span class="red">Looks like ${esc(s)}</span>`:''}</p></div>
   <div class="acts" style="justify-content:flex-end">${m!==undefined?`<button data-unmerge="${esc(a)}">Undo</button>`:s?`<button class="pri" data-merge="${esc(a)}" data-to="${esc(s)}">Merge into ${esc(s)}</button>`:`<input data-mi="${esc(a)}" list="gl" placeholder="Merge into" aria-label="Merge ${esc(a)} into" style="width:140px"><button data-mgo="${esc(a)}">Merge</button>`}</div></div>`}).join('')}`}
+function sRoutes(){const ss=salesmen();if(!st.rs||!ss.includes(st.rs))st.rs=ss[0]||'';const x=st.rs;
+  const own=Object.entries(D.routes||{}).filter(([,r])=>r.s===x),cnt=new Map();for(const p of B.parties)if(p.s===x)cnt.set(p.a||'',(cnt.get(p.a||'')||0)+1);
+  const areas=[...cnt.keys()].sort((a,b)=>cnt.get(b)-cnt.get(a));
+  return`<h2>Beat routes</h2><p class="sm" style="margin:4px 0 12px">A route is a group of areas a salesman covers in one trip. Each morning he picks one, and the app lists every party on it, plus anyone who promised to pay that day.</p>
+  <div class="bar" style="margin-top:0"><select id="rs" aria-label="Salesman">${ss.map(y=>`<option value="${esc(y)}"${y===x?' selected':''}>${esc(tc(y))}</option>`).join('')}</select></div>
+  ${own.length?own.map(([id,r])=>`<div class="row"><div><h3>${esc(r.n)}</h3><p class="sm">${esc(r.a.map(a=>tc(a)||'No area').join(', '))} · ${B.parties.filter(p=>p.s===x&&r.a.map(K).includes(K(p.a))).length} parties</p></div><button data-rdel="${esc(id)}">Delete</button></div>`).join(''):`<p class="sm">No routes yet for ${esc(tc(x))}. Until you add some, each of his areas works as its own route.</p>`}
+  <div class="card" style="margin-top:16px"><h3>Add a route for ${esc(tc(x))}</h3><label for="rn" style="display:grid;gap:6px;font-size:13px;font-weight:600;color:var(--mute)">Route name<input id="rn" placeholder="e.g. Monday: Ganeshguri and Dispur"></label>
+  <p class="sm">Tick the areas on this route. Numbers show his parties in each area.</p><div class="ach">${areas.map(a=>`<label><input type="checkbox" value="${esc(a)}" data-ra="1"> ${esc(tc(a)||'No area')} <span class="sm">${cnt.get(a)}</span></label>`).join('')}</div><div><button class="pri" data-radd="1">Save route</button></div></div>`}
+function sBounce(){return`<div class="bar" style="margin-top:0"><h2>Bounced cheques</h2><button class="pri" data-bounce="">Report bounced cheque</button></div>`+vBounce(null)}
 function pendingJoin(){return D.join.filter(j=>!D.team[j.id])}
 let names={};async function loadNames(ids){if(!st.user?.profiles||!ids.length)return;try{const p=await st.user.profiles(ids);let ch=false;for(const id of ids){const n=p?.[id]?.name||'';if(names[id]!==n){names[id]=n;ch=true}}if(ch&&(st.sub==='team'||st.sub==='log'))show()}catch(e){}}
 function sTeam(){const us=users();
@@ -515,10 +574,13 @@ function dash(){const nd=noData();if(nd)return`<h2>Dashboard</h2>`+nd;const ss=s
   const top=[...P].sort((a,b)=>b.net-a.net).slice(0,10);
   const rmt=lm?pd(lm+'-01').toLocaleDateString('en-IN',{month:'long'}):'';
   const rec=sum(rm,r=>r.a),openP=promises().length,notIn=ss.filter(x=>!att.some(a=>a.s===x));
+  const obl=openBounce(),gl=gapList('');
   const dueP=promises().filter(v=>v.on<=t).sort((a,b)=>a.on<b.on?-1:1),overTop=P.filter(p=>over(p)>0).sort((a,b)=>over(b)-over(a)).slice(0,5),un=unmatched(),unR=sum(un,x=>x.r);
   const attn=`<div class="bar"><h2>Needs attention today</h2><span class="acts"><button class="lnk" data-tab="today">Team today</button><button class="lnk" data-tab="visits">All visits</button></span></div>
   <div class="att3"><section class="card tn-amber"><h3>${ic('cal','amber')}Payment promises due <span class="tag${dueP.length?' r':''}">${dueP.length}</span></h3>${dueP.slice(0,5).map(v=>`<div class="row"><div><b>${esc(tc(v.p))}</b><p class="sm">${esc(tc(v.s))}, ${v.on<t?'missed '+dshow(v.on):'due today'}</p></div><b class="num nw">${cr(v.amt||0)}</b></div>`).join('')||'<p class="sm">No promises due. They appear here when a salesman records one.</p>'}</section>
   <section class="card tn-red"><h3>${ic('alert','red')}Furthest over credit limit</h3>${overTop.map(p=>`<div class="row"><div><b>${esc(tc(p.n))}</b><p class="sm">${esc(tc(p.s)||'Not assigned')}, limit ${cr(p.l)}</p></div><b class="num nw red">+${cr(over(p))}</b></div>`).join('')||'<p class="sm">No party is over its limit.</p>'}</section>
+  ${obl.length?`<section class="card tn-red"><h3>${ic('alert','red')}Cheques bounced <span class="tag r">${obl.length}</span></h3>${obl.slice(0,5).map(b=>`<div class="row"><div><b>${esc(tc(b.p))}</b><p class="sm">${esc(tc(b.s))}, cheque ${esc(b.no)}, ${dshow(b.d)}</p></div><b class="num nw red">${cr(b.amt||0)}</b></div>`).join('')}</section>`:''}
+  <section class="card tn-teal"><h3>${ic('pin','teal')}Not visited in 7+ days <span class="tag">${gl.length}</span></h3>${gl.slice(0,5).map(p=>`<div class="row"><div><b>${esc(tc(p.n))}</b><p class="sm">${esc(tc(p.s))}, ${p.lv?'last '+dshow(p.lv):'never visited'}</p></div><b class="num nw">${cr(p.net)}</b></div>`).join('')||'<p class="sm">Every party with dues was visited this week.</p>'}${gl.length>5?`<button class="lnk" data-tab="visits" data-govt="gap">See all ${gl.length}</button>`:''}</section>
   <section class="card tn-violet"><h3>${ic('user','violet')}Not checked in yet <span class="tag${notIn.length?' r':''}">${notIn.length}</span></h3>${notIn.length?`<div class="chips2">${notIn.map(x=>`<span>${esc(tc(x))}</span>`).join('')}</div>`:'<p class="sm">Everyone has checked in.</p>'}${un.length?`<div class="warn"><b>${un.length} parties have no salesman.</b> ${cr(unR)} of receipts counts for nobody. <button class="lnk" data-tab="setup" data-gosub="new">Assign them</button></div>`:''}</section></div>`;
   return`<div class="ph"><div><h1>${cr(owe)} owed to Anurag Traders</h1><p class="sm">${cr(ovr)} of it, ${owe?Math.round(ovr/owe*100):0}%, is above parties' credit limits.</p></div></div>
   <div class="tiles k4"><div class="tile wide tn-blue"><span>${ic('wallet','blue')}Total outstanding</span><b>${cr(owe)}</b><div class="share" data-tip="Within limits: ${rs(owe-ovr)}&#10;Above limits: ${rs(ovr)}"><i style="flex:${owe-ovr};background:var(--k0)"></i><i style="flex:${ovr};background:var(--k1)"></i></div><em>${rs(owe)} · <i class="dot" style="background:var(--k0)"></i>within limits <i class="dot" style="background:var(--k1)"></i>above limits</em></div>
@@ -526,6 +588,7 @@ function dash(){const nd=noData();if(nd)return`<h2>Dashboard</h2>`+nd;const ss=s
   <div class="tile tn-violet"><span>${ic('pin','violet')}Visits, last 7 days</span><b>${vis.length}</b><em>${openP} payment promises open</em></div>
   <div class="tile tn-amber"><span>${ic('clock','amber')}Checked in today</span><b>${att.length} of ${ss.length}</b><em>${notIn.length?'Not in: '+esc(notIn.slice(0,3).map(cap).join(', '))+(notIn.length>3?' +'+(notIn.length-3):''):'Everyone is in'}</em></div></div>
   ${attn}
+  <div class="bar"><h2>Salesmen today</h2><span class="sm">Tap a name to open his view</span></div>${teamTable()}
   <div class="bar"><h2>Breakdown</h2></div>
   <div class="dg">
   <section class="card"><h3>Outstanding by salesman</h3>${key(['Within limit','Above credit limit'])}${hbars(so,r=>cr(r.o),'k',['Within limit','Above limit'])}</section>
@@ -543,6 +606,12 @@ function kind(){const o=st.vo,pr=o==='Promised payment',co=o==='Collected paymen
   $('vh').textContent=co?'This is a note for the office. Outstanding drops when the receipt is entered in Tally and uploaded.':pr?'You will be reminded on the promised date.':''}
 function openV(n){const ps=mine();$('vl').innerHTML=ps.map(p=>`<option value="${esc(p.n)}">`).join('');$('vq').value=n||'';st.vo=OUT[0];$('va').value='';$('vn').value='';$('vd').min=today();const d=new Date();d.setDate(d.getDate()+3);$('vd').value=iso(d);
   const p=B.idx.get(K(n));if(p&&p.net>0)$('va').value=Math.round(p.net);kind();$('dlg').showModal()}
+function openB(n){const ps=me()?mine():B.parties.filter(p=>p.s);$('bl').innerHTML=ps.map(p=>`<option value="${esc(p.n)}">`).join('');$('bq').value=n||'';['ba','bn','bd','bb','bnt'].forEach(i=>$(i).value='');$('bdlg').showModal()}
+$('bc').onclick=()=>$('bdlg').close();
+$('bf').onsubmit=async e=>{e.preventDefault();const p=B.idx.get(K($('bq').value));if(!p){say('Pick a party from the list.');return}
+  const now=new Date(),rec={p:p.n,s:p.s||me()||'',amt:+$('ba').value||0,no:$('bn').value.trim().slice(0,20),cd:$('bd').value||'',bank:$('bb').value.trim().slice(0,40),note:$('bnt').value.trim().slice(0,200),by:sess?.n||'',t:now.toISOString(),d:iso(now),st:'open'};
+  const id=iso(now).replace(/-/g,'')+'_'+Math.random().toString(36).slice(2,8);
+  try{await put('bounce/'+id,rec);if(st.local||D.sample)D.bounce.push({id,...rec});$('bdlg').close();show();say('Bounced cheque saved')}catch(err){say('Could not save. Try again.')}};
 let tt;const say=m=>{$('toast').textContent=m;clearTimeout(tt);tt=setTimeout(()=>$('toast').textContent='',3500)};
 $('vo').addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(b){st.vo=b.dataset.o;kind()}});$('vc').onclick=()=>$('dlg').close();
 $('vf').onsubmit=async e=>{e.preventDefault();const n=$('vq').value.trim(),p=B.idx.get(K(n));if(!p){say('Pick a party from the list.');return}
@@ -557,11 +626,17 @@ document.addEventListener('keydown',e=>{if(sess||!lg.u)return;if(/^[0-9]$/.test(
 document.addEventListener('pointermove',e=>{const t=e.target.closest?.('[data-tip]'),tp=$('tip');if(!t){tp.textContent='';return}tp.textContent=t.dataset.tip;const w=tp.offsetWidth,x=Math.min(innerWidth-w-8,e.clientX+12);tp.style.left=Math.max(8,x)+'px';tp.style.top=(e.clientY-tp.offsetHeight-12)+'px'});
 document.addEventListener('pointerleave',()=>{$('tip').textContent=''});
 // ---------- events ----------
-async function saveMap(path,m,local){if(!st.local)await st.db.doc(path).set({m});local();B=book();show()}
+async function saveMap(path,m,local){if(!st.local&&!D.sample)await st.db.doc(path).set({m});local();B=book();show()}
 document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||b.closest('#vo'))return;const d=b.dataset;
-  if(d.tab){st.tab=d.tab;if(d.gosub)st.sub=d.gosub;show();scrollTo(0,0)}else if(d.sub){st.sub=d.sub;show()}else if(d.cat!==undefined){st.cat=d.cat;show()}
+  if(d.tab){st.tab=d.tab;if(d.gosub)st.sub=d.gosub;if(d.govt)st.vt=d.govt;show();scrollTo(0,0)}else if(d.sub){st.sub=d.sub;show()}else if(d.cat!==undefined){st.cat=d.cat;show()}
   else if(d.view!==undefined){st.view=d.view;st.tab='today';show()}
   else if('visit'in d)openV(d.visit);
+  else if('bounce'in d)openB(d.bounce);
+  else if(d.vt){st.vt=d.vt;show()}else if(d.co){st.co=d.co;st.cat='';show()}
+  else if(d.route){const x=me(),t=today(),rec={s:x,d:t,r:d.route};try{await put('route/'+x+'_'+t,rec)}catch(err){}D.rt=[...D.rt.filter(r=>!(r.s===x&&r.d===t)),rec];show()}
+  else if(d.clr){const b0=D.bounce.find(b=>b.id===d.clr);if(!b0)return;const{id,...rest}=b0,rec={...rest,st:'cleared',cl:today(),clBy:sess?.n||''};try{await put('bounce/'+id,rec);D.bounce=D.bounce.map(b=>b.id===id?{id,...rec}:b);show();say('Marked cleared')}catch(err){say('Could not save.')}}
+  else if(d.radd){const a=[...document.querySelectorAll('[data-ra]:checked')].map(i=>i.value);if(!a.length){say('Tick at least one area.');return}const n=$('rn').value.trim().slice(0,60)||a.map(tc).join(' & ');const m={...D.routes,['r'+Date.now().toString(36)]:{n,s:st.rs,a}};await saveMap('assign/routes',m,()=>D.routes=m);say('Route saved')}
+  else if(d.rdel){const m={...D.routes};delete m[d.rdel];await saveMap('assign/routes',m,()=>D.routes=m);say('Route deleted')}
   else if(d.in){const s=me(),t=today(),now=new Date();const id=(st.uid||s)+'_'+t;try{await put('att/'+id,{s,by:st.uid||'',d:t,t:now.toISOString()});if(st.local||D.sample)D.att.push({id,s,d:t,t:now.toISOString()});show();say('Checked in')}catch(err){say('Could not check in. Try again.')}}
   else if(d.pub){const u=st.up[d.pub];if(!u?.res||u.busy)return;u.busy='Saving…';show();try{await publish(d.pub,u.res,(i,n)=>{u.busy=`Saving ${i+1} of ${n}…`;b.textContent=u.busy});st.up[d.pub]=null;show();say('Saved for the team')}catch(err){u.busy='';u.err='Saving failed. Only the admin and managers shared as Editor can upload. '+(err.message||err);show()}}
   else if(d.alias){const ov={...D.ov,[d.alias]:{alias:d.to}};await saveMap('assign/ov',ov,()=>D.ov=ov);say('Merged')}
@@ -575,7 +650,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
 });
 document.addEventListener('submit',e=>{if(e.target.id==='lf'){e.preventDefault();signIn()}});
 document.addEventListener('change',async e=>{const t=e.target,d=t.dataset;
-  if(t.id==='who'){st.view=t.value;st.tab='today';show()}else if(t.id==='os'){st.os=t.value;show()}else if(t.id==='rm'){st.rm=t.value;show()}
+  if(t.id==='who'){st.view=t.value;st.tab='today';show()}else if(t.id==='os'){st.os=t.value;show()}else if(t.id==='rm'){st.rm=t.value;show()}else if(t.id==='vm'){st.vm=t.value;show()}else if(t.id==='rs'){st.rs=t.value;show()}
   else if(d.tr!==undefined||d.ts!==undefined){const id=d.tr??d.ts,m={...D.team},cur=tm(id)||{};if(d.tr!==undefined){if(!t.value)delete m[id];else m[id]={r:t.value,s:t.value==='salesman'?(cur.s||''):''}}else m[id]={r:'salesman',s:t.value};await saveMap('team/map',m,()=>D.team=m);say('Saved')}
   else if(t.id?.startsWith('f_')&&t.files[0]){const k=t.id.slice(2);st.up[k]={};try{if(!window.XLSX)throw new Error('The Excel reader did not load. Check the connection and reload.');const wb=XLSX.read(await t.files[0].arrayBuffer(),{type:'array'});st.up[k]={res:({master:pMaster,outs:pOuts,rcpt:pRcpt,rates:pRates})[k](wb)}}catch(err){st.up[k]={err:err.message||String(err)}}show()}
 });

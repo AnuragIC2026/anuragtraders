@@ -19,7 +19,7 @@ uploaded by the admin or manager:
 |---|---|
 | Admin | Everything, dashboard charts, logins and PINs, sign-in log |
 | Manager | Upload screens only (upload, new parties, areas) |
-| Salesman | His own parties, plan, visits, receipts, rate list |
+| Salesman | His own parties, daily beat route, visits, monthly visit report, bounced cheques, receipts, rate list |
 
 Logins: tap your name, then enter a 4-digit PIN on the keypad. Demo PINs: Admin 9000, Manager 8000, salesmen 1001 to 1008
 in alphabetical order (Anurag 1001 ... Shibu 1008). Change them in Setup > Team.
