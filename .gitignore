@@ -1,0 +1,10 @@
+# Never commit business data. This repository is public.
+*.xlsx
+*.xlsm
+*.xls
+*.csv
+*.xml
+*.json
+!package.json
+.DS_Store
+node_modules/
