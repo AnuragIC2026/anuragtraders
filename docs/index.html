@@ -155,6 +155,7 @@ main{max-width:1180px}
 .ach{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px 14px}.ach label{display:flex;align-items:center;gap:8px;font-size:14px;min-height:36px}.ach input{width:18px;height:18px;min-height:0}
 .pend{border:1px solid var(--line);border-radius:12px;margin-top:10px;background:var(--card)}.pend summary{display:flex;justify-content:space-between;gap:10px;padding:12px 16px;cursor:pointer;align-items:center}.pend .scroll{padding:0 12px 8px}button:disabled{opacity:.5;cursor:not-allowed}
 .fld{display:grid;gap:4px;font-size:12.5px;font-weight:600;color:var(--mute)}.fld input{min-height:40px;padding:6px 10px}
+button.mini{min-height:32px;padding:4px 10px;font-size:12.5px}.warn ol li{margin:2px 0}
 /* login */
 body.lgm .side,body.lgm .top,body.lgm .banner{display:none!important}
 body.lgm .app{display:block}body.lgm main{padding:0;max-width:none}
@@ -237,21 +238,24 @@ const role=()=>sess?sess.r:'none',A=()=>role()==='admin',boss=()=>role()==='admi
 const me=()=>A()?st.view:(sess?.r==='salesman'?sess.s:'');
 
 // ---------- derived book ----------
-const STANDING={'SATISH BAISHYA':'BIKASH','ASSAM ELECTRIC CO':'ANURAG','CAS COMPUTERS':'ANURAG'};
-const ovOf=k=>({...(STANDING[k]?{s:STANDING[k],std:1}:{}),...(D.ov[k]||{})});
+const EXCL=new Set(['DAMAGED (OUT OF WARRANTY PRODUCT)']);
+const STD_RCPT={'SATISH BAISHYA':'BIKASH','ASSAM ELECTRIC CO':'ANURAG','CAS COMPUTERS':'ANURAG'};
+const STD_UNTIL='2027-03-31';
+const STD_OUT={'ASSAM ELECTRIC CO':['ANURAG','KOKHRAJAR'],'DM ELECTRO HUT & SOLUTIONS':['ANURAG','AT ROAD'],'GOSWAMI KITCHEN CARE':['ROHAN','SIXMILE'],'INDIGLOW ELECTRICALS':['ROHAN','VIP ROAD'],'KRISHNA TRADERS (TINSUKIA)':['BIKASH','TINSUKIA'],'MAA AQUA ASSOCIATE':['HIRANYA','RUPNAGAR'],'M/S CHOUDHURY TRADERS':['ANURAG','HAILAKANDI'],'M/S K HARDWARE & SANITARY STORE':['HIRANYA','BHETAPARA'],'NAVEEN HARDWARE & ELECTRICAL STORES':['ANURAG','DIPHU'],'N.D ENTERPRISE (KAHILIPARA)':['BIKASH','KAHILIPARA'],'SATISH BAISHYA':['DEBASISH','BELTOLA'],'SUNNY ENTERPRISE':['HIRANYA','ZOO ROAD'],'T.M. MARKETING':['BIKASH','HENGRABARI']};
+const STANDING=STD_RCPT;
+const ovOf=k=>({...(STD_OUT[k]?{s:STD_OUT[k][0],a:STD_OUT[k][1],std:1}:{}),...(EXCL.has(k)?{x:1}:{}),...(D.ov[k]||{})});
 function book(){
   const ov=D.ov,m=new Map(),alias={};
   for(const[k,o]of Object.entries(ov))if(o.alias)alias[k]=K(o.alias);
   const res=n=>alias[K(n)]||K(n);
-  for(const p of D.master)m.set(K(p.n),{n:p.n,s:p.s||'',a:p.a||'',l:p.l||0,mo:p.o||0,inM:true});
-  const om=new Map();if(D.outs)for(const o of D.outs){const k=res(o.n);const e=om.get(k)||{dr:0,cr:0,n:o.n};e.dr+=o.dr||0;e.cr+=o.cr||0;om.set(k,e)}
+  for(const p of D.master)m.set(K(p.n),{n:p.n,s:p.s||'',a:p.a||'',l:p.l||0,mo:p.o||0,me:p.e||0,inM:true,ns:p.ns});
+  const om=new Map();if(D.outs)for(const o of D.outs){const k=res(o.n);const e=om.get(k)||{dr:0,cr:0,n:o.n,e:null,nw:0};e.dr+=o.dr||0;e.cr+=o.cr||0;if(o.e!=null)e.e=(e.e||0)+o.e;if(o.nw)e.nw=1;om.set(k,e)}
   for(const[k,e]of om)if(!m.has(k))m.set(k,{n:e.n,s:'',a:'',l:0,mo:0,inM:false});
   const amap=a=>{let x=K(a);for(let i=0;i<5&&D.amap[x]!==undefined;i++)x=K(D.amap[x]);return NOTAREA.has(x)?'':x};
   const out=[];
-  for(const k of Object.keys(STANDING))if(!m.has(k)&&D.rcpt.some(r=>res(r.p)===k))m.set(k,{n:D.rcpt.find(r=>res(r.p)===k).p,s:'',a:'',l:0,mo:0,inM:false});
   for(const[k,p]of m){const o=ovOf(k);if(o.x)continue;
-    const e=om.get(k),net=D.outs?(e?e.dr-e.cr:0):p.mo;
-    out.push({k,n:p.n,s:o.s||p.s||'',ms:p.s||'',a:amap(o.a||p.a),l:p.l,net,inM:p.inM,mo:p.mo||0})}
+    const e=om.get(k),net=D.outs?(e?e.dr:0):p.mo,adv=D.outs&&e?e.cr:0,ea=D.outs&&e&&e.e!=null?e.e:(p.me||0);
+    out.push({k,n:p.n,s:o.s||p.s||'',ms:p.s||'',a:amap(o.a||p.a),l:p.l,net,adv,e:ea,nw:e?.nw||0,inM:p.inM,ns:p.ns,mo:p.mo||0})}
   const idx=new Map(out.map(p=>[p.k,p]));
   return{parties:out,idx,res,amap};
 }
@@ -266,16 +270,19 @@ const rowsOf=(wb,name)=>XLSX.utils.sheet_to_json(wb.Sheets[name],{header:1,raw:t
 const num=v=>typeof v==='number'?v:(typeof v==='string'&&v.trim()!==''&&!isNaN(+v.replace(/,/g,''))?+v.replace(/,/g,''):0);
 function pMaster(wb){const out=[],iss=[];
   for(const name of wb.SheetNames){const r=rowsOf(wb,name);if(!r.length)continue;const h=r[0].map(K);const ci=h.indexOf('PARTY LIST'),cs=h.indexOf('VISITORS');if(ci<0||cs<0)continue;
-    const ca=h.indexOf('PLACE'),cl=h.indexOf('LIMIT'),co=h.indexOf('OUTS');
-    for(const x of r.slice(1)){const n=x[ci];if(!n||K(n)==='ZTOTAL')continue;out.push({n:String(n).trim(),s:K(x[cs]),a:ca>=0?K(x[ca]):'',l:cl>=0?num(x[cl]):0,o:co>=0?num(x[co]):0})}}
+    const ca=h.indexOf('PLACE'),cl=h.indexOf('LIMIT'),co=h.indexOf('OUTS'),ce=h.indexOf('EARLIER'),ns=/NEW PART/i.test(name)?1:0;
+    for(const x of r.slice(1)){const n=x[ci];if(!n||K(n)==='ZTOTAL')continue;out.push({n:String(n).trim(),s:K(x[cs]),a:ca>=0?K(x[ca]):'',l:cl>=0?num(x[cl]):0,o:co>=0?num(x[co]):0,e:ce>=0?num(x[ce]):0,...(ns?{ns:1}:{})})}}
   if(!out.length)throw new Error('No sheet with PARTY LIST and VISITORS columns found.');
-  const seen=new Map();for(const p of out){const k=K(p.n);if(seen.has(k))iss.push(`${p.n} appears twice. The first row is used.`);else seen.set(k,p)}
+  const seen=new Map();for(const p of out){const k=K(p.n);if(seen.has(k)){const f=seen.get(k);if(p.ns)f.ns=1;else iss.push(`${p.n} appears twice. The first row is used.`)}else seen.set(k,p)}
   const ps=[...seen.values()],na=ps.filter(p=>NOTAREA.has(p.a)).length;if(na)iss.push(`${na} parties have no real area (blank, ABC, NA and similar). Fix them under Areas.`);
   return{data:ps,iss,sum:`${ps.length} parties, ${new Set(ps.map(p=>p.s)).size} salesmen, ${new Set(ps.map(p=>p.a)).size} area names`}}
 function pOuts(wb){const r=rowsOf(wb,wb.SheetNames[0]),per=period(r);let start=r.findIndex(x=>x.some(c=>K(c)==='DEBIT'));if(start<0)throw new Error('This does not look like a Group Summary (no Debit / Credit columns).');
-  const out=[];for(const x of r.slice(start+1)){const n=x[0];if(!n)continue;if(/^GRAND TOTAL/i.test(String(n)))break;out.push({n:String(n).trim(),dr:num(x[1]),cr:num(x[2])})}
-  const dr=sum(out,o=>o.dr),cr=sum(out,o=>o.cr),iss=[];const adv=out.filter(o=>o.cr>0).length;if(adv)iss.push(`${adv} parties have paid in advance (${rs(cr)}). They show as Advance, not as owing.`);
-  return{data:out,asOf:per?.to||null,iss,sum:`${out.length} parties, ${rs(dr)} owed${per?`, as of ${dshow(per.to)}`:''}`}}
+  const all=[];for(const x of r.slice(start+1)){const n=x[0];if(n==null||String(n).trim()==='')continue;if(/^GRAND TOTAL/i.test(String(n)))break;all.push({n:String(n).trim(),dr:num(x[1]),cr:num(x[2])})}
+  const excl=all.filter(o=>EXCL.has(K(o.n))),out=all.filter(o=>!EXCL.has(K(o.n))),iss=[],grp=sum(all,o=>o.dr),dr=sum(out,o=>o.dr),cr=sum(out,o=>o.cr);
+  const cnt=new Map();for(const o of out)cnt.set(K(o.n),(cnt.get(K(o.n))||0)+1);const dup=[...cnt].filter(([,c])=>c>1).map(([k])=>k);if(dup.length)iss.push(`Duplicate names in the file, amounts are added together: ${dup.join(', ')}.`);
+  if(excl.length)iss.push(`Left out as instructed: ${excl.map(o=>o.n+' '+rs(o.dr)).join(', ')}.`);
+  const adv=out.filter(o=>o.cr>0&&!o.dr).length;if(adv)iss.push(`${adv} parties have only a credit balance (${rs(cr)}). OUTS takes the debit column only, so they show 0, marked Advance.`);
+  return{data:out,asOf:per?.to||null,grp,excl,dup,iss,sum:`${out.length} parties, OUTS ${rs(dr)}${per?`, as of ${dshow(per.to)}`:''}`}}
 function pRcpt(wb){const r=rowsOf(wb,wb.SheetNames[0]),per=period(r);const hi=r.findIndex(x=>x.some(c=>K(c)==='VCH TYPE'));if(hi<0)throw new Error('This does not look like a Receipt Register (no Vch Type column).');
   const h=r[hi].map(K),cD=h.indexOf('DATE'),cP=h.indexOf('PARTICULARS'),cT=h.indexOf('VCH TYPE'),cN=h.indexOf('VCH NO.'),cDr=h.indexOf('DEBIT'),cCr=h.indexOf('CREDIT');
   const L=[];let cur=null,ftot=null;
@@ -322,7 +329,7 @@ function makeSample(){let sd=20261209;const rnd=()=>(sd=sd*16807%2147483647)/214
   for(let i=0;i<140;i++){let n,g=0;do{n=pick(A1)+' '+pick(A2);g++}while(used.has(n)&&g<50);if(used.has(n))continue;used.add(n);
     const sm=S[Math.floor(rnd()*S.length)],a=rnd()<.85?pick(home[sm]):pick(AR),l=rnd()<.45?pick([50000,100000,150000,200000,300000,500000]):0;
     let o=rnd()<.18?0:Math.round(Math.exp(9.4+rnd()*4.4)/10)*10;if(o>2500000)o=Math.round(o/3/10)*10;if(l&&rnd()<.35)o=Math.round(l*(1.05+rnd()*.9)/10)*10;
-    master.push({n,s:sm,a,l,o});if(rnd()<.05)outs.push({n,dr:0,cr:Math.round(2000+rnd()*40000)});else if(o)outs.push({n,dr:o,cr:0})}
+    master.push({n,s:sm,a,l,o,e:Math.round(o*(.8+rnd()*.35)/10)*10});if(rnd()<.05)outs.push({n,dr:0,cr:Math.round(2000+rnd()*40000)});else if(o)outs.push({n,dr:o,cr:0})}
   const NEW=['Jyoti Light House (Tezpur)','Pragati Hardware (Nagaon)','Om Sai Electricals New','Unique Power House (Rangia)'];
   for(const n of NEW)outs.push({n,dr:Math.round((5000+rnd()*90000)/10)*10,cr:0});
   const now=new Date(),y=now.getFullYear(),m=now.getMonth(),last=new Date(y,m,0).getDate(),rcpt=[],AC=['Union Bank of India','State Bank of India','Cash','HDFC Bank'];let vno=4101;
@@ -357,7 +364,16 @@ async function publish(kind,res,prog){
   if(D.sample)clearSample();
   const now=new Date().toISOString(),meta={...D.meta};
   if(kind==='master'){const c=chunk(res.data,150);for(let i=0;i<c.length;i++){prog(i,c.length);await put('master/m'+i,{rows:c[i]})}for(let i=c.length;i<(meta.mc||0);i++)await del('master/m'+i);meta.mc=c.length;meta.master={at:now};D.master=res.data}
-  if(kind==='outs'){const c=chunk(res.data,200);for(let i=0;i<c.length;i++){prog(i,c.length);await put('outs/o'+i,{rows:c[i]})}for(let i=c.length;i<(meta.oc||0);i++)await del('outs/o'+i);meta.oc=c.length;meta.outs={at:now,asOf:res.asOf};D.outs=res.data}
+  if(kind==='outs'){const same=D.outs&&meta.outs&&meta.outs.asOf&&meta.outs.asOf===res.asOf,prev=new Map(),ex=new Set();
+    for(const p of D.master){if(!EXCL.has(K(p.n)))ex.add(K(p.n))}
+    if(D.outs)for(const o of D.outs){const k=K(o.n);if(EXCL.has(k))continue;ex.add(k);prev.set(k,same?(o.e||0):(prev.get(k)||0)+(o.dr||0))}
+    if(!D.outs)for(const p of D.master)prev.set(K(p.n),same?(p.e||0):(p.o||0));
+    const got=new Map();for(const o of res.data){const k=K(o.n);const g=got.get(k)||{n:o.n,dr:0,cr:0};g.dr+=o.dr;g.cr+=o.cr;got.set(k,g)}
+    const rows=[],skipped=[];for(const[k,g]of got){const isNew=!ex.has(k);if(isNew&&!g.dr){skipped.push(g.n);continue}rows.push({n:g.n,dr:g.dr,cr:g.cr,e:isNew?0:(prev.get(k)||0),...(isNew?{nw:1}:{}),g:1})}
+    const nameOf=new Map();for(const p of D.master)nameOf.set(K(p.n),p.n);if(D.outs)for(const o of D.outs)nameOf.set(K(o.n),o.n);
+    for(const k of ex)if(!got.has(k))rows.push({n:nameOf.get(k)||k,dr:0,cr:0,e:prev.get(k)||0});
+    res={...res,data:rows,skipped};meta.outsRun={asOf:res.asOf,at:now,grp:res.grp,excl:res.excl||[],dup:res.dup||[],skipped,newN:rows.filter(r=>r.nw).length,earlierFrom:same?'kept from the first upload of this run':D.outs?'previous outstanding upload, as of '+(dshow(meta.outs?.asOf)||'—'):'party sheet OUTS'};
+    const c=chunk(res.data,200);for(let i=0;i<c.length;i++){prog(i,c.length);await put('outs/o'+i,{rows:c[i]})}for(let i=c.length;i<(meta.oc||0);i++)await del('outs/o'+i);meta.oc=c.length;meta.outs={at:now,asOf:res.asOf};D.outs=res.data}
   if(kind==='rcpt'){const P=res.per,keep=[],gone=[];for(const p of meta.rp||[])(p.from<=P.to&&P.from<=p.to?gone:keep).push(p);
     for(const p of gone)for(let i=0;i<p.n;i++)await del('rcpt/'+p.id+'_'+i);
     const id=(P.from+'_'+P.to).replace(/-/g,''),c=chunk(res.data,300);for(let i=0;i<c.length;i++){prog(i,c.length);await put('rcpt/'+id+'_'+i,{rows:c[i]})}
@@ -458,7 +474,7 @@ function plan(){const x=me(),t=today(),pr=new Map(promises().map(v=>[K(v.p),v]))
   const route=rt?my.filter(p=>areas.has(K(p.a))&&!taken.has(p.k)&&!vt.has(p.k)).map(deco).sort((a,b)=>(((b.gap??99)>=7)-((a.gap??99)>=7))||b.net-a.net):[];
   return{due,bnc,route,rt,routes:rs_,done:D.visits.filter(v=>v.d===t&&(!x||v.s===x)),pick:[...due,...bnc,...route]}}
 function why(p){const t=today();if(p.b)return`<span class="pill r">Cheque bounced ${rs(p.b.amt||0)}</span>`;if(p.v&&p.v.on<=t)return`<span class="pill a">Promised ${rs(p.v.amt||0)} for ${dshow(p.v.on)}</span>`;if(p.l&&p.net>p.l)return`<span class="pill r">${rs(p.net-p.l)} over credit limit</span>`;return p.lv?(days(p.lv,t)>=7?`<span class="pill t">Not visited for ${days(p.lv,t)} days</span>`:`Last visit ${dshow(p.lv)}`):'<span class="pill t">Never visited</span>'}
-const prow=p=>`<div class="row"><div><h3>${esc(tc(p.n))}</h3><p class="sm">${why(p)}${p.vc?` · ${p.vc} visit${p.vc>1?'s':''} this month`:''}</p></div><div class="acts" style="justify-content:flex-end">${p.net>0?`<b class="num nw">${rs(p.net)}</b>`:p.net<0?`<span class="tag g">Advance ${rs(-p.net)}</span>`:'<span class="sm">No dues</span>'}<button data-visit="${esc(p.n)}">Visit</button></div></div>`;
+const prow=p=>`<div class="row"><div><h3>${esc(tc(p.n))}</h3><p class="sm">${why(p)}${p.vc?` · ${p.vc} visit${p.vc>1?'s':''} this month`:''}</p></div><div class="acts" style="justify-content:flex-end">${p.net>0?`<b class="num nw">${rs(p.net)}</b>`:p.adv>0?`<span class="tag g">Advance ${rs(p.adv)}</span>`:'<span class="sm">No dues</span>'}<button data-visit="${esc(p.n)}">Visit</button></div></div>`;
 const tm_=v=>esc(new Date(v.t).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'}));
 function todayScr(){
   const x=me();if(!x&&boss())return teamDay();const nd=noData();if(nd)return nd;
@@ -497,14 +513,15 @@ function vLog(x,t){const l=D.visits.filter(v=>!x||v.s===x).sort((a,b)=>a.t<b.t?1
   return l.map(v=>`<div class="row"><div><h3>${esc(tc(v.p))}</h3><p>${esc(v.o)}${v.amt?' '+rs(v.amt):''}${v.on?' for '+dshow(v.on):''}</p>${v.note?`<p class="sm">${esc(v.note)}</p>`:''}</div><p class="sm nw">${v.d===t?'Today':dshow(v.d)}, ${tm_(v)}${x?'':'<br>'+esc(tc(v.s))}</p></div>`).join('')||'<p class="empty">No visits recorded yet.</p>'}
 function vBounce(x){const l=D.bounce.filter(b=>!x||b.s===x).sort((a,b)=>(a.st==='cleared')-(b.st==='cleared')||(a.t<b.t?1:-1));
   return`<p class="sm" style="margin-bottom:10px">Report a bounced cheque as soon as the bank returns it. The party goes to the top of the salesman's list until it is marked cleared.</p>`+(l.map(b=>`<div class="row"><div><h3>${esc(tc(b.p))} ${b.st==='cleared'?'<span class="tag g">Cleared</span>':'<span class="tag r">Open</span>'}</h3><p class="sm">Cheque ${esc(b.no)}${b.bank?', '+esc(b.bank):''}${b.cd?', dated '+dshow(b.cd):''} · reported by ${esc(b.by)} on ${dshow(b.d)}${x?'':' · '+esc(tc(b.s))}${b.note?'. '+esc(b.note):''}${b.st==='cleared'?` · cleared ${dshow(b.cl)} by ${esc(b.clBy||'')}`:''}</p></div><div class="acts" style="justify-content:flex-end"><b class="num nw">${rs(b.amt||0)}</b>${b.st!=='cleared'&&boss()?`<button data-clr="${esc(b.id)}">Mark cleared</button>`:''}</div></div>`).join('')||'<p class="empty">No bounced cheques reported.</p>')}
-function outs(){const nd=noData();if(nd)return`<h2>Outstanding</h2>`+nd;const s=me(),ps=mine(),q=K(st.q);
-  const owe=sum(ps,p=>Math.max(0,p.net)),adv=sum(ps,p=>Math.max(0,-p.net)),ss=s?[s]:[...salesmen(),''];
+function outs(){const nd=noData();if(nd)return`<h2>Outstanding</h2>`+nd;const sw=A()&&!st.view?`<div class="seg" role="group" aria-label="Outstanding view" style="margin-bottom:16px"><button data-ov="list" aria-pressed="${st.ovw!=='rep'}">Parties</button><button data-ov="rep" aria-pressed="${st.ovw==='rep'}">Outstanding report</button></div>`:'';if(sw&&st.ovw==='rep')return sw+outsReportView();return sw+outsList()}
+function outsList(){const s=me(),ps=mine(),q=K(st.q);
+  const owe=sum(ps,p=>Math.max(0,p.net)),adv=sum(ps,p=>p.net?0:p.adv||0),ss=s?[s]:[...salesmen(),''];
   const by=ss.map(x=>[x||'Not assigned',sum(B.parties.filter(p=>p.s===x),p=>Math.max(0,p.net))]).filter(x=>x[1]>0),mx=Math.max(1,...by.map(x=>x[1]));
-  const list=ps.filter(p=>p.net!==0&&(!q||K(p.n).includes(q)||K(p.a).includes(q))&&(!st.os||p.s===st.os)).sort((a,b)=>b.net-a.net);
+  const list=ps.filter(p=>(p.net!==0||p.adv>0)&&(!q||K(p.n).includes(q)||K(p.a).includes(q))&&(!st.os||p.s===st.os)).sort((a,b)=>b.net-a.net);
   return`<h2>${rs(owe)} owed</h2><p class="sm">${adv?rs(adv)+' paid in advance by some parties. ':''}${ps.filter(p=>p.l&&p.net>p.l).length} parties over credit limit.</p>
   ${s?'':`<div class="bars" style="margin-top:12px">${by.map(([n,v])=>`<div class="row"><b>${esc(tc(n))}</b><div class="meter" style="width:${v/mx*100}%"></div><span class="num nw">${rs(v)}</span></div>`).join('')}</div>`}
   <div class="bar"><input id="q" type="search" placeholder="Search party or area" value="${esc(st.q)}" style="flex:1;max-width:420px" aria-label="Search party or area">${s?'':`<select id="os" aria-label="Salesman"><option value="">All salesmen</option>${salesmen().map(x=>`<option${x===st.os?' selected':''}>${esc(x)}</option>`).join('')}</select>`}</div>
-  ${list.slice(0,300).map(p=>`<div class="row"><div><h3>${esc(tc(p.n))}${p.l&&p.net>p.l?'<span class="tag r">Over limit</span>':''}${p.net<0?'<span class="tag g">Advance</span>':''}</h3><p class="sm">${esc(tc(p.a)||'No area')}${s?'':', '+esc(tc(p.s)||'Not assigned')}${p.l?', limit '+rs(p.l):''}</p></div><b class="num nw">${rs(Math.abs(p.net))}</b></div>`).join('')||'<p class="empty">No parties match.</p>'}${list.length>300?`<p class="sm">Showing 300 of ${list.length}. Search to narrow.</p>`:''}`}
+  ${list.slice(0,300).map(p=>`<div class="row"><div><h3>${esc(tc(p.n))}${p.l&&p.net>p.l?'<span class="tag r">Over limit</span>':''}${p.adv>0&&!p.net?`<span class="tag g">Advance ${rs(p.adv)}</span>`:''}</h3><p class="sm">${esc(tc(p.a)||'No area')}${s?'':', '+esc(tc(p.s)||'Not assigned')}${p.l?', limit '+rs(p.l):''}</p></div><b class="num nw">${rs(Math.abs(p.net))}</b></div>`).join('')||'<p class="empty">No parties match.</p>'}${list.length>300?`<p class="sm">Showing 300 of ${list.length}. Search to narrow.</p>`:''}`}
 function rcpt(){if(!D.rcpt.length)return`<h2>Receipts</h2><p class="empty">${boss()?'Upload a Receipt Register in Setup.':'No receipts uploaded yet.'}</p>`;
   const months=[...new Set(D.rcpt.map(r=>r.d?.slice(0,7)).filter(Boolean))].sort().reverse();if(!st.rm||!months.includes(st.rm))st.rm=months[0];
   const sw=`<div class="seg" role="group" aria-label="Receipts view" style="margin-bottom:16px"><button data-rv="rec" aria-pressed="${!st.rv||st.rv==='rec'}">Received</button><button data-rv="rep" aria-pressed="${st.rv==='rep'}">Receipt report</button><button data-rv="pend" aria-pressed="${st.rv==='pend'}">No payment this month</button></div>`;
@@ -517,10 +534,67 @@ function rcpt(){if(!D.rcpt.length)return`<h2>Receipts</h2><p class="empty">${bos
   <div class="bar"><h2>Each receipt</h2></div>${l.sort((a,b)=>a.d<b.d?1:-1).slice(0,300).map(r=>`<div class="row"><div><h3>${esc(tc(r.p))}</h3><p class="sm">${dshow(r.d)}, ${esc(r.ac)}, no. ${esc(r.no)}${s?'':', '+esc(tc(r.s)||'Not assigned')}</p></div><b class="num nw">${rs(r.a)}</b></div>`).join('')}`}
 // ---------- receipt attribution ----------
 function rcptSal(k,d){const o=ovOf(k),p=B.idx.get(k),m=(d||'').slice(0,7);if(o.x)return{s:'',src:'Not a customer'};
+  if(STD_RCPT[k])return{s:STD_RCPT[k],src:p?.ms&&p.ms!==STD_RCPT[k]?`Receipt standing assignment (party sheet says ${tc(p.ms)})`:'Receipt standing assignment'};
   if(o.s)return{s:o.s,src:p?.inM&&p.ms&&p.ms!==o.s?`Standing assignment (party sheet says ${tc(p.ms)})`:p?.inM&&p.ms?'Party sheet':'Standing assignment'};
   if(p?.inM&&p.ms)return{s:p.ms,src:'Party sheet'};
   if(o.per?.[m])return{s:o.per[m],src:`Assigned for ${MNAME(m)} only`};return{s:'',src:''}}
 const salOf=(n,d)=>rcptSal(B.res(n),d).s;
+// ---------- outstanding report ----------
+const NOREP=new Set(['ANURAG','RAJU']);
+function genDate(){const p=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kolkata',day:'numeric',month:'long',year:'numeric'}).formatToParts(new Date()),g=t=>p.find(x=>x.type===t).value,d=+g('day'),sf=d%10===1&&d!==11?'st':d%10===2&&d!==12?'nd':d%10===3&&d!==13?'rd':'th';return`${d}${sf} ${g('month')},${g('year')}`}
+const byAreaParty=(a,b)=>((a.a||'￿').localeCompare(b.a||'￿'))||a.n.localeCompare(b.n);
+function outsReport(){const P=B.parties.filter(p=>p.inM||p.net||p.nw),ss=[...new Set([...salesmen(),...P.map(p=>p.s).filter(Boolean)])];
+  const rows=ss.map(x=>{const l=P.filter(p=>p.s===x).sort(byAreaParty);return{s:x,list:l,o:sum(l,p=>p.net),e:sum(l,p=>p.e||0),l:sum(l,p=>p.l||0)}}).sort((a,b)=>b.o-a.o||a.s.localeCompare(b.s));
+  const un=P.filter(p=>!p.s).sort((a,b)=>b.net-a.net),run=D.meta.outsRun||null,gp=D.outs?D.outs.filter(o=>o.g):[];
+  const imp=sum(gp,o=>o.dr),exT=sum(run?.excl||[],o=>o.dr),appT=sum(P,p=>p.net);
+  return{rows,un,run,imp,exT,appT,newP:P.filter(p=>p.nw).sort(byAreaParty),ok:run?Math.abs(run.grp-exT-imp)<1&&Math.abs(imp-appT)<1:null,P}}
+function outsReportView(){const Q=outsReport(),t=today(),late=t>STD_UNTIL;
+  return`<div class="bar" style="margin-top:0"><div><h2>Outstanding calculation</h2><p class="sm">${D.meta.outs?`From the outstanding upload as of ${dshow(D.meta.outs.asOf)||'—'}. `:'From the party sheet OUTS. '}Generation date on reports: ${esc(genDate())}.</p></div></div>
+  ${Q.un.length?`<div class="warn" style="margin:0 0 14px"><b>${Q.un.length} part${Q.un.length>1?'ies have no salesperson and appear':'y has no salesperson and appears'} in no report:</b><ol style="margin:6px 0 0;padding-left:20px">${Q.un.slice(0,10).map(p=>`<li>${esc(p.n)}: ${rs(p.net)}</li>`).join('')}</ol>${Q.un.length>10?`<p>and ${Q.un.length-10} more.</p>`:''}<button class="lnk" data-tab="setup" data-gosub="new">Assign salesperson and area</button></div>`:''}
+  ${late?`<div class="warn" style="margin:0 0 14px">The saved assignments were confirmed through 31 Mar 2027. They are still applied. Confirm whether to keep them.</div>`:''}
+  <div class="tiles"><div class="tile tn-blue"><span>${ic('wallet','blue')}Total OUTS</span><b>${cr(Q.appT)}</b><em>${rs(Q.appT)}</em></div><div class="tile tn-violet"><span>${ic('clock','violet')}Earlier</span><b>${cr(sum(Q.P,p=>p.e||0))}</b><em>${Q.run?esc(Q.run.earlierFrom):'From the party sheet EARLIER column'}</em></div><div class="tile tn-amber"><span>${ic('user','amber')}New parties this run</span><b>${Q.newP.length}</b><em>Earlier 0 and Limit 0${Q.run?.skipped?.length?`, ${Q.run.skipped.length} new zero balances skipped`:''}</em></div>${Q.run?`<div class="tile tn-${Q.ok?'green':'red'}"><span>${ic(Q.ok?'down':'alert',Q.ok?'green':'red')}Reconciles to the file</span><b>${Q.ok?'Matches':'Mismatch'}</b><em>File ${rs(Q.run.grp)} less left out ${rs(Q.exT)} = imported ${rs(Q.imp)} = app ${rs(Q.appT)}</em></div>`:''}</div>
+  <div class="acts" style="margin:14px 0 4px"><button class="pri" data-dl="ozip">Download all (ZIP)</button><button data-dl="oall">all.pdf</button><button data-dl="omaster">Updated party sheet (Excel)</button></div>
+  <p class="sm">The ZIP holds a dated folder with each salesperson's Excel and PDF (not Anurag or Raju), all.pdf with every salesperson, and the updated party sheet.</p>
+  <div class="bar"><h2>By salesperson</h2><span class="sm">Highest OUTS first, as in all.pdf</span></div>
+  <div class="scroll"><table><thead><tr><th>Salesperson</th><th>Parties</th><th>OUTS</th><th>Earlier</th><th>Change</th><th>Limit</th><th>Reports</th></tr></thead><tbody>${Q.rows.map((r,i)=>`<tr><td><button class="lnk" data-view="${esc(r.s)}">${esc(tc(r.s))}</button></td><td class="num">${r.list.length}</td><td class="num">${rs(r.o)}</td><td class="num">${rs(r.e)}</td><td class="num ${r.o>r.e?'red':''}">${r.o-r.e>=0?'+':'-'}${rs(Math.abs(r.o-r.e))}</td><td class="num">${rs(r.l)}</td><td>${NOREP.has(r.s)?'<span class="sm">all.pdf only</span>':`<span class="acts" style="gap:4px;justify-content:flex-end"><button class="mini" data-dl="ox" data-ri="${i}">Excel</button><button class="mini" data-dl="op" data-ri="${i}">PDF</button></span>`}</td></tr>`).join('')}<tr><td><b>Total</b></td><td class="num"><b>${sum(Q.rows,r=>r.list.length)}</b></td><td class="num"><b>${rs(sum(Q.rows,r=>r.o))}</b></td><td class="num"><b>${rs(sum(Q.rows,r=>r.e))}</b></td><td></td><td class="num"><b>${rs(sum(Q.rows,r=>r.l))}</b></td><td></td></tr></tbody></table></div>
+  ${Q.newP.length?`<div class="bar"><h2>New parties this run</h2></div><div class="scroll"><table><thead><tr><th>Party</th><th>OUTS</th><th>Salesperson</th><th>Area</th></tr></thead><tbody>${Q.newP.map(p=>`<tr><td>${esc(p.n)}</td><td class="num">${rs(p.net)}</td><td>${esc(tc(p.s))||'<span class="red">Not assigned</span>'}</td><td>${esc(tc(p.a))||'—'}</td></tr>`).join('')}</tbody></table></div>`:''}`}
+async function needLibs(xls,zip){const L=[];if(!window.jspdf)L.push('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');for(const u of L)await loadJs(u);if(!window.jspdf.jsPDF.API.autoTable)await loadJs('https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js');if(xls&&!window.ExcelJS)await loadJs('https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js');if(zip&&!window.JSZip)await loadJs('https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js')}
+const pAmt=v=>{const n=Math.round(v||0);return n<0?'('+Math.abs(n).toLocaleString('en-IN')+')':n.toLocaleString('en-IN')};
+function outsPdf(sections,title){const doc=new window.jspdf.jsPDF({unit:'mm',format:'a4',orientation:'portrait'}),pt=.3528,gd=genDate(),marks=[];
+  sections.forEach((r,i)=>{if(i)doc.addPage();marks.push([tc(r.s),doc.getNumberOfPages()]);const head=()=>{doc.setFont('helvetica','bold');doc.setFontSize(12);doc.setTextColor(16,24,40);doc.text(`${tc(r.s)} - Outstanding`,10,12);doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(70,80,95);doc.text(gd,10,16.5);doc.text('Anurag Traders',200,12,{align:'right'})};head();
+    const body=r.list.map(p=>[p.n,pAmt(p.net),pAmt(p.e),pAmt(p.l),tc(p.s),tc(p.a)]);body.push(['ZTOTAL',pAmt(r.o),pAmt(r.e),pAmt(r.l),'','']);
+    doc.autoTable({startY:19,margin:{top:19,left:10,right:10,bottom:10},head:[['Party','OUTS','Earlier','Limit','Salesperson','Area']],body,theme:'grid',showHead:'everyPage',
+      styles:{font:'helvetica',fontSize:7,cellPadding:{top:1.2,bottom:1.2,left:1.4,right:1.4},minCellHeight:15*pt,overflow:'hidden',valign:'middle',lineColor:[60,60,60],lineWidth:.25,textColor:[16,24,40]},
+      headStyles:{fontSize:6,fontStyle:'bold',halign:'center',valign:'middle',minCellHeight:18*pt,fillColor:[242,244,247],textColor:[16,24,40]},
+      columnStyles:{0:{cellWidth:64},1:{cellWidth:23,halign:'right'},2:{cellWidth:23,halign:'right'},3:{cellWidth:19,halign:'right'},4:{cellWidth:24},5:{cellWidth:37}},
+      didParseCell:d=>{if(d.section==='body'&&d.row.index===body.length-1){d.cell.styles.fillColor=[112,173,71];d.cell.styles.fontStyle='bold';d.cell.styles.textColor=[255,255,255]}},
+      didDrawPage:d=>{if(d.pageNumber>1)head()}})});
+  const n=doc.getNumberOfPages();for(let p=1;p<=n;p++){doc.setPage(p);doc.setFontSize(5);doc.setTextColor(110,118,130);doc.text(`Anurag Traders  |  ${title}  |  Page ${p} of ${n}`,105,292,{align:'center'})}
+  if(doc.outline)for(const[name,pg]of marks)doc.outline.add(null,name,{pageNumber:pg});return doc}
+const GREEN='FF70AD47',NFMT='#,##0;[Red]\\(#,##0\\);0',BRD={top:{style:'medium'},left:{style:'medium'},bottom:{style:'medium'},right:{style:'medium'}};
+function styleSheet(ws,head,rows,amtCols,widths){ws.addRow(head);rows.forEach(r=>ws.addRow(r));const n=rows.length,last=Math.max(2,n+1),tot=['ZTOTAL',...head.slice(1).map((h,i)=>amtCols.includes(i+1)?{formula:`SUM(${String.fromCharCode(66+i)}2:${String.fromCharCode(66+i)}${last})`,result:sum(rows,r=>+r[i+1]||0)}:null)];ws.addRow(tot);
+  ws.eachRow((row,ri)=>{row.eachCell({includeEmpty:true},(c,ci)=>{c.font={name:'Calibri',size:10,bold:ri===1||ri===n+2};c.border=BRD;if(ri===1)c.alignment={horizontal:'center',vertical:'middle',wrapText:true};else if(amtCols.includes(ci-1))c.numFmt=NFMT;if(ri===n+2)c.fill={type:'pattern',pattern:'solid',fgColor:{argb:GREEN}}})});
+  for(let c=1;c<=head.length;c++)ws.getRow(n+2).getCell(c).fill={type:'pattern',pattern:'solid',fgColor:{argb:GREEN}};
+  ws.columns.forEach((c,i)=>{c.width=widths[i]});ws.views=[{state:'frozen',ySplit:1}];ws.rowBreaks=[]}
+function newWb(){const wb=new window.ExcelJS.Workbook();wb.creator='Anurag Traders field app';return wb}
+function addRepSheet(wb,name,list){const ws=wb.addWorksheet(name.slice(0,31),{pageSetup:{paperSize:9,orientation:'portrait',fitToPage:true,fitToWidth:1,fitToHeight:0,printTitlesRow:'1:1',margins:{left:.3,right:.3,top:.5,bottom:.5,header:.3,footer:.3}}});
+  styleSheet(ws,['Party','OUTS','Earlier','Limit','Salesperson','Area'],list.map(p=>[p.n,p.net||0,p.e||0,p.l||0,p.s,p.a]),[1,2,3],[40,12,12,10,13,16]);return ws}
+async function wbBlob(wb){const b=await wb.xlsx.writeBuffer();return new Blob([b],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}
+async function masterBlob(Q){const wb=newWb(),all=Q.P.slice().sort(byAreaParty),mk=(name,list)=>{const ws=wb.addWorksheet(name,{pageSetup:{paperSize:9,orientation:'portrait',fitToPage:true,fitToWidth:1,fitToHeight:0,printTitlesRow:'1:1'}});styleSheet(ws,['PARTY LIST','OUTS','EARLIER','LIMIT','VISITORS','PLACE'],list.map(p=>[p.n,p.net||0,p.e||0,p.l||0,p.s,p.a]),[1,2,3],[40,12,12,10,13,16])};
+  mk('Sundry Debtors',all);const gp=(D.outs||[]).filter(o=>o.g);const ws1=wb.addWorksheet('Sheet1');styleSheet(ws1,['PARTY LIST','OUTS'],gp.map(o=>[o.n,o.dr]),[1],[40,14]);
+  mk('New Parties',all.filter(p=>p.ns||p.nw));return wbBlob(wb)}
+async function dlOuts(kind,ri){if(!st.local){say('Downloads are blocked inside claude.ai. Open the GitHub link of the app to download.');return}
+  const Q=outsReport(),day=iso(new Date()),title='Outstanding '+genDate();
+  try{await needLibs(kind!=='op'&&kind!=='oall',kind==='ozip')}catch(e){say('Could not load the report tools. Check the connection.');return}
+  const fname=x=>tc(x).replace(/[^\p{L}\p{N} ._-]/gu,'');
+  if(kind==='op'){const r=Q.rows[+ri];saveBlob(outsPdf([r],title).output('blob'),fname(r.s)+'.pdf');say('PDF downloaded');return}
+  if(kind==='ox'){const r=Q.rows[+ri],wb=newWb();addRepSheet(wb,tc(r.s),r.list);saveBlob(await wbBlob(wb),fname(r.s)+'.xlsx');say('Excel downloaded');return}
+  if(kind==='oall'){saveBlob(outsPdf(Q.rows,title).output('blob'),'all.pdf');say('all.pdf downloaded');return}
+  if(kind==='omaster'){saveBlob(await masterBlob(Q),'Area New NEW updated.xlsx');say('Party sheet downloaded');return}
+  const z=new window.JSZip(),dir=z.folder('Outstanding '+day);
+  for(const r of Q.rows){if(NOREP.has(r.s))continue;const wb=newWb();addRepSheet(wb,tc(r.s),r.list);dir.file(fname(r.s)+'.xlsx',await (await wbBlob(wb)).arrayBuffer());dir.file(fname(r.s)+'.pdf',outsPdf([r],title).output('arraybuffer'))}
+  dir.file('all.pdf',outsPdf(Q.rows,title).output('arraybuffer'));dir.file('Area New NEW updated.xlsx',await (await masterBlob(Q)).arrayBuffer());
+  saveBlob(await z.generateAsync({type:'blob'}),'Outstanding '+day+'.zip');say('ZIP downloaded')}
 // ---------- pending receipts report ----------
 const MNAME=m=>pd(m+'-01').toLocaleDateString('en-IN',{month:'long',year:'numeric'}),inr=n=>Math.round(n).toLocaleString('en-IN');
 function pendingReport(m){const L=D.rcpt.filter(r=>r.d&&r.d.startsWith(m)&&r.a>0),cutoff=L.reduce((x,r)=>r.d>x?r.d:x,'');
@@ -635,7 +709,7 @@ function sUp(){const at=k=>{const m=k==='rcpt'?(D.meta.rp||[]).slice(-1)[0]:D.me
 function unmatched(){const amt=new Map();
   if(D.outs)for(const o of D.outs){const k=B.res(o.n);if(Math.abs(o.dr-o.cr)>0)amt.set(k,{n:o.n,o:o.dr-o.cr,r:0})}
   for(const r of D.rcpt){const k=B.res(r.p);const e=amt.get(k)||{n:r.p,o:0,r:0};e.r+=r.a;amt.set(k,e)}
-  return[...amt.entries()].filter(([k])=>{const p=B.idx.get(k),o=ovOf(k);return!o.x&&!o.alias&&!o.s&&!(p&&p.s)}).map(([k,e])=>({k,...e})).sort((a,b)=>(b.o+b.r)-(a.o+a.r))}
+  return[...amt.entries()].filter(([k])=>{const p=B.idx.get(k),o=ovOf(k);return!o.x&&!o.alias&&!o.s&&!STD_RCPT[k]&&!(p&&p.s)}).map(([k,e])=>({k,...e})).sort((a,b)=>(b.o+b.r)-(a.o+a.r))}
 function near(k){const a=strip(k);if(a.length<6)return null;for(const p of D.master){const b=strip(p.n);if(K(p.n)===k)continue;if(b===a)return p.n;if(b.length>=8&&a.length>=8&&(a.startsWith(b)||b.startsWith(a)))return p.n;if(a.length>=10&&a.slice(0,4)===b.slice(0,4)&&lev(a,b)<=1)return p.n}return null}
 function sNew(){const u=unmatched(),ss=salesmen(),as=[...new Set(B.parties.map(p=>p.a).filter(Boolean))].sort();
   return`<h2>Parties without a salesman</h2><p class="sm" style="margin:4px 0 6px">They are in the outstanding or receipts files but not in your party sheet. Until assigned, their money counts for no salesman.</p>
@@ -749,7 +823,8 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
   else if(d.view!==undefined){st.view=d.view;st.tab='today';show()}
   else if('visit'in d)openV(d.visit);
   else if('bounce'in d)openB(d.bounce);
-  else if(d.rv){st.rv=d.rv;show()}else if(d.dl){b.disabled=true;try{await (d.dl.startsWith('r')?dlReceipts(d.dl):dlPending(d.dl))}finally{b.disabled=false}}
+  else if(d.rv){st.rv=d.rv;show()}else if(d.dl){b.disabled=true;const t0=b.textContent;if(d.dl==='ozip')b.textContent='Preparing…';try{await (d.dl.startsWith('o')?dlOuts(d.dl,d.ri):d.dl.startsWith('r')?dlReceipts(d.dl):dlPending(d.dl))}catch(err){say('Could not make the file: '+(err.message||err))}finally{b.disabled=false;b.textContent=t0}}
+  else if(d.ov){st.ovw=d.ov;show()}
   else if(d.rper){if(d.rper==='all'){const ms=rMonths();st.rf=ms[ms.length-1]+'-01';st.rt=monthEnd(ms[0])}else{st.rf=d.rper+'-01';st.rt=monthEnd(d.rper)}show()}
   else if(d.rasn){const Q=receiptReport(st.rf,st.rt),ms=[...new Set(Q.tx.map(y=>y.d.slice(0,7)))];let ov={...D.ov},n=0;for(const el of document.querySelectorAll('[data-qs]')){const k=el.dataset.qs,v=el.value;if(!v)continue;const sc=document.querySelector(`[data-qm="${CSS.escape(k)}"]`).value,cur=ov[k]||{};if(v==='__x')ov[k]={...cur,x:1};else if(sc==='all')ov[k]={...cur,s:v};else{const pm={...(cur.per||{})};for(const m of ms)if(Q.tx.some(y=>y.k===k&&y.d.startsWith(m)))pm[m]=v;ov[k]={...cur,per:pm}}n++}if(!n){say('Choose a salesman for at least one party.');return}await saveMap('assign/ov',ov,()=>D.ov=ov);say(n+' saved')}
   else if(d.vt){st.vt=d.vt;show()}else if(d.co){st.co=d.co;st.cat='';show()}

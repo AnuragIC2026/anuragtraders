@@ -70,3 +70,15 @@ the same dates replace each other, and each upload keeps its voucher-balance and
 printed-total checks. Downloads: A4 PDF (salesman totals, then one salesman per page) and
 Excel (salesman totals, party totals, transactions with source rows, assignments, period
 and checks).
+
+## Outstanding report (Outstanding → Outstanding report, admin)
+
+Follows the Outstanding Calculation process. The app reproduces the master macro's logic; it does not run the macro.
+
+- Reads the Group Summary party name and Debit amount only. No credit column, no netting. Credit-only parties show 0 with an Advance tag.
+- Leaves out `DAMAGED (OUT OF WARRANTY PRODUCT)`.
+- Earlier = the previous OUTS. Re-uploading a file with the same "as of" date counts as the same run, so Earlier is not copied again.
+- Existing parties missing from the file get OUTS 0. New parties with no balance are skipped. New parties with a balance get Earlier 0 and Limit 0 and are listed for a salesperson and area.
+- Saved assignments (13 parties, confirmed through 31 Mar 2027) apply to outstanding and party views. Receipts keep their own standing list.
+- Reconciliation: file total less left-out rows = imported total = app total.
+- Downloads: per-salesperson Excel and PDF (not Anurag or Raju), `all.pdf` with every salesperson (highest OUTS first, bookmarks), the updated party sheet (Sundry Debtors, Sheet1, New Parties with ZTOTAL rows), or everything in a dated ZIP folder.
