@@ -57,3 +57,16 @@ balance. Salesmen are ordered by total receipts. Downloads (GitHub Pages version
 A4 PDF with one salesman per page, and an Excel file with salesman summary, pending
 parties, party receipt review, transactions with source rows, and period and checks.
 Downloads stay disabled until every paying party has a salesman.
+
+## Receipt report
+
+Receipts > Receipt report. Pick any start and end date (one month, several months or
+specific days, both dates included). Every party line of every receipt voucher counts,
+with no outstanding cutoff. Salesman comes from the party sheet, then standing
+assignments (SATISH BAISHYA to BIKASH, ASSAM ELECTRIC CO and CAS COMPUTERS to ANURAG),
+then assignments saved for that month only. Unassigned paying parties are asked three at
+a time, with "this period only" or "every period". Coverage gaps are flagged, uploads for
+the same dates replace each other, and each upload keeps its voucher-balance and
+printed-total checks. Downloads: A4 PDF (salesman totals, then one salesman per page) and
+Excel (salesman totals, party totals, transactions with source rows, assignments, period
+and checks).
