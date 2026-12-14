@@ -82,3 +82,13 @@ Follows the Outstanding Calculation process. The app reproduces the master macro
 - Saved assignments (13 parties, confirmed through 31 Mar 2027) apply to outstanding and party views. Receipts keep their own standing list.
 - Reconciliation: file total less left-out rows = imported total = app total.
 - Downloads: per-salesperson Excel and PDF (not Anurag or Raju), `all.pdf` with every salesperson (highest OUTS first, bookmarks), the updated party sheet (Sundry Debtors, Sheet1, New Parties with ZTOTAL rows), or everything in a dated ZIP folder.
+
+## Uploading (admin and manager)
+
+- Pick one file or several at once under Setup → Upload. The app detects each file's type (party sheet, Group Summary, Day Book or Receipt Register, rate list). "Save all" saves them in a safe order: party sheet, outstanding, receipts, rates.
+- Day Book: only Receipt vouchers count as money received. Sales, credit notes, journals and other vouchers are listed as left out.
+- Checks before saving:
+  - Blocked: a Group Summary whose rows do not add up to Tally's own Grand Total (cut off or edited file).
+  - Needs a tick: a file older than what is saved, or a receipt file with fewer lines than what is saved for that period.
+  - Flagged but saved: unbalanced vouchers, duplicates, credit-only parties, unknown parties.
+- Upload history shows who uploaded what, when, and every flag.

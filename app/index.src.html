@@ -156,6 +156,7 @@ main{max-width:1180px}
 .pend{border:1px solid var(--line);border-radius:12px;margin-top:10px;background:var(--card)}.pend summary{display:flex;justify-content:space-between;gap:10px;padding:12px 16px;cursor:pointer;align-items:center}.pend .scroll{padding:0 12px 8px}button:disabled{opacity:.5;cursor:not-allowed}
 .fld{display:grid;gap:4px;font-size:12.5px;font-weight:600;color:var(--mute)}.fld input{min-height:40px;padding:6px 10px}
 button.mini{min-height:32px;padding:4px 10px;font-size:12.5px}.warn ol li{margin:2px 0}
+.drop{margin-bottom:14px;border-style:dashed}.drop input{margin:6px 0}.stop{background:color-mix(in srgb,var(--red-bg,#fdecec) 70%,transparent);border-radius:10px;padding:8px 12px;margin:8px 0}.stop p{margin:2px 0}label.ask{display:flex;gap:10px;align-items:flex-start;margin:10px 0;font-size:13.5px;background:var(--amber-bg,#fff6e5);border-radius:10px;padding:8px 12px;cursor:pointer}label.ask input{width:18px;height:18px;flex:none}table.lt th,table.lt td{text-align:left}label.ask input{margin-top:3px}details summary{cursor:pointer}
 /* login */
 body.lgm .side,body.lgm .top,body.lgm .banner{display:none!important}
 body.lgm .app{display:block}body.lgm main{padding:0;max-width:none}
@@ -277,23 +278,25 @@ function pMaster(wb){const out=[],iss=[];
   const ps=[...seen.values()],na=ps.filter(p=>NOTAREA.has(p.a)).length;if(na)iss.push(`${na} parties have no real area (blank, ABC, NA and similar). Fix them under Areas.`);
   return{data:ps,iss,sum:`${ps.length} parties, ${new Set(ps.map(p=>p.s)).size} salesmen, ${new Set(ps.map(p=>p.a)).size} area names`}}
 function pOuts(wb){const r=rowsOf(wb,wb.SheetNames[0]),per=period(r);let start=r.findIndex(x=>x.some(c=>K(c)==='DEBIT'));if(start<0)throw new Error('This does not look like a Group Summary (no Debit / Credit columns).');
-  const all=[];for(const x of r.slice(start+1)){const n=x[0];if(n==null||String(n).trim()==='')continue;if(/^GRAND TOTAL/i.test(String(n)))break;all.push({n:String(n).trim(),dr:num(x[1]),cr:num(x[2])})}
+  const all=[];let gt=null;for(const x of r.slice(start+1)){const n=x[0];if(n==null||String(n).trim()==='')continue;if(/^GRAND TOTAL/i.test(String(n))){gt=num(x[1]);break}all.push({n:String(n).trim(),dr:num(x[1]),cr:num(x[2])})}
+  const block=[];if(gt==null)block.push('No Grand Total row found, so the file may be cut off. Export the full Group Summary again.');else if(Math.abs(gt-sum(all,o=>o.dr))>1)block.push(`The rows add up to ${rs(sum(all,o=>o.dr))} but Tally's Grand Total says ${rs(gt)}. The file is incomplete or was edited. Export it again.`);
   const excl=all.filter(o=>EXCL.has(K(o.n))),out=all.filter(o=>!EXCL.has(K(o.n))),iss=[],grp=sum(all,o=>o.dr),dr=sum(out,o=>o.dr),cr=sum(out,o=>o.cr);
   const cnt=new Map();for(const o of out)cnt.set(K(o.n),(cnt.get(K(o.n))||0)+1);const dup=[...cnt].filter(([,c])=>c>1).map(([k])=>k);if(dup.length)iss.push(`Duplicate names in the file, amounts are added together: ${dup.join(', ')}.`);
   if(excl.length)iss.push(`Left out as instructed: ${excl.map(o=>o.n+' '+rs(o.dr)).join(', ')}.`);
   const adv=out.filter(o=>o.cr>0&&!o.dr).length;if(adv)iss.push(`${adv} parties have only a credit balance (${rs(cr)}). OUTS takes the debit column only, so they show 0, marked Advance.`);
-  return{data:out,asOf:per?.to||null,grp,excl,dup,iss,sum:`${out.length} parties, OUTS ${rs(dr)}${per?`, as of ${dshow(per.to)}`:''}`}}
-function pRcpt(wb){const r=rowsOf(wb,wb.SheetNames[0]),per=period(r);const hi=r.findIndex(x=>x.some(c=>K(c)==='VCH TYPE'));if(hi<0)throw new Error('This does not look like a Receipt Register (no Vch Type column).');
+  return{data:out,asOf:per?.to||null,grp,gt,excl,dup,iss,block,sum:`${out.length} parties, OUTS ${rs(dr)}${per?`, as of ${dshow(per.to)}`:''}`}}
+function pRcpt(wb){const r=rowsOf(wb,wb.SheetNames[0]),per=period(r);const hi=r.findIndex(x=>x.some(c=>K(c)==='VCH TYPE'));if(hi<0)throw new Error('This does not look like a Day Book or Receipt Register (no Vch Type column).');
   const h=r[hi].map(K),cD=h.indexOf('DATE'),cP=h.indexOf('PARTICULARS'),cT=h.indexOf('VCH TYPE'),cN=h.indexOf('VCH NO.'),cDr=h.indexOf('DEBIT'),cCr=h.indexOf('CREDIT');
-  const L=[];let cur=null,ftot=null;
+  const L=[],other={};let cur=null,ftot=null;
   r.slice(hi+1).forEach((x,ix)=>{if(K(x[0])==='TOTAL:'){ftot=num(x[cCr]);return}
-    if(x[cT]){cur={d:ser(x[cD])||cur?.d,no:String(x[cN]??''),lines:[],acct:[],dr:0};L.push(cur)}
+    if(x[cT]){const vt=String(x[cT]).trim();cur={d:ser(x[cD])||cur?.d,no:String(x[cN]??''),vt,lines:[],acct:[],dr:0};if(/RECEIPT|RCPT/i.test(vt))L.push(cur);else{other[vt]=(other[vt]||0)+1;cur=null}}
     if(!cur||!x[cP])return;if(num(x[cCr]))cur.lines.push({p:String(x[cP]).trim(),a:num(x[cCr]),rw:hi+ix+2});if(num(x[cDr])){cur.acct.push(String(x[cP]).trim());cur.dr+=num(x[cDr])}});
   const out=[];for(const v of L)for(const l of v.lines)out.push({d:v.d,no:v.no,p:l.p,a:l.a,ac:(v.acct[0]||'').replace(/:.*$/,'').trim(),rw:l.rw});
   const unb=L.filter(v=>Math.abs(sum(v.lines,l=>l.a)-v.dr)>1);
-  if(!out.length)throw new Error('No receipt lines found.');const t=sum(out,o=>o.a),iss=[];
+  if(!out.length)throw new Error(Object.keys(other).length?'This Day Book has no Receipt vouchers.':'No receipt lines found.');const t=sum(out,o=>o.a),iss=[],oth=Object.entries(other),full=oth.length>0;
+  if(full)iss.push(`Day Book: only Receipt vouchers are counted as money received. Left out: ${oth.map(([k,v])=>v+' '+k).join(', ')}.`);
   if(unb.length)iss.push(`${unb.length} voucher${unb.length>1?'s':''} where party credits do not equal the bank or cash debit (no. ${unb.slice(0,5).map(v=>v.no).join(', ')}). Check these in Tally.`);else iss.push(`Every voucher balances: party credits equal the bank or cash debits.`);
-  if(ftot!=null&&Math.abs(ftot-t)>1)iss.push(`Tally's Total row shows ${rs(ftot)}, but the lines add up to ${rs(t)}. Vouchers with several parties are only half counted in Tally's total, so the line sum is used.`);
+  if(!full&&ftot!=null&&Math.abs(ftot-t)>1)iss.push(`Tally's Total row shows ${rs(ftot)}, but the lines add up to ${rs(t)}. Vouchers with several parties are only half counted in Tally's total, so the line sum is used.`);
   const ds=out.map(o=>o.d).filter(Boolean).sort();
   return{data:out,chk:{v:L.length,unb:unb.length,unbNos:unb.slice(0,10).map(v=>v.no),ftot,t},per:per||{from:ds[0],to:ds[ds.length-1],label:''},iss,sum:`${L.length} vouchers, ${out.length} party lines, ${rs(t)} received${per?`, ${dshow(per.from)} to ${dshow(per.to)}`:''}`}}
 function pRates(wb){const items=[],iss=[];let id=0;
@@ -381,7 +384,7 @@ async function publish(kind,res,prog){
     D.rcpt=[...D.rcpt.filter(x=>!(x.d>=P.from&&x.d<=P.to)),...res.data]}
   if(kind==='rates'){const its=res.data.map(x=>({...x.it,pp:x.pp||0,pd:x.pd||''})),c=chunk(its,80);for(let i=0;i<c.length;i++){prog(i,c.length);await put('rates/r'+i,{rows:c[i]})}for(let i=c.length;i<(meta.rc||0);i++)await del('rates/r'+i);
     meta.rc=c.length;meta.rates={at:now};D.rates=its}
-  await put('book/meta',meta);D.meta=meta;B=book();show()}
+  logCheck(meta,kind,res,res.file);await put('book/meta',meta);D.meta=meta;B=book();show()}
 
 // ---------- device-only storage (demo mode) ----------
 const LK=['meta','master','outs','rcpt','rates','ov','amap','visits','att','pins','log','routes','bounce','rt'];
@@ -699,13 +702,42 @@ function rates(){if(!D.rates.length)return`<h2>Rate list</h2><p class="empty">${
   ${q?`<p class="sm">Showing matches from both companies.</p>`:`<div class="chips"><button data-cat="" aria-pressed="${!st.cat}">All ${esc(st.co)}</button>${cats.map(x=>`<button data-cat="${esc(x)}" aria-pressed="${x===st.cat}">${esc(x)}</button>`).join('')}</div>`}
   <div class="scroll" style="margin-top:12px"><table><thead><tr><th>Product</th><th>MRP</th><th>Invoice price</th><th>Cash</th><th>15 days</th><th>30 days</th><th>60 days</th><th>60+ days</th></tr></thead><tbody>${l.map(r=>`<tr><td><b>${esc(r.n)}</b>${r.v?`<br><span class="sm">${esc(r.v)}</span>`:''}${q||!st.cat?`<br><span class="sm">${esc(q?coOf(r)+' · ':'')}${esc(catOf(r))}</span>`:''}</td><td class="num">${c(r.mrp)}</td><td class="num">${c(r.pp||D.cost[r.i]?.[0])}</td><td class="num"><b>${c(r.cash)}</b></td><td class="num">${c(r.p15)}</td><td class="num">${c(r.p30)}</td><td class="num">${c(r.p60)}</td><td class="num">${c(r.p6p)}</td></tr>`).join('')||'<tr><td colspan="8" class="sm">No products match.</td></tr>'}</tbody></table></div>`}
 
+// ---------- file type detection ----------
+function sniff(wb){const top=[];for(const name of wb.SheetNames){const r=rowsOf(wb,name).slice(0,25);for(const x of r)top.push(x.map(K))}
+  const has=w=>top.some(x=>x.includes(w)),txt=top.map(x=>x.join(' ')).join(' | ');
+  if(has('PARTY LIST')&&has('VISITORS'))return'master';
+  if(has('VCH TYPE'))return'rcpt';
+  if(/STOCK SUMMARY/.test(txt)||(has('QUANTITY')&&has('VALUE')))return'stock';
+  if(has('CASH')&&(has('MRP')||has('PP')||has('P.P')||has('INVOICE PRICE')))return'rates';
+  if(has('DEBIT')&&has('CREDIT'))return'outs';
+  return null}
+const PARSE={master:pMaster,outs:pOuts,rcpt:pRcpt,rates:pRates};
+const KNAME={master:'Party sheet',outs:'Outstanding (Group Summary)',rcpt:'Receipts (Day Book)',rates:'Rate list',stock:'Stock Summary'};
+function staleCheck(k,res){const m=D.meta;if(D.sample)return'';
+  if(k==='outs'&&m.outs?.asOf&&res.asOf&&res.asOf<m.outs.asOf)return`This file is as of ${dshow(res.asOf)}, older than the saved one (${dshow(m.outs.asOf)}). Saving it replaces newer figures.`;
+  if(k==='rcpt'&&res.per?.to&&D.rcpt.length){const last=D.rcpt.reduce((a,r)=>r.d>a?r.d:a,'');if(res.per.to<last&&res.data.length<D.rcpt.filter(r=>r.d>=res.per.from&&r.d<=res.per.to).length)return`This file has fewer receipt lines for ${dshow(res.per.from)} to ${dshow(res.per.to)} than what is saved. Saving it replaces them.`}
+  return''}
+async function readFile(f,want){const wb=XLSX.read(await f.arrayBuffer(),{type:'array'}),k=want||sniff(wb);
+  if(!k)return{k:null,name:f.name,err:'Not recognised. Expected a party sheet, Group Summary, Day Book, rate list or Stock Summary.'};
+  if(k==='stock')return{k,name:f.name,err:'Stock Summary recognised. Stock is not in the app yet; send one sample file to have it added.'};
+  if(want&&sniff(wb)&&sniff(wb)!==want)return{k:want,name:f.name,err:`This looks like a ${KNAME[sniff(wb)]} file, not a ${KNAME[want]}.`};
+  const res=PARSE[k](wb);res.block=res.block||[];res.ask=staleCheck(k,res);return{k,name:f.name,res}}
+function upBy(){return sess?.n||(st.user?.name)||'Unknown'}
+function logCheck(meta,k,res,name){const now=new Date().toISOString();meta.checks=[{at:now,by:upBy(),k,file:name||'',sum:res.sum,iss:(res.iss||[]).slice(0,8)},...(meta.checks||[])].slice(0,30)}
+
 // ---------- setup ----------
-const UP=[['master','Party sheet','Your Excel with PARTY LIST, VISITORS (salesman), PLACE (area) and LIMIT. Upload when parties or salesmen change.'],['outs','Outstanding','Tally Group Summary of Sundry Debtors, exported to Excel. Upload daily.'],['rcpt','Receipts','Tally Receipt Register exported to Excel. Re-uploading the same period replaces it.'],['rates','Rate list','Monthly rate list workbook. Upload whenever prices change.']];
+const UP=[['master','Party sheet','Your Excel with PARTY LIST, VISITORS (salesman), PLACE (area) and LIMIT. Upload when parties or salesmen change.'],['outs','Outstanding','Tally Group Summary of Sundry Debtors, exported to Excel. Upload daily.'],['rcpt','Receipts','Tally Day Book (all vouchers) or Receipt Register, exported to Excel. Only Receipt vouchers are counted. Upload 1st of the month to today; it replaces that period.'],['rates','Rate list','Monthly rate list workbook. Upload whenever prices change.']];
 function setup(){const sb=[['up','Upload'],['new','New parties'],['area','Areas'],['routes','Beat routes'],['bounce','Bounced cheques'],...(A()?[['team','Team'],['log','Sign-in log']]:[])];if(!A()&&(st.sub==='team'||st.sub==='log'))st.sub='up';
   return`<div class="chips" style="margin-bottom:16px">${sb.map(([k,n])=>`<button data-sub="${k}" aria-pressed="${k===st.sub}">${n}${k==='new'&&unmatched().length?` (${unmatched().length})`:''}${k==='team'&&pendingJoin().length?` (${pendingJoin().length})`:''}</button>`).join('')}</div>`+({up:sUp,new:sNew,area:sArea,routes:sRoutes,bounce:sBounce,team:sTeam,log:sLog})[st.sub]()}
 function sUp(){const at=k=>{const m=k==='rcpt'?(D.meta.rp||[]).slice(-1)[0]:D.meta[k];return m?.at?'Last uploaded '+new Date(m.at).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'Not uploaded yet'};
-  return`<h2>Upload files</h2><p class="sm" style="margin:4px 0 14px">Files are read on this phone or computer. Only the figures the app needs are saved. Nothing is sent to Tally.</p><div class="cards">${UP.map(([k,n,d])=>{const u=st.up[k];return`<div class="card"><h3 style="display:flex;align-items:center;gap:10px">${ic('file',{master:'blue',outs:'amber',rcpt:'green',rates:'violet'}[k])}${n}</h3><p class="sm">${d}</p><p class="sm">${at(k)}</p><input type="file" id="f_${k}" accept=".xlsx,.xlsm,.xls" aria-label="Choose ${n} file">
-  ${u?.err?`<p class="red">${esc(u.err)}</p>`:''}${u?.res?`<p><b>${esc(u.res.sum)}</b></p>${u.res.iss.length?`<ul class="iss">${u.res.iss.map(i=>`<li>${esc(i)}</li>`).join('')}</ul>`:''}<button class="pri" data-pub="${k}">${u.busy?esc(u.busy):'Save for the team'}</button>`:''}</div>`}).join('')}</div>`}
+  const ready=UP.filter(([k])=>st.up[k]?.res&&!st.up[k].res.block.length&&(!st.up[k].res.ask||st.up[k].ok));
+  return`<h2>Upload files</h2><p class="sm" style="margin:4px 0 14px">Admin and manager can upload. Files are read on this phone or computer. Only the figures the app needs are saved. Nothing is sent to Tally.</p>
+  <div class="card drop" id="drop"><h3 style="display:flex;align-items:center;gap:10px">${ic('file','blue')}Upload one or more files together</h3><p class="sm">Pick any mix of party sheet, Group Summary, Day Book and rate list. Each file's type is detected for you.</p>
+  <input type="file" id="fmulti" multiple accept=".xlsx,.xlsm,.xls" aria-label="Choose one or more Excel files">${(st.upx||[]).map(x=>`<p class="${x.err?'red':'sm'}">${esc(x.name)}: ${x.err?esc(x.err):'read as '+esc(KNAME[x.k])}</p>`).join('')}
+  ${ready.length>1?`<button class="pri" data-puball="1">Save all ${ready.length} files</button>`:''}</div>
+  <div class="cards">${UP.map(([k,n,d])=>{const u=st.up[k];return`<div class="card"><h3 style="display:flex;align-items:center;gap:10px">${ic('file',{master:'blue',outs:'amber',rcpt:'green',rates:'violet'}[k])}${n}</h3><p class="sm">${d}</p><p class="sm">${at(k)}</p><input type="file" id="f_${k}" accept=".xlsx,.xlsm,.xls" aria-label="Choose ${n} file">
+  ${u?.err?`<p class="red">${esc(u.err)}</p>`:''}${u?.res?`${u.name?`<p class="sm">${esc(u.name)}</p>`:''}<p><b>${esc(u.res.sum)}</b></p>${u.res.block.length?`<div class="stop">${u.res.block.map(i=>`<p><b>Cannot save.</b> ${esc(i)}</p>`).join('')}</div>`:''}${u.res.iss.length?`<ul class="iss">${u.res.iss.map(i=>`<li>${esc(i)}</li>`).join('')}</ul>`:''}${u.res.ask&&!u.res.block.length?`<label class="ask"><input type="checkbox" data-askok="${k}"${u.ok?' checked':''}> ${esc(u.res.ask)} Save anyway.</label>`:''}${u.res.block.length?'':`<button class="pri" data-pub="${k}"${u.res.ask&&!u.ok?' disabled':''}>${u.busy?esc(u.busy):'Save for the team'}</button>`}`:''}</div>`}).join('')}</div>
+  ${(D.meta.checks||[]).length?`<div class="bar"><h2>Upload history and checks</h2><span class="sm">Last ${Math.min(30,D.meta.checks.length)} uploads</span></div><div class="scroll"><table class="lt"><thead><tr><th>When</th><th>By</th><th>File</th><th>Result</th><th>Flags</th></tr></thead><tbody>${D.meta.checks.slice(0,st.chkAll?30:8).map(c=>`<tr><td class="nw">${new Date(c.at).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}</td><td>${esc(c.by)}</td><td>${esc(KNAME[c.k]||c.k)}${c.file?`<br><span class="sm">${esc(c.file)}</span>`:''}</td><td>${esc(c.sum)}</td><td>${c.iss.length?`<details><summary>${c.iss.length} flag${c.iss.length>1?'s':''}</summary><ul class="iss">${c.iss.map(i=>`<li>${esc(i)}</li>`).join('')}</ul></details>`:'<span class="tag g">Clean</span>'}</td></tr>`).join('')}</tbody></table></div>${D.meta.checks.length>8&&!st.chkAll?'<button class="lnk" data-chkall="1">Show all</button>':''}`:''}`}
 function unmatched(){const amt=new Map();
   if(D.outs)for(const o of D.outs){const k=B.res(o.n);if(Math.abs(o.dr-o.cr)>0)amt.set(k,{n:o.n,o:o.dr-o.cr,r:0})}
   for(const r of D.rcpt){const k=B.res(r.p);const e=amt.get(k)||{n:r.p,o:0,r:0};e.r+=r.a;amt.set(k,e)}
@@ -833,7 +865,11 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
   else if(d.radd){const a=[...document.querySelectorAll('[data-ra]:checked')].map(i=>i.value);if(!a.length){say('Tick at least one area.');return}const n=$('rn').value.trim().slice(0,60)||a.map(tc).join(' & ');const m={...D.routes,['r'+Date.now().toString(36)]:{n,s:st.rs,a}};await saveMap('assign/routes',m,()=>D.routes=m);say('Route saved')}
   else if(d.rdel){const m={...D.routes};delete m[d.rdel];await saveMap('assign/routes',m,()=>D.routes=m);say('Route deleted')}
   else if(d.in){const s=me(),t=today(),now=new Date();const id=(st.uid||s)+'_'+t;try{await put('att/'+id,{s,by:st.uid||'',d:t,t:now.toISOString()});if(st.local||D.sample)D.att.push({id,s,d:t,t:now.toISOString()});show();say('Checked in')}catch(err){say('Could not check in. Try again.')}}
-  else if(d.pub){const u=st.up[d.pub];if(!u?.res||u.busy)return;u.busy='Saving…';show();try{await publish(d.pub,u.res,(i,n)=>{u.busy=`Saving ${i+1} of ${n}…`;b.textContent=u.busy});st.up[d.pub]=null;show();say('Saved for the team')}catch(err){u.busy='';u.err='Saving failed. Only the admin and managers shared as Editor can upload. '+(err.message||err);show()}}
+  else if(d.puball){const order=['master','outs','rcpt','rates'].filter(k=>{const u=st.up[k];return u?.res&&!u.res.block.length&&(!u.res.ask||u.ok)});b.disabled=true;
+    for(const k of order){const u=st.up[k];u.busy='Saving…';b.textContent=`Saving ${KNAME[k]}…`;try{u.res.file=u.name;await publish(k,u.res,()=>{});st.up[k]=null}catch(err){u.busy='';u.err='Saving failed. '+(err.message||err);show();return}}
+    const left=['master','outs','rcpt','rates'].filter(k=>st.up[k]?.res);st.upx=[];show();say(`Saved ${order.length} file${order.length>1?'s':''}${left.length?`. ${left.length} still need a tick or a fix`:''}`)}
+  else if(d.chkall){st.chkAll=1;show()}
+  else if(d.pub){const u=st.up[d.pub];if(!u?.res||u.busy||u.res.block.length||(u.res.ask&&!u.ok))return;u.res.file=u.name;u.busy='Saving…';show();try{await publish(d.pub,u.res,(i,n)=>{u.busy=`Saving ${i+1} of ${n}…`;b.textContent=u.busy});st.up[d.pub]=null;show();say('Saved for the team')}catch(err){u.busy='';u.err='Saving failed. Only the admin and managers shared as Editor can upload. '+(err.message||err);show()}}
   else if(d.alias){const ov={...D.ov,[d.alias]:{alias:d.to}};await saveMap('assign/ov',ov,()=>D.ov=ov);say('Merged')}
   else if(d.save){const s=document.querySelector(`[data-as="${CSS.escape(d.save)}"]`).value,a=K(document.querySelector(`[data-aa="${CSS.escape(d.save)}"]`).value),sc=document.querySelector(`[data-asc="${CSS.escape(d.save)}"]`).value;if(!s){say('Pick a salesman.');return}const cur=D.ov[d.save]||{},nv=sc==='all'?{...cur,s,a:a||cur.a||''}:{...cur,a:a||cur.a||'',per:{...(cur.per||{}),[sc]:s}};const ov={...D.ov,[d.save]:nv};await saveMap('assign/ov',ov,()=>D.ov=ov);say(sc==='all'?'Assigned to '+tc(s):'Assigned to '+tc(s)+' for '+MNAME(sc))}
   else if(d.setpin){const p=document.querySelector(`[data-pin="${CSS.escape(d.setpin)}"]`).value.trim();if(!/^\d{4}$/.test(p)){say('Use exactly 4 digits.');return}const m={...D.pins,[d.setpin]:await hash(d.setpin+':'+p)};try{if(!st.local)await st.db.doc('team/pins').set({m});D.pins=m;show();say('PIN saved')}catch(err){say('Could not save the PIN.')}}
@@ -847,7 +883,10 @@ document.addEventListener('submit',e=>{if(e.target.id==='lf'){e.preventDefault()
 document.addEventListener('change',async e=>{const t=e.target,d=t.dataset;
   if(t.id==='who'){st.view=t.value;st.tab='today';show()}else if(t.id==='os'){st.os=t.value;show()}else if(t.id==='rm'){st.rm=t.value;show()}else if(t.id==='vm'){st.vm=t.value;show()}else if(t.id==='rf'||t.id==='rt'){if(t.value){st[t.id]=t.value;show()}}else if(t.id==='rs'){st.rs=t.value;show()}
   else if(d.tr!==undefined||d.ts!==undefined){const id=d.tr??d.ts,m={...D.team},cur=tm(id)||{};if(d.tr!==undefined){if(!t.value)delete m[id];else m[id]={r:t.value,s:t.value==='salesman'?(cur.s||''):''}}else m[id]={r:'salesman',s:t.value};await saveMap('team/map',m,()=>D.team=m);say('Saved')}
-  else if(t.id?.startsWith('f_')&&t.files[0]){const k=t.id.slice(2);st.up[k]={};try{if(!window.XLSX)throw new Error('The Excel reader did not load. Check the connection and reload.');const wb=XLSX.read(await t.files[0].arrayBuffer(),{type:'array'});st.up[k]={res:({master:pMaster,outs:pOuts,rcpt:pRcpt,rates:pRates})[k](wb)}}catch(err){st.up[k]={err:err.message||String(err)}}show()}
+  else if(d.askok){const u=st.up[d.askok];if(u)u.ok=t.checked;show()}
+  else if(t.id==='fmulti'&&t.files.length){st.upx=[];if(!window.XLSX){say('The Excel reader did not load. Check the connection and reload.');return}
+    const seen={};for(const f of t.files){try{const x=await readFile(f);st.upx.push({k:x.k,name:f.name,err:x.err});if(x.res){if(seen[x.k])st.upx.push({k:x.k,name:f.name,err:`Two ${KNAME[x.k]} files picked (${seen[x.k]} and ${f.name}). Using ${f.name}.`});seen[x.k]=f.name;st.up[x.k]={res:x.res,name:f.name}}}catch(err){st.upx.push({name:f.name,err:err.message||String(err)})}}show()}
+  else if(t.id?.startsWith('f_')&&t.files[0]){const k=t.id.slice(2);st.up[k]={};try{if(!window.XLSX)throw new Error('The Excel reader did not load. Check the connection and reload.');const x=await readFile(t.files[0],k);st.up[k]=x.res?{res:x.res,name:x.name}:{err:x.err}}catch(err){st.up[k]={err:err.message||String(err)}}show()}
 });
 let qt;document.addEventListener('input',e=>{const t=e.target;if(t.id==='q'||t.id==='q2'){st[t.id==='q'?'q':'q2']=t.value;clearTimeout(qt);qt=setTimeout(()=>{const pos=t.selectionStart;show();const n=$(t.id);if(n){n.focus();n.setSelectionRange(pos,pos)}},250)}});
 st.admin=true;boot();
