@@ -157,6 +157,8 @@ main{max-width:1180px}
 .fld{display:grid;gap:4px;font-size:12.5px;font-weight:600;color:var(--mute)}.fld input{min-height:40px;padding:6px 10px}
 button.mini{min-height:32px;padding:4px 10px;font-size:12.5px}.warn ol li{margin:2px 0}
 .drop{margin-bottom:14px;border-style:dashed}.drop input{margin:6px 0}.stop{background:color-mix(in srgb,var(--red-bg,#fdecec) 70%,transparent);border-radius:10px;padding:8px 12px;margin:8px 0}.stop p{margin:2px 0}label.ask{display:flex;gap:10px;align-items:flex-start;margin:10px 0;font-size:13.5px;background:var(--amber-bg,#fff6e5);border-radius:10px;padding:8px 12px;cursor:pointer}label.ask input{width:18px;height:18px;flex:none}table.lt th,table.lt td{text-align:left}label.ask input{margin-top:3px}details summary{cursor:pointer}
+.toc{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}.toc button{font-size:13px;padding:6px 11px;border-radius:999px;border:1px solid var(--line);color:var(--ink);text-decoration:none;background:var(--card)}.toc button:hover{border-color:var(--brand)}
+.nsec{margin-bottom:14px;scroll-margin-top:80px}.nsec h3{margin-bottom:8px}.nsec h4{margin:14px 0 6px;font-size:14px}.nl{margin:4px 0 0;padding-left:20px}.nl li{margin:5px 0;line-height:1.5}.nsec table.lt{width:100%;table-layout:fixed}.nsec table.lt td,.nsec table.lt th{vertical-align:top;font-size:13.5px;white-space:normal;overflow-wrap:anywhere}.nsec table.lt td:first-child,.nsec table.lt th:first-child{width:34%}@media(max-width:700px){.nsec table.lt{table-layout:auto;min-width:560px}}
 /* login */
 body.lgm .side,body.lgm .top,body.lgm .banner{display:none!important}
 body.lgm .app{display:block}body.lgm main{padding:0;max-width:none}
@@ -443,20 +445,20 @@ function signOut(){sess=null;try{sessionStorage.removeItem('at_sess')}catch(e){}
 // ---------- screens ----------
 const IC2={"wallet": "<rect x=\"2.5\" y=\"6\" width=\"19\" height=\"13\" rx=\"2\"/><path d=\"M2.5 10h19M16 15h2\"/>", "down": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v10M8 13l4 4 4-4\"/>", "pin": "<path d=\"M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z\"/><circle cx=\"12\" cy=\"9.5\" r=\"2.5\"/>", "clock": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3 2\"/>", "cal": "<rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M3 10h18M8 3v4M16 3v4\"/>", "alert": "<path d=\"M12 3 2 20h20z\"/><path d=\"M12 10v4M12 17h.01\"/>", "user": "<circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21c0-4 4-6 8-6s8 2 8 6\"/>", "file": "<path d=\"M14 3H6v18h12V7z\"/><path d=\"M14 3v4h4M9 13h6M9 17h6\"/>"};
 const ic=(n,c)=>`<span class="ic ${c}" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${IC2[n]}</svg></span>`;
-const ICO={"dash": "<path d=\"M4 20V10M10 20V4M16 20v-7M22 20H2\"/>", "today": "<rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M3 10h18M8 3v4M16 3v4\"/>", "visits": "<path d=\"M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z\"/><circle cx=\"12\" cy=\"9.5\" r=\"2.5\"/>", "outs": "<rect x=\"2.5\" y=\"6\" width=\"19\" height=\"13\" rx=\"2\"/><path d=\"M2.5 10h19M16 15h2\"/>", "rcpt": "<path d=\"M6 3h12v18l-3-2-3 2-3-2-3 2z\"/><path d=\"M9 8h6M9 12h6\"/>", "rates": "<path d=\"M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z\"/><circle cx=\"7.5\" cy=\"7.5\" r=\"1.5\"/>", "setup": "<path d=\"M12 16V4M7 9l5-5 5 5M4 20h16\"/>"};
-const tabs=()=>role()==='manager'?[['setup','Upload data']]:[...(A()&&!st.view?[['dash','<span class="tl">Dashboard</span><span class="ts">Home</span>']]:[]),['today','Today'],['visits','Visits'],['outs','<span class="tl">Outstanding</span><span class="ts">Dues</span>'],['rcpt','Receipts'],['rates','Rates'],...(boss()&&!st.view?[['setup','Setup']]:[])];
+const ICO={"dash": "<path d=\"M4 20V10M10 20V4M16 20v-7M22 20H2\"/>", "today": "<rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M3 10h18M8 3v4M16 3v4\"/>", "visits": "<path d=\"M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z\"/><circle cx=\"12\" cy=\"9.5\" r=\"2.5\"/>", "outs": "<rect x=\"2.5\" y=\"6\" width=\"19\" height=\"13\" rx=\"2\"/><path d=\"M2.5 10h19M16 15h2\"/>", "rcpt": "<path d=\"M6 3h12v18l-3-2-3 2-3-2-3 2z\"/><path d=\"M9 8h6M9 12h6\"/>", "rates": "<path d=\"M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z\"/><circle cx=\"7.5\" cy=\"7.5\" r=\"1.5\"/>", "setup": "<path d=\"M12 16V4M7 9l5-5 5 5M4 20h16\"/>", "notes": "<path d=\"M4 4.5A1.5 1.5 0 0 1 5.5 3H20v16H5.5A1.5 1.5 0 0 0 4 20.5z\"/><path d=\"M4 20.5A1.5 1.5 0 0 0 5.5 22H20v-3M8 7h8M8 11h6\"/>"};
+const tabs=()=>role()==='manager'?[['setup','Upload data']]:[...(A()&&!st.view?[['dash','<span class="tl">Dashboard</span><span class="ts">Home</span>']]:[]),['today','Today'],['visits','Visits'],['outs','<span class="tl">Outstanding</span><span class="ts">Dues</span>'],['rcpt','Receipts'],['rates','Rates'],...(boss()&&!st.view?[['setup','Setup']]:[]),...(A()&&!st.view?[['notes','Notes']]:[])];
 function show(){
   saveLocal();
   if(!sess){loginScr();return}
   document.body.classList.remove('lgm');
   $('me').textContent=sess.n;document.querySelector('[data-signout]').hidden=false;
   if(false){$('nav').innerHTML='';$('main').innerHTML=`<h2>Almost there</h2><p style="margin-top:10px">Your login is not linked to a salesman yet. Ask the owner to open Setup, then Team, and link you.</p>`;return}
-  if(st.view&&(st.tab==='setup'||st.tab==='dash'))st.tab='today';if(!boss()&&st.tab==='setup'||!A()&&st.tab==='dash')st.tab='today';if(role()==='manager')st.tab='setup';
+  if(st.view&&(st.tab==='setup'||st.tab==='dash'))st.tab='today';if(!boss()&&st.tab==='setup'||!A()&&(st.tab==='dash'||st.tab==='notes')||st.view&&st.tab==='notes')st.tab='today';if(role()==='manager')st.tab='setup';
   $('vw').hidden=!A();if(A()){const ss=salesmen();$('who').innerHTML=`<option value="">Admin</option>`+ss.map(s=>`<option${s===st.view?' selected':''}>${esc(s)}</option>`).join('')}
   const mo=D.meta.outs;$('asof').innerHTML=mo?`Data as of <b>${esc(dshow(mo.asOf)||'—')}</b><span class="upl"> · uploaded ${esc(new Date(mo.at).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}))}</span>`:'No outstanding uploaded yet';
   const old=mo&&mo.asOf&&days(mo.asOf,today())>1;$('fresh').classList.toggle('old',!!old||!mo);const SM='Sample data: invented parties and amounts so you can see the app working. Upload your files in Setup to replace them.';if(D.sample)banner(SM);else if($('bant').textContent===SM)banner(st.local?'Demo mode: data stays on this device only and is not shared with other phones.':'');if(!D.sample&&old&&!$('bant').textContent.startsWith('Demo mode'))banner(`Outstanding is ${days(mo.asOf,today())} days old. Payments made since then are not shown.`);
   $('nav').innerHTML=tabs().map(([k,n])=>`<button data-tab="${k}"${k===st.tab?' aria-current="page"':''}${A()&&!st.view&&(k==='today'||k==='visits')?' class="dsk"':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k]||''}</svg><span>${n}</span></button>`).join('');
-  $('main').innerHTML=({dash,today:todayScr,visits,outs,rcpt,rates,setup})[st.tab]();
+  $('main').innerHTML=({dash,today:todayScr,visits,outs,rcpt,rates,setup,notes})[st.tab]();
 }
 function noData(){return!D.master.length?`<div class="card" style="margin-top:16px"><h3>No data yet</h3><p class="sm">${boss()?'Open Setup and upload the party sheet and the outstanding file.':'The office has not uploaded the party list yet.'}</p></div>`:''}
 
@@ -702,6 +704,75 @@ function rates(){if(!D.rates.length)return`<h2>Rate list</h2><p class="empty">${
   ${q?`<p class="sm">Showing matches from both companies.</p>`:`<div class="chips"><button data-cat="" aria-pressed="${!st.cat}">All ${esc(st.co)}</button>${cats.map(x=>`<button data-cat="${esc(x)}" aria-pressed="${x===st.cat}">${esc(x)}</button>`).join('')}</div>`}
   <div class="scroll" style="margin-top:12px"><table><thead><tr><th>Product</th><th>MRP</th><th>Invoice price</th><th>Cash</th><th>15 days</th><th>30 days</th><th>60 days</th><th>60+ days</th></tr></thead><tbody>${l.map(r=>`<tr><td><b>${esc(r.n)}</b>${r.v?`<br><span class="sm">${esc(r.v)}</span>`:''}${q||!st.cat?`<br><span class="sm">${esc(q?coOf(r)+' · ':'')}${esc(catOf(r))}</span>`:''}</td><td class="num">${c(r.mrp)}</td><td class="num">${c(r.pp||D.cost[r.i]?.[0])}</td><td class="num"><b>${c(r.cash)}</b></td><td class="num">${c(r.p15)}</td><td class="num">${c(r.p30)}</td><td class="num">${c(r.p60)}</td><td class="num">${c(r.p6p)}</td></tr>`).join('')||'<tr><td colspan="8" class="sm">No products match.</td></tr>'}</tbody></table></div>`}
 
+// ---------- admin notes ----------
+function notes(){if(!A())return'';
+  const T=(h,rows)=>`<div class="scroll"><table class="lt"><thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  const S=[
+ ['rules','Ground rules',`<ul class="nl">
+  <li><b>Tally is read-only.</b> The app never writes, changes or deletes anything in Tally. It only reads Excel files exported from Tally.</li>
+  <li><b>Tally is always right.</b> If the app and Tally differ, fix the entry in Tally, export again and re-upload. Never edit the exported Excel by hand.</li>
+  <li><b>Business files never go to GitHub.</b> The code is on GitHub; your Excel files and figures are not. Do not upload Tally files to the repository.</li>
+  <li><b>Change the demo PINs.</b> The starting PINs are written in the public code. Set new PINs under Setup, Team, and make the GitHub repository private.</li></ul>`],
+ ['daily','Daily routine',T(['When','File','Who','Notes'],[
+  ['Every morning','Group Summary of Sundry Debtors, as of today','Admin or manager','Sets every party\'s outstanding.'],
+  ['Every morning','Day Book, 1st of the month to today','Admin or manager','Receipts. A month-to-date file replaces the last one, so edits to older vouchers are picked up.'],
+  ['When parties or salesmen change','Party sheet (Area New NEW)','Admin','Salesman, area and credit limit for each party.'],
+  ['When prices change','Monthly rate list','Admin or manager','Replaces the whole rate list.']])+`<p class="sm">Upload them together: Setup, Upload, "Upload one or more files together", then Save all. Then check Upload history for flags.</p>`],
+ ['export','Exporting from Tally',`<p class="sm">Menu names can differ slightly between Tally versions. On Tally Cloud, exports land in My_Files; download them with File Manager.</p>`+T(['Report','Path in TallyPrime','Before exporting'],[
+  ['Group Summary','Gateway of Tally, Display More Reports, Account Books, Group Summary, Sundry Debtors','Period ending today (Alt+F2). Export with Alt+E, format Excel.'],
+  ['Day Book','Gateway of Tally, Day Book','Period 1st of the month to today (Alt+F2). Detailed view, so each party line shows. Alt+E, Excel.'],
+  ['Receipt Register (instead of Day Book)','Display More Reports, Account Books, Receipt Register','Same period rule. Only one of Day Book or Receipt Register is needed.']])],
+ ['checks','Upload messages and what to do',T(['Message','What it means','What to do'],[
+  ['<span class="tag r">Cannot save</span> Rows add up to X but Tally\'s Grand Total says Y','The file is cut off or was edited after export.','Export the Group Summary again from Tally. Do not edit it in Excel.'],
+  ['<span class="tag r">Cannot save</span> No Grand Total row found','The export is incomplete.','Export again, full report.'],
+  ['<span class="tag a">Needs a tick</span> This file is older than the saved one','An old file was picked.','Pick today\'s file. Tick only if you mean to go back to older figures.'],
+  ['<span class="tag a">Needs a tick</span> Fewer receipt lines than saved','The period is shorter, or vouchers were deleted or changed in Tally.','Check the Day Book in Tally for that period. Tick if the change in Tally was intended.'],
+  ['Not recognised','Wrong report, or columns changed.','Export the right report again in Excel format.'],
+  ['This looks like a … file, not a …','File put in the wrong box.','Use "Upload one or more files together"; it sorts files itself.'],
+  ['Two … files picked','Same type picked twice.','Only the last one is used. Check it is the right one.'],
+  ['Stock Summary recognised','Stock is not in the app yet.','Nothing is saved. Stock will come once the format is added.'],
+  ['Vouchers where party credits do not equal the bank or cash debit','A receipt voucher does not balance.','Open those voucher numbers in Tally and correct them.'],
+  ['Tally\'s Total row shows X, lines add up to Y','Normal for vouchers with several parties; Tally\'s printed total counts them once.','Nothing. The app uses the line total.'],
+  ['Day Book: only Receipt vouchers are counted','Sales, credit notes and journals in the file are skipped.','Nothing. This is expected.'],
+  ['Duplicate names in the file','The same ledger name appears twice.','Amounts are added. Merge the ledgers in Tally if they are one party.'],
+  ['Left out as instructed: DAMAGED (OUT OF WARRANTY PRODUCT)','Excluded by rule.','Nothing.'],
+  ['N parties have only a credit balance','Advance payments.','They show OUTS 0 with an Advance tag.'],
+  ['… appears twice. The first row is used (party sheet)','A party is listed twice in your Excel.','Remove the duplicate row in your Excel.'],
+  ['Parties have no real area','Area is blank, ABC, NA or similar.','Fix under Setup, Areas.']])],
+ ['newp','New and unassigned parties',`<ul class="nl">
+  <li>A new party in the Group Summary with a balance gets Earlier 0 and Limit 0, and appears under Outstanding report and Setup, New parties.</li>
+  <li>New parties with a zero balance are skipped.</li>
+  <li>Assign salesman and area under Setup, New parties. "Applies to" sets whether it is for every month or one month only.</li>
+  <li>Receipt and pending downloads stay locked until every paying party has a salesman for that period.</li>
+  <li>The app suggests a salesman where it can, but nothing is assigned until you save it.</li></ul>`],
+ ['outsr','Outstanding calculation rules',`<ul class="nl">
+  <li>OUTS is the Debit column of the Group Summary only. Credit is not netted.</li>
+  <li>Earlier is the OUTS from the previous upload. Re-uploading a file with the same "as of" date keeps Earlier as it was.</li>
+  <li>Parties in the party sheet but missing from the file get OUTS 0.</li>
+  <li>DAMAGED (OUT OF WARRANTY PRODUCT) is always left out.</li>
+  <li>Reports sort by area, then party. all.pdf lists every salesperson, highest OUTS first. Separate files are made for everyone except Anurag and Raju.</li>
+  <li>The app follows the Excel macro's logic. It does not run the macro.</li></ul>`],
+ ['rcptr','Receipt and pending rules',`<ul class="nl">
+  <li>Only Receipt vouchers count. Every party line of every voucher in the period counts, both dates included.</li>
+  <li>A receipt goes to the salesman who holds the party: saved assignment first, then party sheet, then a one-month assignment.</li>
+  <li>Pending this month: outstanding above ₹301 and no receipt in the month.</li>
+  <li>The receipt report shows gaps where no receipts were uploaded for part of the period.</li></ul>`],
+ ['std','Saved assignments',`<p class="sm">Fixed in the app. Tell the developer to change them.</p><h4>Outstanding and party views (confirmed through 31 Mar 2027)</h4>`+T(['Party','Salesperson','Area'],Object.entries(STD_OUT).map(([k,[x,a]])=>[esc(k),esc(tc(x)),esc(tc(a))]))+`<h4>Receipts</h4>`+T(['Party','Salesperson'],Object.entries(STD_RCPT).map(([k,x])=>[esc(k),esc(tc(x))]))+(STD_RCPT['SATISH BAISHYA']!==STD_OUT['SATISH BAISHYA']?.[0]?`<p class="warn" style="margin-top:10px">Open question: Satish Baishya is Bikash for receipts but Debasish for outstanding. Decide one and tell the developer.</p>`:'')],
+ ['roles','Roles and logins',T(['Role','Can do'],[
+  ['Admin','Everything: dashboard, all salesmen, reports, setup, team, sign-in log, these notes.'],
+  ['Manager','Upload files, assign new parties, areas, beat routes, bounced cheques. In the claude.ai version a manager must be shared as Editor to save.'],
+  ['Salesman','Own day plan, visits, dues, receipts and rates (including invoice price).']])+`<p class="sm">Every manager and salesman sign-in is recorded under Setup, Sign-in log.</p>`],
+ ['dl','Downloads',`<ul class="nl"><li>PDF, Excel and ZIP downloads work from the GitHub link of the app.</li><li>Inside claude.ai downloads are blocked; open the GitHub link to download.</li><li>On the GitHub link, data stays on the phone or computer it was uploaded on until a shared database is added.</li></ul>`],
+ ['wrong','When a number looks wrong',`<ol class="nl">
+  <li>Check "Data as of" at the top. An old date means today's file was not uploaded.</li>
+  <li>Open Setup, Upload, Upload history. Look at who uploaded what and any flags.</li>
+  <li>Compare the outstanding total with Tally's Grand Total of Sundry Debtors for the same date.</li>
+  <li>Check the party's salesman under Setup, New parties, or the saved assignments above.</li>
+  <li>Fix in Tally if needed, export again and re-upload.</li></ol>`]];
+  return`<h2>Notes</h2><p class="sm" style="margin:4px 0 14px">Admin only. How the app works and what to do in each situation.</p>
+  <nav class="toc" aria-label="Sections">${S.map(([id,h])=>`<button data-nj="${id}">${h}</button>`).join('')}</nav>
+  ${S.map(([id,h,b])=>`<section class="card nsec" id="n_${id}"><h3>${h}</h3>${b}</section>`).join('')}`}
+
 // ---------- file type detection ----------
 function sniff(wb){const top=[];for(const name of wb.SheetNames){const r=rowsOf(wb,name).slice(0,25);for(const x of r)top.push(x.map(K))}
   const has=w=>top.some(x=>x.includes(w)),txt=top.map(x=>x.join(' ')).join(' | ');
@@ -869,6 +940,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
     for(const k of order){const u=st.up[k];u.busy='Saving…';b.textContent=`Saving ${KNAME[k]}…`;try{u.res.file=u.name;await publish(k,u.res,()=>{});st.up[k]=null}catch(err){u.busy='';u.err='Saving failed. '+(err.message||err);show();return}}
     const left=['master','outs','rcpt','rates'].filter(k=>st.up[k]?.res);st.upx=[];show();say(`Saved ${order.length} file${order.length>1?'s':''}${left.length?`. ${left.length} still need a tick or a fix`:''}`)}
   else if(d.chkall){st.chkAll=1;show()}
+  else if(d.nj){document.getElementById('n_'+d.nj)?.scrollIntoView({behavior:'smooth',block:'start'})}
   else if(d.pub){const u=st.up[d.pub];if(!u?.res||u.busy||u.res.block.length||(u.res.ask&&!u.ok))return;u.res.file=u.name;u.busy='Saving…';show();try{await publish(d.pub,u.res,(i,n)=>{u.busy=`Saving ${i+1} of ${n}…`;b.textContent=u.busy});st.up[d.pub]=null;show();say('Saved for the team')}catch(err){u.busy='';u.err='Saving failed. Only the admin and managers shared as Editor can upload. '+(err.message||err);show()}}
   else if(d.alias){const ov={...D.ov,[d.alias]:{alias:d.to}};await saveMap('assign/ov',ov,()=>D.ov=ov);say('Merged')}
   else if(d.save){const s=document.querySelector(`[data-as="${CSS.escape(d.save)}"]`).value,a=K(document.querySelector(`[data-aa="${CSS.escape(d.save)}"]`).value),sc=document.querySelector(`[data-asc="${CSS.escape(d.save)}"]`).value;if(!s){say('Pick a salesman.');return}const cur=D.ov[d.save]||{},nv=sc==='all'?{...cur,s,a:a||cur.a||''}:{...cur,a:a||cur.a||'',per:{...(cur.per||{}),[sc]:s}};const ov={...D.ov,[d.save]:nv};await saveMap('assign/ov',ov,()=>D.ov=ov);say(sc==='all'?'Assigned to '+tc(s):'Assigned to '+tc(s)+' for '+MNAME(sc))}
