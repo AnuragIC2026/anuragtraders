@@ -158,7 +158,72 @@ main{max-width:1180px}
 button.mini{min-height:32px;padding:4px 10px;font-size:12.5px}.warn ol li{margin:2px 0}
 .drop{margin-bottom:14px;border-style:dashed}.drop input{margin:6px 0}.stop{background:color-mix(in srgb,var(--red-bg,#fdecec) 70%,transparent);border-radius:10px;padding:8px 12px;margin:8px 0}.stop p{margin:2px 0}label.ask{display:flex;gap:10px;align-items:flex-start;margin:10px 0;font-size:13.5px;background:var(--amber-bg,#fff6e5);border-radius:10px;padding:8px 12px;cursor:pointer}label.ask input{width:18px;height:18px;flex:none}table.lt th,table.lt td{text-align:left}label.ask input{margin-top:3px}details summary{cursor:pointer}
 .toc{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}.toc button{font-size:13px;padding:6px 11px;border-radius:999px;border:1px solid var(--line);color:var(--ink);text-decoration:none;background:var(--card)}.toc button:hover{border-color:var(--brand)}
-.nsec{margin-bottom:14px;scroll-margin-top:80px}.nsec h3{margin-bottom:8px}.nsec h4{margin:14px 0 6px;font-size:14px}.nl{margin:4px 0 0;padding-left:20px}.nl li{margin:5px 0;line-height:1.5}.nsec table.lt{width:100%;table-layout:fixed}.nsec table.lt td,.nsec table.lt th{vertical-align:top;font-size:13.5px;white-space:normal;overflow-wrap:anywhere}.nsec table.lt td:first-child,.nsec table.lt th:first-child{width:34%}@media(max-width:700px){.nsec table.lt{table-layout:auto;min-width:560px}}
+.nsec{margin-bottom:14px;scroll-margin-top:80px}.nsec h3{margin-bottom:8px}.nsec h4{margin:14px 0 6px;font-size:14px}.nlist{margin:4px 0 0;padding-left:20px}.nlist li{margin:5px 0;line-height:1.5}.nsec table.lt{width:100%;table-layout:fixed}.nsec table.lt td,.nsec table.lt th{vertical-align:top;font-size:13.5px;white-space:normal;overflow-wrap:anywhere}.nsec table.lt td:first-child,.nsec table.lt th:first-child{width:34%}@media(max-width:700px){.nsec table.lt{table-layout:auto;min-width:560px}}
+
+/* v3: research pass. One hero number top-left, comparisons on every KPI, neutral surfaces, colour only for meaning, tables first, detail behind tabs */
+:root{--r:12px}
+body{font-size:14.5px}
+@media(min-width:900px){table{font-size:13.5px}}
+.ph{margin-bottom:16px}.ph h1{font-size:24px}
+.kpis{display:grid;grid-template-columns:1.35fr 1fr 1fr 1fr;border:1px solid var(--line);border-radius:var(--r);background:var(--card);overflow:hidden}
+.kp{padding:16px 18px 14px;border-left:1px solid var(--line);display:flex;flex-direction:column;gap:6px;min-width:0}.kp:first-child{border-left:0}
+.kl{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;color:var(--mute)}.kl .ic{width:24px;height:24px;border-radius:7px}.kl .ic svg{width:14px;height:14px}
+.kv{font-size:28px;font-weight:700;letter-spacing:-.025em;font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.1}.kv small{font-size:15px;font-weight:600;color:var(--mute);letter-spacing:0}
+.kp.hero{background:none;color:inherit;box-shadow:none;border-radius:0;padding:16px 18px 14px}.kp.hero .kv{font-size:36px}
+.kc{font-size:12.5px;color:var(--mute);display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center}
+.kf{font-size:12.5px;color:var(--mute)}.kf .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+.dl{display:inline-flex;align-items:center;gap:3px;font-weight:650;font-size:12px;padding:1px 7px;border-radius:999px;background:var(--track);color:var(--mute);font-variant-numeric:tabular-nums}
+.dl.gd{background:var(--green-bg);color:var(--green-ic)}.dl.bd{background:var(--red-bg);color:var(--red-ic)}
+.spk{display:flex;align-items:flex-end;gap:2px;height:30px;margin-top:auto;padding-top:4px}.spk i{flex:1;background:color-mix(in srgb,var(--brand) 55%,transparent);border-radius:2px 2px 0 0;min-height:2px}.spk i:last-child{background:var(--brand)}.spk i.z{background:var(--track)}.spk i:hover{background:var(--brand)}
+.dots8{display:flex;gap:5px;margin-top:auto;padding-top:6px}.dots8 i{width:14px;height:14px;border-radius:4px;background:var(--red-bg);border:1px solid color-mix(in srgb,var(--red-ic) 35%,transparent)}.dots8 i.on{background:var(--green-bg);border-color:color-mix(in srgb,var(--green-ic) 40%,transparent)}
+.dgrid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px;margin-top:16px;align-items:start}
+.pane{background:var(--card);border:1px solid var(--line);border-radius:var(--r)}
+.pane>header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:14px 18px;border-bottom:1px solid var(--line)}.pane>header h2{font-size:15px;font-weight:650}
+.pane .cnt{font-size:12px}
+.team .scroll{padding:0 8px 6px}.team table th{font-size:12px;padding:10px 8px;white-space:nowrap}.team table td{padding:9px 8px}
+.who2{display:inline-flex;align-items:center;gap:10px;border:0;background:none;padding:0;min-height:32px;font-weight:600;color:var(--ink)}.who2:hover b{color:var(--brandtx)}.who2>span:last-child{display:grid;text-align:left;line-height:1.3}.who2 b{font-weight:600}.who2 small{font-size:12px;font-weight:400;color:var(--mute);max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.who2 .av,.tm .av{width:28px;height:28px;font-size:12.5px}
+.st{display:inline-flex;align-items:center;gap:6px;font-variant-numeric:tabular-nums}.st::before{content:"";width:7px;height:7px;border-radius:50%}.st.on::before{background:var(--green)}.st.off{color:var(--red-ic)}.st.off::before{background:var(--red)}
+td.rt{max-width:180px;overflow:hidden;text-overflow:ellipsis;color:var(--mute)}
+.z{color:var(--faint)}
+.ib{display:inline-block;width:44px;height:5px;background:var(--track);border-radius:3px;margin-right:8px;vertical-align:2px;overflow:hidden}.ib i{display:block;height:100%;background:var(--g0);border-radius:3px}
+.tm{display:none;list-style:none;margin:0;padding:0}
+.att{position:sticky;top:12px}
+.ag{border-top:1px solid var(--line)}.ag:first-of-type{border-top:0}
+.ag summary{display:flex;align-items:center;gap:10px;padding:12px 18px;list-style:none;font-weight:600;font-size:14px}.ag summary::-webkit-details-marker{display:none}.ag summary span:first-of-type{flex:1}
+.ag summary::after{content:"";width:8px;height:8px;border-right:2px solid var(--faint);border-bottom:2px solid var(--faint);transform:rotate(45deg);margin:-4px 2px 0 4px;transition:transform .15s}.ag[open] summary::after{transform:rotate(-135deg);margin-top:4px}
+.sev{width:8px;height:8px;border-radius:50%;flex:none}.sev.r{background:var(--red)}.sev.a{background:var(--amber-ic)}.sev.t{background:var(--teal-ic)}.sev.v{background:var(--violet-ic)}
+.ag ul,.rk{list-style:none;margin:0;padding:0 18px 6px}.ag li,.rk li{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:8px 0;border-top:1px solid color-mix(in srgb,var(--line) 70%,transparent)}.ag li:first-child{border-top:0}
+.ag li b,.rk li b{display:block;font-weight:600;font-size:13.5px}.ag li span,.rk li span{display:block;font-size:12px;color:var(--mute)}.ag li em,.rk li em{font-style:normal;font-weight:600;white-space:nowrap;font-size:13.5px}
+.ag>.lnk{margin:0 18px 8px;min-height:30px}
+.rk{padding:0;counter-reset:r}.rk li{counter-increment:r}.rk li>div{flex:1;display:grid;grid-template-columns:22px 1fr}.rk li>div::before{content:counter(r);grid-row:1/3;color:var(--faint);font-size:12px;font-weight:600;padding-top:2px}
+.ins{margin-top:16px}.ins>div,.ins>.ig{padding:16px 18px}
+.ig{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:20px 40px}.ins h3{font-size:14px;margin-bottom:8px}
+.ins .bars .row{padding:8px 0;background:none;border:0;border-top:1px solid var(--line);border-radius:0}.ins .bars .row:first-child{border-top:0}.ins .bars{margin-top:6px}
+.seg.sm2{padding:3px;border-radius:10px}.seg.sm2 button{min-height:32px;padding:5px 12px;font-size:13px;border-radius:7px}
+/* phone shell: less chrome above content */
+@media(max-width:899px){
+ .side{padding:6px 12px}.brand img{height:26px}
+ .top{padding:6px 12px;gap:8px}.fresh{font-size:12px}.out-btn{min-height:32px;padding:4px 10px;font-size:12.5px}
+ #vw select{min-height:32px;font-size:13.5px;padding:3px 8px;max-width:130px}
+ .banner{font-size:12px;padding:6px 12px;line-height:1.4}
+ main{padding:14px 12px 96px}
+ .ph h1{font-size:21px}
+ .kpis{grid-template-columns:1fr 1fr}.kp{border-left:0;border-top:1px solid var(--line);padding:12px 14px}.kp:nth-child(3){border-left:1px solid var(--line)}
+ .kp.hero{grid-column:1/-1;border-top:0}.kp:nth-child(4){grid-column:1/-1;display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:12px}.kp:nth-child(4)>*{grid-column:1}.kp:nth-child(4) .dots8{grid-column:2;grid-row:1/4;margin:0;padding:0;flex-wrap:wrap;max-width:76px}.kp.hero .kv{font-size:30px}.kv{font-size:22px}.kl .ic{display:none}.spk{height:22px}
+ .dgrid{grid-template-columns:1fr}.att{position:static;order:-1}
+ .team .scroll{display:none}.tm{display:block}
+ .tm li{border-top:1px solid var(--line)}.tm li:first-child{border-top:0}
+ .tm button{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;border:0;border-radius:0;background:none;text-align:left;padding:10px 14px;min-height:56px}
+ .tm b{display:block;font-size:14px}.tm span{display:block;font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tm em{font-style:normal}.tmn{text-align:right}
+ .pane>header{padding:12px 14px}.ag summary{padding:12px 14px}.ag ul{padding:0 14px 6px}.ag>.lnk{margin:0 14px 8px}
+ .ins header .seg{overflow-x:auto;max-width:100%}.ins>div,.ins>.ig{padding:12px 14px}
+ /* salesman hero */
+ .hero{padding:16px;gap:12px;border-radius:14px}.hero h1{font-size:22px}
+ .hero .stats{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.hero .stats div{padding:8px}.hero .stats b{font-size:16px}.hero .stats span{font-size:11px;line-height:1.25;display:block}
+}
+.row .pill{border-radius:8px;line-height:1.4;padding:3px 9px}
+.hh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.hh .done{flex:none;font-size:13px;padding:6px 12px}
 /* login */
 body.lgm .side,body.lgm .top,body.lgm .banner{display:none!important}
 body.lgm .app{display:block}body.lgm main{padding:0;max-width:none}
@@ -484,8 +549,8 @@ const tm_=v=>esc(new Date(v.t).toLocaleTimeString('en-IN',{hour:'numeric',minute
 function todayScr(){
   const x=me();if(!x&&boss())return teamDay();const nd=noData();if(nd)return nd;
   const q=plan(),my=mine(),t=today(),att=D.att.find(a=>a.s===x&&a.d===t),nx=q.pick[0],gaps=gapList(x).length;
-  return`<section class="hero"><div><p class="sm">${new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'})}</p><h1>Hello, ${esc(cap(x))}</h1></div>
-  ${att?`<span class="done">✓ Checked in at ${tm_(att)}</span>`:`<button class="big" data-in="1">Check in for today</button>`}
+  return`<section class="hero"><div class="hh"><div><p class="sm">${new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'})}</p><h1>Hello, ${esc(cap(x))}</h1></div>${att?`<span class="done">✓ In at ${tm_(att)}</span>`:''}</div>
+  ${att?'':`<button class="big" data-in="1">Check in for today</button>`}
   ${nx?`<div class="next"><p class="nl">Next stop</p><div class="nx"><div><b>${esc(tc(nx.n))}</b><span>${esc(tc(nx.a)||'No area')} · ${rs(nx.net)}</span><span class="nw2">${esc(why(nx).replace(/<[^>]+>/g,''))}</span></div><button class="pri" data-visit="${esc(nx.n)}">Record visit</button></div></div>`:''}
   <div class="stats"><div><b>${cr(sum(my,p=>Math.max(0,p.net)))}</b><span>my parties owe</span></div><div><b>${q.due.length}</b><span>promised for today</span></div><div><b>${q.done.length}</b><span>visits today</span></div><div><b>${gaps}</b><span>not visited 7+ days</span></div></div></section>
   <div class="bar"><h2>Which route today?</h2><button data-visit="">Record visit</button></div>
@@ -708,7 +773,7 @@ function rates(){if(!D.rates.length)return`<h2>Rate list</h2><p class="empty">${
 function notes(){if(!A())return'';
   const T=(h,rows)=>`<div class="scroll"><table class="lt"><thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
   const S=[
- ['rules','Ground rules',`<ul class="nl">
+ ['rules','Ground rules',`<ul class="nlist">
   <li><b>Tally is read-only.</b> The app never writes, changes or deletes anything in Tally. It only reads Excel files exported from Tally.</li>
   <li><b>Tally is always right.</b> If the app and Tally differ, fix the entry in Tally, export again and re-upload. Never edit the exported Excel by hand.</li>
   <li><b>Business files never go to GitHub.</b> The code is on GitHub; your Excel files and figures are not. Do not upload Tally files to the repository.</li>
@@ -739,20 +804,20 @@ function notes(){if(!A())return'';
   ['N parties have only a credit balance','Advance payments.','They show OUTS 0 with an Advance tag.'],
   ['… appears twice. The first row is used (party sheet)','A party is listed twice in your Excel.','Remove the duplicate row in your Excel.'],
   ['Parties have no real area','Area is blank, ABC, NA or similar.','Fix under Setup, Areas.']])],
- ['newp','New and unassigned parties',`<ul class="nl">
+ ['newp','New and unassigned parties',`<ul class="nlist">
   <li>A new party in the Group Summary with a balance gets Earlier 0 and Limit 0, and appears under Outstanding report and Setup, New parties.</li>
   <li>New parties with a zero balance are skipped.</li>
   <li>Assign salesman and area under Setup, New parties. "Applies to" sets whether it is for every month or one month only.</li>
   <li>Receipt and pending downloads stay locked until every paying party has a salesman for that period.</li>
   <li>The app suggests a salesman where it can, but nothing is assigned until you save it.</li></ul>`],
- ['outsr','Outstanding calculation rules',`<ul class="nl">
+ ['outsr','Outstanding calculation rules',`<ul class="nlist">
   <li>OUTS is the Debit column of the Group Summary only. Credit is not netted.</li>
   <li>Earlier is the OUTS from the previous upload. Re-uploading a file with the same "as of" date keeps Earlier as it was.</li>
   <li>Parties in the party sheet but missing from the file get OUTS 0.</li>
   <li>DAMAGED (OUT OF WARRANTY PRODUCT) is always left out.</li>
   <li>Reports sort by area, then party. all.pdf lists every salesperson, highest OUTS first. Separate files are made for everyone except Anurag and Raju.</li>
   <li>The app follows the Excel macro's logic. It does not run the macro.</li></ul>`],
- ['rcptr','Receipt and pending rules',`<ul class="nl">
+ ['rcptr','Receipt and pending rules',`<ul class="nlist">
   <li>Only Receipt vouchers count. Every party line of every voucher in the period counts, both dates included.</li>
   <li>A receipt goes to the salesman who holds the party: saved assignment first, then party sheet, then a one-month assignment.</li>
   <li>Pending this month: outstanding above ₹301 and no receipt in the month.</li>
@@ -762,8 +827,8 @@ function notes(){if(!A())return'';
   ['Admin','Everything: dashboard, all salesmen, reports, setup, team, sign-in log, these notes.'],
   ['Manager','Upload files, assign new parties, areas, beat routes, bounced cheques. In the claude.ai version a manager must be shared as Editor to save.'],
   ['Salesman','Own day plan, visits, dues, receipts and rates (including invoice price).']])+`<p class="sm">Every manager and salesman sign-in is recorded under Setup, Sign-in log.</p>`],
- ['dl','Downloads',`<ul class="nl"><li>PDF, Excel and ZIP downloads work from the GitHub link of the app.</li><li>Inside claude.ai downloads are blocked; open the GitHub link to download.</li><li>On the GitHub link, data stays on the phone or computer it was uploaded on until a shared database is added.</li></ul>`],
- ['wrong','When a number looks wrong',`<ol class="nl">
+ ['dl','Downloads',`<ul class="nlist"><li>PDF, Excel and ZIP downloads work from the GitHub link of the app.</li><li>Inside claude.ai downloads are blocked; open the GitHub link to download.</li><li>On the GitHub link, data stays on the phone or computer it was uploaded on until a shared database is added.</li></ul>`],
+ ['wrong','When a number looks wrong',`<ol class="nlist">
   <li>Check "Data as of" at the top. An old date means today's file was not uploaded.</li>
   <li>Open Setup, Upload, Upload history. Look at who uploaded what and any flags.</li>
   <li>Compare the outstanding total with Tally's Grand Total of Sundry Debtors for the same date.</li>
@@ -856,43 +921,68 @@ function sLog(){const ids=[...new Set(D.log.map(l=>l.u||l.by))];const nm=x=>x||'
 function hbars(rows,fmt,pal='k',lab){const mx=Math.max(1,...rows.map(r=>sum(r.v,x=>x)));return`<div class="bars">${rows.map(r=>`<div class="row"><b>${esc(tc(r.n))}</b><div class="stk" data-tip="${esc(r.n)}${lab?r.v.map((x,i)=>'&#10;'+lab[i]+': '+(typeof x==='number'&&x>999?rs(x):x)).join(''):''}" style="width:${sum(r.v,x=>x)/mx*100}%">${r.v.map((x,i)=>`<i style="flex:${x};background:var(--${pal}${i})"></i>`).join('')}</div><span class="num nw">${fmt(r)}</span></div>`).join('')}</div>`}
 const key=(l,pal='k')=>`<div class="key">${l.map((n,i)=>`<span><i style="background:var(--${pal}${i})"></i>${n}</span>`).join('')}</div>`;
 function dash(){const nd=noData();if(nd)return`<h2>Dashboard</h2>`+nd;const ss=salesmen(),P=B.parties,t=today();
-  const owe=sum(P,p=>Math.max(0,p.net)),over=p=>p.l&&p.net>p.l?p.net-p.l:0,ovr=sum(P,over);
+  const owe=sum(P,p=>Math.max(0,p.net)),over=p=>p.l&&p.net>p.l?p.net-p.l:0,ovr=sum(P,over),ear=sum(P,p=>Math.max(0,p.e||0)),dO=owe-ear;
   const months=[...new Set(D.rcpt.map(r=>r.d?.slice(0,7)).filter(Boolean))].sort(),lm=months[months.length-1],sl=(n,d)=>salOf(n,d);
-  const rm=D.rcpt.filter(r=>r.d?.startsWith(lm)),w7=new Date();w7.setDate(w7.getDate()-6);const d7=iso(w7),vis=D.visits.filter(v=>v.d>=d7);
-  const att=D.att.filter(a=>a.d===t);const wk=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);return iso(d)});
-  const so=[...ss,''].map(s=>{const ps=P.filter(p=>p.s===s);const o=sum(ps,p=>Math.max(0,p.net)),x=sum(ps,over);return{n:s||'Not assigned',v:[o-x,x],o}}).filter(r=>r.o>0).sort((a,b)=>b.o-a.o);
-  const unAss=sum(rm.filter(r=>!sl(r.p,r.d)),r=>r.a),sr=[...ss].map(s=>({n:s||'Not assigned',v:[sum(rm.filter(r=>sl(r.p,r.d)===s),r=>r.a)],o:sum(P.filter(p=>p.s===s),p=>Math.max(0,p.net))})).filter(r=>r.v[0]>0).sort((a,b)=>b.v[0]-a.v[0]);
-  const mt=months.map(m=>({n:pd(m+'-01').toLocaleDateString('en-IN',{month:'short',year:'2-digit'}),v:[sum(D.rcpt.filter(r=>r.d?.startsWith(m)),r=>r.a)]}));
-  const sv=ss.map(s=>({n:s,v:OUT.map(o=>vis.filter(v=>v.s===s&&v.o===o).length)})).map(r=>({...r,c:sum(r.v,x=>x)}));
+  const rm=D.rcpt.filter(r=>r.d?.startsWith(lm)),rec=sum(rm,r=>r.a),lastD=rm.reduce((a,r)=>r.d>a?r.d:a,''),dN=+lastD.slice(8,10)||0;
+  const pm=months[months.length-2],prevTo=pm?sum(D.rcpt.filter(r=>r.d?.startsWith(pm)&&+r.d.slice(8,10)<=dN),r=>r.a):null;
+  const mName=m=>m?pd(m+'-01').toLocaleDateString('en-IN',{month:'short'}):'',rmt=lm?pd(lm+'-01').toLocaleDateString('en-IN',{month:'long'}):'';
+  const dAgo=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)},d7=dAgo(6),d14=dAgo(13),vis=D.visits.filter(v=>v.d>=d7),visP=D.visits.filter(v=>v.d>=d14&&v.d<d7).length;
+  const att=D.att.filter(a=>a.d===t),notIn=ss.filter(x=>!att.some(a=>a.s===x)),openP=promises().length;
+  // daily series for sparklines
+  const rDays=lastD?[...Array(30)].map((_,i)=>{const d=pd(lastD);d.setDate(d.getDate()-29+i);const k=iso(d);return{k,v:sum(D.rcpt.filter(r=>r.d===k),r=>r.a)}}):[];
+  const vDays=[...Array(14)].map((_,i)=>{const k=dAgo(13-i);return{k,v:D.visits.filter(v=>v.d===k).length}});
+  const spark=(arr,f)=>{if(!arr.length)return'';const mx=Math.max(1,...arr.map(x=>x.v));return`<div class="spk" aria-hidden="true">${arr.map(x=>`<i data-tip="${esc(dshow(x.k))}&#10;${esc(f(x.v))}" style="height:${x.v?Math.max(8,x.v/mx*100):3}%"${x.v?'':' class="z"'}></i>`).join('')}</div>`};
+  const delta=(v,base,good,unit)=>{if(base==null||!isFinite(v))return'';const up=v>0,cls=v===0?'':((up?good==='up':good==='down')?'gd':'bd');return`<span class="dl ${cls}">${v===0?'No change':`${up?'▲':'▼'} ${unit(Math.abs(v))}`}</span>`};
+  const pct=(a,b)=>b?Math.round((a-b)/b*100):null,rp=prevTo?pct(rec,prevTo):null,vp=visP?vis.length-visP:null;
+  const kpi=`<section class="kpis" aria-label="Key figures">
+   <div class="kp hero"><span class="kl">${ic('wallet','blue')}Outstanding</span><b class="kv">${cr(owe)}</b>
+    <p class="kc">${ear?delta(dO,ear,'down',x=>cr(x))+` <span>since last upload</span>`:'<span>First upload, no comparison yet</span>'}</p>
+    <div class="share" data-tip="Within limits: ${rs(owe-ovr)}&#10;Above limits: ${rs(ovr)}"><i style="flex:${owe-ovr};background:var(--k0)"></i><i style="flex:${ovr};background:var(--k1)"></i></div>
+    <p class="kf"><i class="dot" style="background:var(--k1)"></i>${cr(ovr)} above credit limits (${owe?Math.round(ovr/owe*100):0}%)</p></div>
+   <div class="kp"><span class="kl">${ic('down','green')}Collected in ${esc(rmt)||'—'}</span><b class="kv">${cr(rec)}</b>
+    <p class="kc">${rp!=null?delta(rp,1,'up',x=>x+'%')+` <span>vs ${esc(mName(pm))} 1 to ${dN}</span>`:'<span>'+(owe?Math.round(rec/owe*100):0)+'% of dues</span>'}</p>${spark(rDays,cr)}</div>
+   <div class="kp"><span class="kl">${ic('pin','violet')}Visits, last 7 days</span><b class="kv">${vis.length}</b>
+    <p class="kc">${vp!=null?delta(vp,1,'up',x=>x)+' <span>vs the 7 days before</span>':`<span>${openP} promises open</span>`}</p>${spark(vDays,x=>x+' visits')}</div>
+   <div class="kp"><span class="kl">${ic('clock','amber')}Checked in today</span><b class="kv">${att.length}<small> of ${ss.length}</small></b>
+    <p class="kc">${notIn.length?`<span class="dl bd">${notIn.length} not in</span> <span>${esc(notIn.slice(0,3).map(cap).join(', '))}${notIn.length>3?' +'+(notIn.length-3):''}</span>`:'<span class="dl gd">Everyone is in</span>'}</p>
+    <div class="dots8">${ss.map(x=>`<i class="${att.some(a=>a.s===x)?'on':''}" data-tip="${esc(tc(x))}: ${att.some(a=>a.s===x)?'in at '+tm_(att.find(a=>a.s===x)):'not in'}"></i>`).join('')}</div></div>
+  </section>`;
+  // needs attention: one panel, grouped
+  const dueP=promises().filter(v=>v.on<=t).sort((a,b)=>a.on<b.on?-1:1),overAll=P.filter(p=>over(p)>0).sort((a,b)=>over(b)-over(a)),obl=openBounce(),gl=gapList(''),un=unmatched(),unR=sum(un,x=>x.r);
+  const row=(a,b,c,cls='')=>`<li><div><b>${a}</b><span>${b}</span></div><em class="num ${cls}">${c}</em></li>`;
+  const G=[
+   {id:'prom',lv:'r',n:'Payment promises due',c:dueP.length,rows:dueP.slice(0,5).map(v=>row(esc(tc(v.p)),`${esc(tc(v.s))}, ${v.on<t?'missed '+dshow(v.on):'due today'}`,cr(v.amt||0),v.on<t?'red':'')),more:dueP.length>5?['visits','prom']:null},
+   {id:'bnc',lv:'r',n:'Cheques bounced',c:obl.length,rows:obl.slice(0,5).map(b=>row(esc(tc(b.p)),`${esc(tc(b.s))}, cheque ${esc(b.no)}, ${dshow(b.d)}`,cr(b.amt||0),'red')),more:obl.length>5?['visits','bounce']:null},
+   {id:'over',lv:'a',n:'Over credit limit',c:overAll.length,rows:overAll.slice(0,5).map(p=>row(esc(tc(p.n)),`${esc(tc(p.s)||'Not assigned')}, limit ${cr(p.l)}`,'+'+cr(over(p)),'red')),more:overAll.length>5?['outs','']:null},
+   {id:'gap',lv:'t',n:'Not visited in 7+ days',c:gl.length,rows:gl.slice(0,5).map(p=>row(esc(tc(p.n)),`${esc(tc(p.s))}, ${p.lv?'last '+dshow(p.lv):'never visited'}`,cr(p.net))),more:gl.length>5?['visits','gap']:null},
+   {id:'in',lv:'v',n:'Not checked in yet',c:notIn.length,rows:notIn.map(x=>row(esc(tc(x)),esc(routeName(x))||'No route picked','')),more:null},
+   {id:'un',lv:'a',n:'Parties with no salesman',c:un.length,rows:un.length?[`<li><div><b>${cr(unR)} of receipts counts for nobody</b><span>Assign them so reports are complete</span></div><button class="lnk" data-tab="setup" data-gosub="new">Assign</button></li>`]:[],more:null}].filter(g=>g.c);
+  const open=st.ag??G[0]?.id;
+  const attn=`<section class="pane att"><header><h2>Needs attention</h2><span class="cnt">${sum(G,g=>g.c)}</span></header>${G.length?G.map(g=>`<details class="ag"${g.id===open?' open':''} data-ag="${g.id}"><summary><i class="sev ${g.lv}"></i><span>${g.n}</span><span class="cnt">${g.c}</span></summary><ul>${g.rows.join('')}</ul>${g.more?`<button class="lnk" data-tab="${g.more[0]}"${g.more[1]?` data-govt="${g.more[1]}"`:''}>See all ${g.c}</button>`:''}</details>`).join(''):'<p class="empty">Nothing needs attention right now.</p>'}</section>`;
+  // team table: the primary view
+  const m=t.slice(0,7),coll=Object.fromEntries(ss.map(x=>[x,sum(rm.filter(r=>sl(r.p,r.d)===x),r=>r.a)])),cmx=Math.max(1,...Object.values(coll));
+  const tr=ss.map(x=>{const a=D.att.find(y=>y.s===x&&y.d===t),ps=P.filter(p=>p.s===x),o=sum(ps,p=>Math.max(0,p.net)),pd_=promises().filter(v=>v.s===x&&v.on<=t).length,gp=gapList(x).length;
+    return{x,a,o,pd_,gp,vt:D.visits.filter(v=>v.s===x&&v.d===t).length,vm:D.visits.filter(v=>v.s===x&&v.d.startsWith(m)).length,c:coll[x]||0,r:routeName(x)}}).sort((p,q)=>q.o-p.o);
+  const team=`<section class="pane team"><header><h2>Team today</h2><span class="sm">Tap a name to see his screen</span></header>
+   <div class="scroll tt"><table><thead><tr><th>Salesman and route</th><th>Check-in</th><th>Visits today</th><th>Collected ${esc(mName(lm))}</th><th>Parties owe</th><th data-tip="Payment promises due or missed">Due</th><th data-tip="Parties with dues not visited in 7+ days">7d+</th></tr></thead><tbody>${tr.map(r=>`<tr><td><button class="who2" data-view="${esc(r.x)}"><span class="av">${esc(r.x[0])}</span><span><b>${esc(tc(r.x))}</b><small>${esc(r.r)||'No route picked'}</small></span></button></td><td>${r.a?`<span class="st on">${tm_(r.a)}</span>`:'<span class="st off">Not in</span>'}</td><td class="num">${r.vt||'<span class="z">0</span>'}<span class="z"> / ${r.vm} in ${esc(mName(m))}</span></td><td class="num"><span class="ib"><i style="width:${r.c/cmx*100}%"></i></span>${r.c?cr(r.c):'<span class="z">—</span>'}</td><td class="num">${cr(r.o)}</td><td class="num">${r.pd_?`<span class="pill r">${r.pd_}</span>`:'<span class="z">0</span>'}</td><td class="num">${r.gp?`<span class="pill t">${r.gp}</span>`:'<span class="z">0</span>'}</td></tr>`).join('')}</tbody></table></div>
+   <ul class="tm">${tr.map(r=>`<li><button data-view="${esc(r.x)}"><span class="av">${esc(r.x[0])}</span><div><b>${esc(tc(r.x))}</b><span>${r.a?'In '+tm_(r.a):'<em class="red">Not in</em>'} · ${esc(r.r)||'No route'}</span></div><div class="tmn"><b class="num">${cr(r.o)}</b><span>${r.vt} visits today${r.pd_?` · <em class="red">${r.pd_} due</em>`:''}</span></div></button></li>`).join('')}</ul></section>`;
+  // insights behind tabs
+  const so=[...ss,''].map(x=>{const ps=P.filter(p=>p.s===x);const o=sum(ps,p=>Math.max(0,p.net)),xo=sum(ps,over);return{n:x||'Not assigned',v:[o-xo,xo],o}}).filter(r=>r.o>0).sort((a,b)=>b.o-a.o);
+  const unAss=sum(rm.filter(r=>!sl(r.p,r.d)),r=>r.a),sr=ss.map(x=>({n:x,v:[coll[x]||0],o:sum(P.filter(p=>p.s===x),p=>Math.max(0,p.net))})).filter(r=>r.v[0]>0).sort((a,b)=>b.v[0]-a.v[0]);
+  const mt=months.map(mm=>({n:pd(mm+'-01').toLocaleDateString('en-IN',{month:'short',year:'2-digit'}),v:[sum(D.rcpt.filter(r=>r.d?.startsWith(mm)),r=>r.a)]}));
+  const sv=ss.map(x=>({n:x,v:OUT.map(o=>vis.filter(v=>v.s===x&&v.o===o).length)})).map(r=>({...r,c:sum(r.v,y=>y)}));
   const ar=[...new Set(P.map(p=>p.a))].map(a=>({n:a||'No area',v:[sum(P.filter(p=>p.a===a),p=>Math.max(0,p.net))]})).sort((a,b)=>b.v[0]-a.v[0]).slice(0,10);
-  const top=[...P].sort((a,b)=>b.net-a.net).slice(0,10);
-  const rmt=lm?pd(lm+'-01').toLocaleDateString('en-IN',{month:'long'}):'';
-  const rec=sum(rm,r=>r.a),openP=promises().length,notIn=ss.filter(x=>!att.some(a=>a.s===x));
-  const obl=openBounce(),gl=gapList('');
-  const dueP=promises().filter(v=>v.on<=t).sort((a,b)=>a.on<b.on?-1:1),overTop=P.filter(p=>over(p)>0).sort((a,b)=>over(b)-over(a)).slice(0,5),un=unmatched(),unR=sum(un,x=>x.r);
-  const attn=`<div class="bar"><h2>Needs attention today</h2><span class="acts"><button class="lnk" data-tab="today">Team today</button><button class="lnk" data-tab="visits">All visits</button></span></div>
-  <div class="att3"><section class="card tn-amber"><h3>${ic('cal','amber')}Payment promises due <span class="tag${dueP.length?' r':''}">${dueP.length}</span></h3>${dueP.slice(0,5).map(v=>`<div class="row"><div><b>${esc(tc(v.p))}</b><p class="sm">${esc(tc(v.s))}, ${v.on<t?'missed '+dshow(v.on):'due today'}</p></div><b class="num nw">${cr(v.amt||0)}</b></div>`).join('')||'<p class="sm">No promises due. They appear here when a salesman records one.</p>'}</section>
-  <section class="card tn-red"><h3>${ic('alert','red')}Furthest over credit limit</h3>${overTop.map(p=>`<div class="row"><div><b>${esc(tc(p.n))}</b><p class="sm">${esc(tc(p.s)||'Not assigned')}, limit ${cr(p.l)}</p></div><b class="num nw red">+${cr(over(p))}</b></div>`).join('')||'<p class="sm">No party is over its limit.</p>'}</section>
-  ${obl.length?`<section class="card tn-red"><h3>${ic('alert','red')}Cheques bounced <span class="tag r">${obl.length}</span></h3>${obl.slice(0,5).map(b=>`<div class="row"><div><b>${esc(tc(b.p))}</b><p class="sm">${esc(tc(b.s))}, cheque ${esc(b.no)}, ${dshow(b.d)}</p></div><b class="num nw red">${cr(b.amt||0)}</b></div>`).join('')}</section>`:''}
-  <section class="card tn-teal"><h3>${ic('pin','teal')}Not visited in 7+ days <span class="tag">${gl.length}</span></h3>${gl.slice(0,5).map(p=>`<div class="row"><div><b>${esc(tc(p.n))}</b><p class="sm">${esc(tc(p.s))}, ${p.lv?'last '+dshow(p.lv):'never visited'}</p></div><b class="num nw">${cr(p.net)}</b></div>`).join('')||'<p class="sm">Every party with dues was visited this week.</p>'}${gl.length>5?`<button class="lnk" data-tab="visits" data-govt="gap">See all ${gl.length}</button>`:''}</section>
-  <section class="card tn-violet"><h3>${ic('user','violet')}Not checked in yet <span class="tag${notIn.length?' r':''}">${notIn.length}</span></h3>${notIn.length?`<div class="chips2">${notIn.map(x=>`<span>${esc(tc(x))}</span>`).join('')}</div>`:'<p class="sm">Everyone has checked in.</p>'}${un.length?`<div class="warn"><b>${un.length} parties have no salesman.</b> ${cr(unR)} of receipts counts for nobody. <button class="lnk" data-tab="setup" data-gosub="new">Assign them</button></div>`:''}</section></div>`;
-  return`<div class="ph"><div><h1>${cr(owe)} owed to Anurag Traders</h1><p class="sm">${cr(ovr)} of it, ${owe?Math.round(ovr/owe*100):0}%, is above parties' credit limits.</p></div></div>
-  <div class="tiles k4"><div class="tile wide tn-blue"><span>${ic('wallet','blue')}Total outstanding</span><b>${cr(owe)}</b><div class="share" data-tip="Within limits: ${rs(owe-ovr)}&#10;Above limits: ${rs(ovr)}"><i style="flex:${owe-ovr};background:var(--k0)"></i><i style="flex:${ovr};background:var(--k1)"></i></div><em>${rs(owe)} · <i class="dot" style="background:var(--k0)"></i>within limits <i class="dot" style="background:var(--k1)"></i>above limits</em></div>
-  <div class="tile tn-green"><span>${ic('down','green')}Received in ${esc(rmt)||'—'}</span><b>${cr(rec)}</b><em>${owe?Math.round(rec/owe*100):0}% of today's dues</em></div>
-  <div class="tile tn-violet"><span>${ic('pin','violet')}Visits, last 7 days</span><b>${vis.length}</b><em>${openP} payment promises open</em></div>
-  <div class="tile tn-amber"><span>${ic('clock','amber')}Checked in today</span><b>${att.length} of ${ss.length}</b><em>${notIn.length?'Not in: '+esc(notIn.slice(0,3).map(cap).join(', '))+(notIn.length>3?' +'+(notIn.length-3):''):'Everyone is in'}</em></div></div>
-  ${attn}
-  <div class="bar"><h2>Salesmen today</h2><span class="sm">Tap a name to open his view</span></div>${teamTable()}
-  <div class="bar"><h2>Breakdown</h2></div>
-  <div class="dg">
-  <section class="card"><h3>Outstanding by salesman</h3>${key(['Within limit','Above credit limit'])}${hbars(so,r=>cr(r.o),'k',['Within limit','Above limit'])}</section>
-  <section class="card"><h3>Received in ${esc(rmt)} by salesman</h3><p class="sm">Right column: received as a share of what their parties owe now.${unAss?` ${cr(unAss)} from parties with no salesman is left out.`:''}</p>${hbars(sr,r=>cr(r.v[0])+' · '+(r.o&&r.n!=='Not assigned'?Math.round(r.v[0]/r.o*100)+'%':'—'),'g')}</section>
-  <section class="card"><h3>Visits in the last 7 days</h3>${key(OUT,'o')}${sv.some(r=>r.c)?hbars(sv.filter(r=>r.c),r=>r.c+' visits','o',OUT):'<p class="empty">No visits recorded yet.</p>'}</section>
-  <section class="card"><h3>Receipts by month</h3>${hbars(mt,r=>cr(r.v[0]),'g')}<p class="sm">More months appear as you upload receipt registers.</p></section>
-  <section class="card"><h3>Check-in times this week</h3><div class="scroll"><table><thead><tr><th>Salesman</th>${wk.map(d=>`<th>${pd(d).toLocaleDateString('en-IN',{weekday:'short'})}</th>`).join('')}</tr></thead><tbody>${ss.map(s=>`<tr><td>${esc(tc(s))}</td>${wk.map(d=>{const a=D.att.find(x=>x.s===s&&x.d===d);return`<td class="num">${a?esc(new Date(a.t).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'})):'<span class="sm">—</span>'}</td>`}).join('')}</tr>`).join('')}</tbody></table></div></section>
-  <section class="card"><h3>Top 10 areas by outstanding</h3>${hbars(ar,r=>cr(r.v[0]),'t')}</section>
-  </div>
-  <div class="bar"><h2>Parties owing the most</h2></div>${top.map(p=>`<div class="row"><div><h3>${esc(tc(p.n))}${over(p)?'<span class="tag r">Over limit</span>':''}</h3><p class="sm">${esc(tc(p.a)||'No area')}, ${esc(tc(p.s)||'Not assigned')}${p.l?', limit '+rs(p.l):''}</p></div><b class="num nw">${rs(p.net)}</b></div>`).join('')}`}
+  const top=[...P].sort((a,b)=>b.net-a.net).slice(0,10),wk=[...Array(7)].map((_,i)=>dAgo(6-i));
+  const tabs=[['outs','Outstanding'],['coll','Collections'],['vis','Visits'],['area','Areas'],['chk','Check-ins']],it=st.ins||'outs';
+  const panel={
+   outs:`<div class="ig"><div><h3>By salesman</h3>${key(['Within limit','Above credit limit'])}${hbars(so,r=>cr(r.o),'k',['Within limit','Above limit'])}</div><div><h3>Parties owing the most</h3><p class="sm">Red: over credit limit</p><ol class="rk">${top.map(p=>`<li><div><b>${esc(tc(p.n))}</b><span>${esc(tc(p.a)||'No area')}, ${esc(tc(p.s)||'Not assigned')}</span></div><em class="num${over(p)?' red':''}">${cr(p.net)}</em></li>`).join('')}</ol></div></div>`,
+   coll:`<div class="ig"><div><h3>${esc(rmt)} by salesman</h3><p class="sm">Right column: collected as a share of what his parties owe now.${unAss?` ${cr(unAss)} from parties with no salesman is left out.`:''}</p>${sr.length?hbars(sr,r=>cr(r.v[0])+' · '+(r.o?Math.round(r.v[0]/r.o*100)+'%':'—'),'g'):'<p class="empty">No receipts this month yet.</p>'}</div><div><h3>By month</h3>${hbars(mt,r=>cr(r.v[0]),'g')}<p class="sm">More months appear as you upload Day Books.</p></div></div>`,
+   vis:`<div><h3>Last 7 days by outcome</h3>${key(OUT,'o')}${sv.some(r=>r.c)?hbars(sv.filter(r=>r.c),r=>r.c+' visits','o',OUT):'<p class="empty">No visits recorded yet.</p>'}</div>`,
+   area:`<div><h3>Top 10 areas by outstanding</h3>${hbars(ar,r=>cr(r.v[0]),'t')}</div>`,
+   chk:`<div><h3>Check-in times, last 7 days</h3><div class="scroll"><table><thead><tr><th>Salesman</th>${wk.map(d=>`<th>${pd(d).toLocaleDateString('en-IN',{weekday:'short',day:'numeric'})}</th>`).join('')}</tr></thead><tbody>${ss.map(x=>`<tr><td>${esc(tc(x))}</td>${wk.map(d=>{const a=D.att.find(y=>y.s===x&&y.d===d);return`<td class="num">${a?esc(tm_(a)):'<span class="z">—</span>'}</td>`}).join('')}</tr>`).join('')}</tbody></table></div></div>`};
+  const ins=`<section class="pane ins"><header><h2>Insights</h2><div class="seg sm2" role="tablist">${tabs.map(([k,n])=>`<button role="tab" data-ins="${k}" aria-selected="${k===it}" aria-pressed="${k===it}">${n}</button>`).join('')}</div></header>${panel[it]}</section>`;
+  return`<div class="ph"><div><h1>Overview</h1><p class="sm">${new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'})}${D.meta.outs?` · outstanding as of ${esc(dshow(D.meta.outs.asOf))}`:''}</p></div></div>
+  ${kpi}<div class="dgrid">${team}${attn}</div>${ins}`}
 
 // ---------- visit dialog ----------
 function kind(){const o=st.vo,pr=o==='Promised payment',co=o==='Collected payment';$('vo').innerHTML=OUT.map(x=>`<button type="button" data-o="${x}" aria-pressed="${x===o}">${x}</button>`).join('');
@@ -921,6 +1011,7 @@ document.addEventListener('pointermove',e=>{const t=e.target.closest?.('[data-ti
 document.addEventListener('pointerleave',()=>{$('tip').textContent=''});
 // ---------- events ----------
 async function saveMap(path,m,local){if(!st.local&&!D.sample)await st.db.doc(path).set({m});local();B=book();show()}
+document.addEventListener('toggle',e=>{const g=e.target;if(g?.dataset?.ag&&g.open){st.ag=g.dataset.ag;document.querySelectorAll('[data-ag][open]').forEach(x=>{if(x!==g)x.open=false})}},true);
 document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||b.closest('#vo'))return;const d=b.dataset;
   if(d.tab){st.tab=d.tab;if(d.gosub)st.sub=d.gosub;if(d.govt)st.vt=d.govt;show();scrollTo(0,0)}else if(d.sub){st.sub=d.sub;show()}else if(d.cat!==undefined){st.cat=d.cat;show()}
   else if(d.view!==undefined){st.view=d.view;st.tab='today';show()}
@@ -940,6 +1031,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
     for(const k of order){const u=st.up[k];u.busy='Saving…';b.textContent=`Saving ${KNAME[k]}…`;try{u.res.file=u.name;await publish(k,u.res,()=>{});st.up[k]=null}catch(err){u.busy='';u.err='Saving failed. '+(err.message||err);show();return}}
     const left=['master','outs','rcpt','rates'].filter(k=>st.up[k]?.res);st.upx=[];show();say(`Saved ${order.length} file${order.length>1?'s':''}${left.length?`. ${left.length} still need a tick or a fix`:''}`)}
   else if(d.chkall){st.chkAll=1;show()}
+  else if(d.ins){st.ins=d.ins;show()}
   else if(d.nj){document.getElementById('n_'+d.nj)?.scrollIntoView({behavior:'smooth',block:'start'})}
   else if(d.pub){const u=st.up[d.pub];if(!u?.res||u.busy||u.res.block.length||(u.res.ask&&!u.ok))return;u.res.file=u.name;u.busy='Saving…';show();try{await publish(d.pub,u.res,(i,n)=>{u.busy=`Saving ${i+1} of ${n}…`;b.textContent=u.busy});st.up[d.pub]=null;show();say('Saved for the team')}catch(err){u.busy='';u.err='Saving failed. Only the admin and managers shared as Editor can upload. '+(err.message||err);show()}}
   else if(d.alias){const ov={...D.ov,[d.alias]:{alias:d.to}};await saveMap('assign/ov',ov,()=>D.ov=ov);say('Merged')}
