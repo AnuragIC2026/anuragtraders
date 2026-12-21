@@ -87,6 +87,7 @@ main{padding:24px 28px 48px;max-width:1240px}
 .card .row{background:none;border:0;border-top:1px solid var(--line);border-radius:0!important;padding:10px 0}
 .card .row:first-of-type{border-top:0}
 .row h3{font-weight:600}
+.grp.lh span:first-child{color:var(--ink);font-size:14.5px;font-weight:700}.grp.lh .lnk{font-size:13px}.lnote{margin:0 4px 8px}
 .grp{display:flex;justify-content:space-between;gap:10px;padding:18px 4px 8px;font-size:13px;font-weight:600;color:var(--mute)}
 .bars .row{grid-template-columns:7.5em minmax(0,1fr) auto}
 .meter{height:10px;background:var(--k0);border-radius:0 5px 5px 0}
@@ -1078,6 +1079,21 @@ function plan(){const x=me(),t=today(),pr=new Map(promises().map(v=>[K(v.p),v]))
 function why(p){const t=today();if(p.b)return`<span class="pill r">Cheque bounced ${rs(p.b.amt||0)}</span>`;if(p.v&&p.v.on<=t)return`<span class="pill a">Promised ${rs(p.v.amt||0)} for ${dshow(p.v.on)}</span>`;if(p.l&&p.net>p.l)return`<span class="pill r">${rs(p.net-p.l)} over credit limit</span>`;return p.lv?(days(p.lv,t)>=7?`<span class="pill t">Not visited for ${days(p.lv,t)} days</span>`:`Last visit ${dshow(p.lv)}`):'<span class="pill t">Never visited</span>'}
 const prow=p=>`<div class="row"><div><h3>${esc(tc(p.n))}</h3><p class="sm">${why(p)}${p.vc?` · ${p.vc} visit${p.vc>1?'s':''} this month`:''}</p></div><div class="acts" style="justify-content:flex-end">${p.net>0?`<b class="num nw">${rs(p.net)}</b>`:p.adv>0?`<span class="tag g">Advance ${rs(p.adv)}</span>`:'<span class="sm">No dues</span>'}<button data-visit="${esc(p.n)}">Visit</button></div></div>`;
 const tm_=v=>esc(new Date(v.t).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'}));
+// three lists under the Today box: no payment this month (top 5), biggest dues (top 5), no payment for 3 months or more (all)
+function noPay3(x){const H=hist(),R_=H.R,w0=addD(R_,-89),from=H.rc;if(!from)return{L:[],full:false,from:null};const full=from<=w0,cut=full?w0:from;
+  const L=B.parties.filter(p=>p.s===x&&p.net>0).map(p=>{const lp=lastIn(H.r.get(p.k),R_);return{...p,lp:lp?lp[0]:null}}).filter(p=>!p.lp||p.lp<cut).sort((a,b)=>b.net-a.net);return{L,full,from}}
+const lrow=(p,amt,note)=>`<div class="row"><div><h3>${esc(tc(p.n))}</h3><p class="sm">${esc(tc(p.a)||'No area')}</p><p class="sm" style="margin-top:4px">${note}</p></div><div class="acts" style="justify-content:flex-end"><b class="num nw">${rs(amt)}</b><button data-visit="${esc(p.n)}">Visit</button></div></div>`;
+const lhead=(t,n,link)=>`<div class="grp lh"><span>${t}</span><span>${n}${link?` · ${link}`:''}</span></div>`;
+function todayLists(x){const t=today(),months=[...new Set(D.rcpt.map(r=>r.d?.slice(0,7)).filter(Boolean))].sort().reverse(),m=months[0];let o='';
+  if(m){const P=pendingReport(m).pending.filter(p=>p.s===x).sort((a,b)=>b.bal-a.bal);
+    o+=lhead(`No payment in ${esc(MNAME(m))}`,`${P.length} parties`,P.length>5?`<button class="lnk" data-navsub="rcpt" data-v="pend">See all</button>`:'')+(P.slice(0,5).map(p=>lrow(p,p.bal,'<span class="pill a">No payment this month</span>')).join('')||'<p class="empty pos">Every party owing more than ₹301 has paid this month.</p>')}
+  const O=B.parties.filter(p=>p.s===x&&p.net>0).sort((a,b)=>b.net-a.net);
+  o+=lhead('Highest outstanding',`${O.length} parties`,O.length>5?`<button class="lnk" data-tab="outs">See all</button>`:'')+(O.slice(0,5).map(p=>lrow(p,p.net,p.l&&p.net>p.l?`<span class="pill r">${rs(p.net-p.l)} over limit</span>`:p.l?`Limit ${rs(p.l)}`:'No credit limit set')).join('')||'<p class="empty pos">None of your parties owe money.</p>');
+  const N=noPay3(x),cap_=st.n3All?1e4:10;
+  if(N.from){o+=lhead(N.full?'No payment for 3 months or more':`No payment since ${esc(dshow(N.from))}`,`${N.L.length} parties`,'')+(N.full?'':`<p class="sm lnote">Receipts in the app start from ${esc(dshow(N.from))}. Upload the Day Book for the 3 months before to see the full 3-month list.</p>`)
+    +(N.L.slice(0,cap_).map(p=>lrow(p,p.net,p.lp?`<span class="pill r">Last paid ${esc(dshow(p.lp))}, ${days(p.lp,t)} days ago</span>`:`<span class="pill r">No payment since ${esc(dshow(N.from))}</span>`)).join('')||'<p class="empty pos">Every party with dues has paid recently.</p>')
+    +(N.L.length>cap_?`<button class="lnk" data-n3all="1" style="margin:10px 0">Show all ${N.L.length}</button>`:'')}
+  return o}
 function todayScr(){
   const x=me();if(!x&&boss())return teamDay();const nd=noData();if(nd)return nd;
   const q=plan(),my=mine(),t=today(),att=D.att.find(a=>a.s===x&&a.d===t),nx=q.pick[0]||(!ROUTES_ON?gapList(x)[0]:null),gaps=gapList(x).length;
@@ -1085,6 +1101,7 @@ function todayScr(){
   ${att?'':`<button class="big" data-in="1">Check in for today</button>`}
   ${nx?`<div class="next"><p class="nl">Next stop</p><div class="nx"><div><b>${esc(tc(nx.n))}</b><span>${esc(tc(nx.a)||'No area')} · ${rs(nx.net)}</span><span class="nw2">${esc(why(nx).replace(/<[^>]+>/g,''))}</span></div><button class="pri" data-visit="${esc(nx.n)}">Record visit</button></div></div>`:''}
   <div class="stats"><div><b>${cr(sum(my,p=>Math.max(0,p.net)))}</b><span>my parties owe</span></div><div><b>${q.due.length}</b><span>promised for today</span></div><div><b>${q.done.length}</b><span>visits today</span></div><div><b>${gaps}</b><span>not visited 7+ days</span></div></div></section>
+  ${todayLists(x)}
   ${(()=>{const L=tasksOn(x,t),O=overdue(x,t),dn=L.filter(z=>isDone(z,t)).length;return L.length||O.length?`<button class="tcard" data-tab="tasks"><span class="ic violet" aria-hidden="true">${'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+ICO.tasks+'</svg>'}</span><span><b>Tasks today: ${dn} of ${L.length} done</b><small>${O.length?`<em class="red">${O.length} pending from earlier</em>`:esc(L.filter(z=>!isDone(z,t)).slice(0,2).map(z=>z.t).join(', ')||'All done')}</small></span><span class="chev">›</span></button>`:''})()}
   ${!ROUTES_ON?'':q.rt&&!st.rtOpen?`<div class="rtsel">${ic('pin','blue')}<div><small>Today's route</small><b>${esc(q.rt.n)}</b></div><button data-rtopen="1">Change route</button></div>`:`<div class="bar"><h2>Which route today?</h2>${q.rt?'<button data-rtopen="0">Close</button>':''}</div>
   <div class="chips routes">${q.routes.map(r=>`<button data-route="${esc(r.id)}" aria-pressed="${!!q.rt&&q.rt.id===r.id}">${esc(r.n)}<span class="cnt">${my.filter(p=>r.a.map(K).includes(K(p.a))).length}</span></button>`).join('')}</div>`}
@@ -2345,7 +2362,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button,li[
   else if(d.lksave){const ks=[...document.querySelectorAll('[data-lk]:checked')].map(i=>i.dataset.lk),m={...(D.skmap?.m||{})};for(const[pk,v]of Object.entries(m))if(pk!==d.lksave)m[pk]=v.filter(k=>!ks.includes(k));if(ks.length)m[d.lksave]=ks;else delete m[d.lksave];try{await skSave(m);st.lkp='';show();say(ks.length?`Linked ${ks.length} Tally item${ks.length>1?'s':''}`:'Links removed')}catch(err){say('Could not save: '+(err.message||err))}}
   else if(d.hideadd){const w=K($('hidew').value);if(!w){say('Type a brand name.');return}if(!hideWords().includes(w))await skSave(null,[...hideWords(),w]);say(tc(w)+' hidden')}
   else if(d.hidedel){await skSave(null,hideWords().filter(x=>x!==d.hidedel));say(tc(d.hidedel)+' shown again')}
-  else if(d.gall){st.gAll=1;show()}
+  else if(d.gall){st.gAll=1;show()}else if(d.n3all){st.n3All=1;show()}
   else if(d.rcall){st.rcAll=1;show()}
   else if(d.skall){st.skAll=1;show()}
   else if(d.wksave){wkSave(d.wksave).catch(e=>say('Could not save: '+e.message))}
