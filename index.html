@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-S+mSDwgetw1dVyHKY6w9+N/O81+xMu+XC/712iTzPDg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://jvbbjdocflfpeylpjmyg.supabase.co wss://jvbbjdocflfpeylpjmyg.supabase.co; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-o5Bc9n4QsXw9If4G2Aq56qTaqdmnhL4BZLEgAsPboBI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://jvbbjdocflfpeylpjmyg.supabase.co wss://jvbbjdocflfpeylpjmyg.supabase.co; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
 <meta name="referrer" content="no-referrer">
 <title>Anurag Traders Field App</title>
 <meta name="claude:search" content="Field sales and collections web app for an electrical goods distributor. The admin uploads Excel exports from the accounts software; salesmen see their parties by area, a daily visit plan, outstanding, receipts, a rate list by credit term, record visits and payment promises, and check in for attendance. Clean light-grey dashboard with white cards, a left sidebar on computers and bottom tabs on phones, like a sales CRM or collection tracker.">
@@ -389,6 +389,7 @@ body.lgm .app{display:block}body.lgm main{padding:0;max-width:none}
 @media (prefers-reduced-motion:reduce){.gl-card{animation:none}.gl-spin{animation-duration:1.6s}}
 .wk{display:grid;gap:10px;margin-top:10px}.wkr{display:grid;grid-template-columns:110px 1fr;gap:10px;align-items:start;padding:10px 0;border-top:1px solid var(--line)}.wkr>b{padding-top:10px}.wkr input{width:100%}.wkr .wkn{margin-top:6px;font-size:14px}.wkcs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.wkc{display:inline-flex;gap:5px;align-items:center;padding:3px 9px;border-radius:999px;font-size:12.5px;border:1px solid var(--line)}.wkc.g{background:var(--green-bg);border-color:color-mix(in srgb,var(--green) 35%,var(--line))}.wkc.r{background:var(--red-bg);border-color:color-mix(in srgb,var(--red) 35%,var(--line))}.wkc em{font-style:normal;color:var(--mute)}@media(max-width:600px){.wkr{grid-template-columns:1fr}.wkr>b{padding-top:0}}
 .qwrap{position:relative;flex:1 1 260px;min-width:0}.qwrap>input{width:100%}.sugg{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:30;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 32px rgb(0 0 0/.18);padding:6px;max-height:min(60vh,420px);overflow:auto}.sg{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px;border:0;background:none;border-radius:10px;min-height:48px;color:var(--ink)}.sg:hover,.sg:focus-visible{background:var(--soft);outline:none}.sg>span:not(.ic){flex:1;min-width:0;display:flex;flex-direction:column}.sg>.ic{flex:none}.sg b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sg small{color:var(--mute);font-size:12.5px}.sg em{font-style:normal;font-weight:600}.sg .hd{width:10px;height:10px;flex:none}.sg0{padding:12px;margin:0;color:var(--red-ic);font-weight:600}
+.stiles>.tn-red{background:var(--red-bg);border-color:color-mix(in srgb,var(--red) 30%,var(--line))}.stiles>.tn-red b{color:var(--red-ic)}.stiles>.tn-amber{background:var(--amber-bg);border-color:color-mix(in srgb,var(--amber-ic) 30%,var(--line))}.stiles>.tn-green{background:var(--green-bg)}.stiles>.tn-green b{color:var(--green-ic)}button.tile{text-align:left;font:inherit;color:inherit;cursor:pointer;border:1px solid var(--line)}button.tile[aria-pressed=true]{outline:2px solid var(--brand);outline-offset:-2px}
 .vbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;margin:0 0 16px;border:1px solid color-mix(in srgb,var(--brand) 30%,var(--line));border-radius:12px;background:var(--blue-bg);font-size:14px}.vbar>span:not(.ic){flex:1;min-width:200px}.vbar>.ic{flex:none}.vbar button{min-height:36px}
 .tright{display:flex;align-items:center;gap:10px;margin-left:auto}
 .fresh{padding:6px 12px 6px 10px;border:1px solid var(--line);border-radius:999px;background:var(--card);white-space:nowrap}
@@ -473,7 +474,7 @@ const OUT=['Collected payment','Promised payment','Met, no commitment','Shop clo
 
 // ---------- state ----------
 const T={tasks:[],done:{},cal:{off:{},on:{}},people:{},targets:{}};
-const D={routes:{},bounce:[],rt:[],pins:{},log:[],meta:{},master:[],outs:null,rcpt:[],sales:[],osnap:{},rates:[],cost:{},ov:{},amap:{},team:{},visits:[],att:[],join:[]};
+const D={stock:null,stockv:null,routes:{},bounce:[],rt:[],pins:{},log:[],meta:{},master:[],outs:null,rcpt:[],sales:[],osnap:{},rates:[],cost:{},ov:{},amap:{},team:{},visits:[],att:[],join:[]};
 const st={db:null,user:null,uid:null,admin:false,local:true,view:'',tab:'today',sub:'up',q:'',cat:'',rm:'',os:'',vo:OUT[0],up:{}};
 const tm=id=>{const v=D.team[id];return!v?null:typeof v==='string'?{r:'salesman',s:v}:v};
 let sess=null;try{sess=JSON.parse(sessionStorage.getItem('at_sess')||'null')}catch(e){}
@@ -559,6 +560,61 @@ function pRcpt(wb){const r=rowsOf(wb,wb.SheetNames[0]),per=period(r);const hi=r.
   if(!full&&ftot!=null&&Math.abs(ftot-t)>1)iss.push(`Tally's Total row shows ${rs(ftot)}, but the lines add up to ${rs(t)}. Vouchers with several parties are only half counted in Tally's total, so the line sum is used.`);
   const ds=[...out,...sales].map(o=>o.d).filter(Boolean).sort();
   return{data:out,sales,hasR:out.length>0,hasS:sales.length>0,chk:{v:L.length,unb:unb.length,unbNos:unb.slice(0,10).map(v=>v.no),ftot,t},per:per||{from:ds[0],to:ds[ds.length-1],label:''},iss,sum:`${out.length?`${L.length} receipt vouchers, ${rs(t)} received`:'No receipts'}${sales.length?`, ${rs(sum(sales,x=>x.a))} net sales`:''}${per?`, ${dshow(per.from)} to ${dshow(per.to)}`:''}`}}
+// ---------- Tally Stock Summary ----------
+// Reads the closing quantity (and rate / value when present) of every stock item. Groups are told apart from items by
+// indentation when the export keeps it, otherwise by totals: a group row equals the sum of the rows under it.
+function pStock(wb){const r=rowsOf(wb,wb.SheetNames[0]),per=period(r),iss=[],block=[];
+  let asOf=per?.to||null;if(!asOf)for(const x of r.slice(0,12))for(const c of x){const m=String(c??'').match(/(\d{1,2}-[A-Za-z]{3}[a-z]*-\d{2,4})\s*$/);if(m&&tdate(m[1])){asOf=tdate(m[1]);break}}
+  const hr=r.findIndex(x=>x.some(c=>K(c)==='PARTICULARS'));if(hr<0)throw new Error('This does not look like a Stock Summary (no Particulars column).');
+  const nc=r[hr].findIndex(c=>K(c)==='PARTICULARS');let sr=-1;for(let i=hr;i<=Math.min(hr+4,r.length-1);i++)if(r[i].some(c=>/^(QUANTITY|QTY|VALUE|CLOSING QUANTITY|CLOSING VALUE)$/.test(K(c)))){sr=i;break}
+  if(sr<0)throw new Error('No Quantity or Value column found. Export the Stock Summary from Tally again, with quantities shown.');
+  const W=Math.max(...r.slice(hr,sr+40).map(x=>x.length)),blk=Array(W).fill('');
+  for(let i=hr;i<sr;i++){let cur='';for(let c=0;c<W;c++){const t=c===nc?'':K(r[i][c]);if(t)cur=t;if(c!==nc)blk[c]+=(blk[c]?' ':'')+cur}}
+  const cols=[];for(let c=0;c<W;c++){if(c===nc)continue;const t=K(r[sr][c]),b=(blk[c]+' '+t).trim();const kind=/QUANTITY|QTY/.test(t)?'q':/RATE/.test(t)?'r':/VALUE/.test(t)?'v':null;if(kind)cols.push({c,kind,b})}
+  const pick=(re,kind)=>cols.find(x=>x.kind===kind&&re.test(x.b))?.c;
+  const hasBlocks=cols.some(x=>/CLOSING|OPENING|INWARD|OUTWARD/.test(x.b));
+  let qC,rC,vC;if(hasBlocks){qC=pick(/CLOSING/,'q');rC=pick(/CLOSING/,'r');vC=pick(/CLOSING/,'v')}
+  if(qC==null&&vC==null){const last=[...cols].reverse();qC=last.find(x=>x.kind==='q')?.c;const after=cols.filter(x=>qC==null||x.c>qC);rC=after.find(x=>x.kind==='r')?.c;vC=after.find(x=>x.kind==='v')?.c}
+  const iqC=pick(/INWARD/,'q'),oqC=pick(/OUTWARD/,'q');
+  const neg=t=>/^\s*\(-\)|^\s*-/.test(t);
+  const pq=c=>{if(c==null||String(c).trim()==='')return{q:null,u:''};if(typeof c==='number')return{q:c,u:''};const t=String(c),m=t.replace(/,/g,'').match(/([\d.]+)\s*([A-Za-z][A-Za-z.]*)?/);if(!m)return{q:null,u:''};return{q:(neg(t)?-1:1)*+m[1],u:(m[2]||'').replace(/\.$/,'')}};
+  const pn=c=>{if(c==null||String(c).trim()==='')return null;if(typeof c==='number')return c;const t=String(c).split('/')[0],m=t.replace(/,/g,'').match(/[\d.]+/);return m?(neg(t)?-1:1)*+m[0]:null};
+  const rows=[];let gt=null;
+  for(const x of r.slice(sr+1)){const raw=x[nc];if(raw==null||String(raw).trim()==='')continue;const n=String(raw).replace(/\s+/g,' ').trim();
+    if(/^GRAND TOTAL$|^TOTAL$/i.test(n)){gt={q:pq(qC!=null?x[qC]:null).q,v:vC!=null?pn(x[vC]):null};break}
+    const Q=pq(qC!=null?x[qC]:null);rows.push({n,ind:String(raw).match(/^\s*/)[0].length,q:Q.q,u:Q.u,r:rC!=null?pn(x[rC]):null,v:vC!=null?pn(x[vC]):null,iq:iqC!=null?pq(x[iqC]).q:null,oq:oqC!=null?pq(x[oqC]).q:null})}
+  if(!rows.length)throw new Error('No stock rows found under the headings.');
+  const N=rows.length,end=Array(N).fill(0),hasV=vC!=null,val=x=>hasV?x.v:x.q,inds=new Set(rows.map(x=>x.ind));let how='none';
+  if(inds.size>1){how='indent';for(let i=0;i<N;i++){let j=i+1;while(j<N&&rows[j].ind>rows[i].ind)j++;end[i]=j}}
+  else{for(let i=N-1;i>=0;i--){end[i]=i+1;const V=val(rows[i]);if(!V)continue;let acc=0,j=i+1,k=0;const lim=Math.min(N,i+800);
+      while(j<lim){acc+=val(rows[j])||0;k++;j=end[j];if(Math.abs(acc-V)<0.05&&(k>=2||rows[i].r==null)){end[i]=j;how='sum';break}}}}
+  const items=[],groups=[],top=[];
+  const walk=(i,stop,path)=>{while(i<stop){const e=end[i];if(e>i+1){groups.push(rows[i].n);if(!path.length)top.push(rows[i].n);walk(i+1,e,[...path,rows[i].n])}else{const x=rows[i];items.push({n:x.n,g:path[0]||'',g2:path[path.length-1]||'',q:x.q??0,u:x.u,r:x.r,v:x.v,iq:x.iq,oq:x.oq})}i=Math.max(e,i+1)}};
+  walk(0,N,[]);
+  const cnt=new Map();for(const x of items)cnt.set(K(x.n),(cnt.get(K(x.n))||0)+1);const dup=[...cnt].filter(([,c])=>c>1);if(dup.length)iss.push(`${dup.length} item name${dup.length>1?'s appear':' appears'} twice, quantities are added together: ${dup.slice(0,5).map(([k])=>tc(k)).join(', ')}.`);
+  const tot=hasV?sum(items,x=>x.v||0):null;
+  if(hasV&&gt?.v!=null&&Math.abs(gt.v-tot)>1)iss.push(`Item values add up to ${rs(tot)} but Tally's Grand Total says ${rs(gt.v)}. Some stock groups may have been read as items. Check a few items below before relying on totals.`);
+  if(!gt)iss.push('No Grand Total row found, so the file may be cut off.');
+  if(items.length<=40&&!groups.length)iss.push('Only a few rows and no groups found. If these are stock groups rather than items, open the Stock Summary in Tally, press Alt+F5 (Detailed) and export again.');
+  const ng=items.filter(x=>x.q<0);if(ng.length)iss.push(`${ng.length} item${ng.length>1?'s have':' has'} negative stock in Tally (for example ${ng.slice(0,3).map(x=>tc(x.n)).join(', ')}). That usually means a purchase is not entered yet.`);
+  if(!asOf)block.push('No date found at the top of the file. Export the Stock Summary from Tally with its period shown.');
+  const out=items.filter(x=>x.q<=0).length,io=iqC!=null||oqC!=null;
+  const mt=D.rates.length?rateStockMatch(D.rates,items).size:0;
+  return{data:items,asOf,per,gt,hasV,hasIO:io,top,how,block,iss,
+    sum:`${items.length} items${groups.length?` in ${groups.length} groups`:''}, stock as of ${dshow(asOf)||'unknown date'}. ${items.length-out} in stock, ${out} out of stock.${hasV?` Value ${rs(tot)} (admin only).`:''}${io?' Inwards and outwards included.':''}${D.rates.length?` ${mt} of ${D.rates.length} rate list products found in stock.`:''}`}}
+// rate list product -> stock item. Sizes (any word with a digit, like 1200MM, 10L, 1.5HP) must all match; at least 60% of the other
+// words must match; colours count only to pick between items. If several items tie (e.g. brown and white), their quantities are added.
+const TOKS=t=>K(t).replace(/(\d)\s+(?=[A-Z])/g,'$1').split(/[^A-Z0-9.]+/).map(w=>w.replace(/^\.+|\.+$/g,'')).filter(w=>w.length>1||/\d/.test(w));
+const hasD=w=>/\d/.test(w);
+function rateStockMatch(rates,items){const out=new Map(),IT=items.map(x=>new Set(TOKS(x.n)));
+  for(const rt of rates){const nt=[...new Set(TOKS(rt.n))],alt=/\//.test(rt.v||''),vt=[...new Set(TOKS(rt.v||''))];
+    const req=[...new Set([...nt,...(alt?[]:vt)].filter(hasD))],words=nt.filter(w=>!hasD(w)),need=Math.max(1,Math.ceil(words.length*.6));if(!words.length)continue;
+    let best=-1,hit=[];
+    IT.forEach((S,i)=>{if(!req.every(w=>S.has(w)))return;const wm=words.filter(w=>S.has(w)).length;if(wm<need)return;const vm=vt.filter(w=>!hasD(w)&&S.has(w)).length;
+      const sc=wm*10+vm*3-(S.size-wm-vm-req.length)*.1;if(sc>best+1e-6){best=sc;hit=[i]}else if(Math.abs(sc-best)<1e-6)hit.push(i)});
+    if(hit.length)out.set(rt,{q:sum(hit,i=>items[i].q||0),u:items[hit[0]].u,k:hit.length})}
+  return out}
+let RSM={k:'',m:new Map()};function stockOfRate(rt){if(!D.stock?.rows?.length)return null;const k=D.stock.meta?.at+'|'+D.rates.length;if(RSM.k!==k)RSM={k,m:rateStockMatch(D.rates,D.stock.rows)};return RSM.m.get(rt)||null}
 function pRates(wb){const items=[],iss=[];let id=0;
   const clean=t=>String(t).replace(/\s+/g,' ').trim().replace(/\s*(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)[A-Z]*\s*'?\d{2,4}\s*$/i,'').replace(/\s*PRICE\s*-?$/i,'').trim();
   const r0=v=>Math.round(num(v));
@@ -659,10 +715,18 @@ async function publish(kind,res,prog){
     D.rcpt=[...D.rcpt.filter(x=>!(x.d>=P.from&&x.d<=P.to)),...res.data]}
   if(kind==='rates'){const its=res.data.map(x=>({...x.it,pp:x.pp||0,pd:x.pd||''})),c=chunk(its,80);for(let i=0;i<c.length;i++){prog(i,c.length);await put('rates/r'+i,{rows:c[i]})}for(let i=c.length;i<(meta.rc||0);i++)await del('rates/r'+i);
     meta.rc=c.length;meta.rates={at:now};D.rates=its}
+  if(kind==='stock'){const old=D.stock?.meta||{},rows=res.data.map(({v,r,...x})=>x),c=chunk(rows,150);for(let i=0;i<c.length;i++){prog(i,c.length);await put('stockq/q'+i,{rows:c[i]})}for(let i=c.length;i<(old.qc||0);i++)await del('stockq/q'+i);
+    const h={};for(const x of rows)h[K(x.n)]=(h[K(x.n)]||0)+x.q;await put('stockq/h_'+res.asOf,{m:h});
+    const keep=iso(new Date(pd(res.asOf).getTime()-95*864e5)),hist={...(D.stock?.hist||{}),[res.asOf]:h};for(const d of Object.keys(hist))if(d<keep){delete hist[d];await del('stockq/h_'+d)}
+    const sm={at:now,asOf:res.asOf,from:res.per?.from||null,n:rows.length,qc:c.length,top:res.top,io:res.hasIO?1:0,by:upBy()};await put('stockq/meta',sm);
+    if(res.hasV&&realA()){const vm={};for(const x of res.data)if(x.v!=null||x.r!=null)vm[K(x.n)]=[x.v||0,x.r||0];const vc=chunk(Object.entries(vm),400);for(let i=0;i<vc.length;i++)await put('stockv/v'+i,{m:Object.fromEntries(vc[i])});for(let i=vc.length;i<(D.stockv?.meta?.vc||0);i++)await del('stockv/v'+i);
+      const vmeta={asOf:res.asOf,tot:sum(res.data,x=>x.v||0),gt:res.gt?.v??null,vc:vc.length};await put('stockv/meta',vmeta);D.stockv={meta:vmeta,m:vm}}
+    else if(res.hasV)res.iss=[...res.iss,'Stock values are kept only when the admin uploads. Quantities are saved.'];
+    D.stock={meta:sm,rows,hist}}
   logCheck(meta,kind,res,res.file);await put('book/meta',meta);D.meta=meta;B=book();show()}
 
 // ---------- device-only storage (demo mode) ----------
-const LK=['meta','master','outs','rcpt','sales','osnap','rates','ov','amap','visits','att','pins','log','routes','bounce','rt','week'];
+const LK=['stock','stockv','meta','master','outs','rcpt','sales','osnap','rates','ov','amap','visits','att','pins','log','routes','bounce','rt','week'];
 function loadLocal(){try{const j=JSON.parse(localStorage.getItem('at_demo')||'null');if(j){for(const k of LK)if(j[k]!==undefined)D[k]=j[k];B=book()}}catch(e){}}
 function sampleTargets(){const m=today().slice(0,7),o={};KNOWN.forEach((x,i)=>{o[x]={s:(4+i%4)*100000,r:(3+i%3)*100000}});return{[m]:o}}
 function loadTasks(){try{const j=JSON.parse(localStorage.getItem('at_tasks')||'null');if(j)Object.assign(T,j);T.targets=T.targets||{}}catch(e){}if(st.local&&!T.tasks.length&&!localStorage.getItem('at_tasks')){T.tasks=sampleTasks();T.targets=sampleTargets();T.tgSmp=1}}
@@ -681,6 +745,9 @@ async function boot(){
   clearTimeout(t);st.db=db;st.user=user;st.local=false;banner('');
   st.admin=(await user?.isOwner?.())??false;st.editor=(await user?.canEdit?.())??false;st.uid=user?(await user.id()):null;st.view='';
   listen(db)}
+function stockFrom(d){const m=d.find(x=>x.id==='meta');if(!m)return null;const meta=m.data();
+  const rows=d.filter(x=>/^q\d+$/.test(x.id)).sort((a,b)=>+a.id.slice(1)-+b.id.slice(1)).flatMap(x=>x.data().rows||[]);
+  const hist=Object.fromEntries(d.filter(x=>x.id.startsWith('h_')).map(x=>[x.id.slice(2),x.data().m||{}]));return{meta,rows,hist}}
 function listen(db){
   const DK=new Set(['book','master','outs','rcpt','sales','osnap','rates','assign','visits','att','bounce','route']);
   const coll=(name,fn)=>db.collection(name).onSnapshot(s=>{if(D.sample&&DK.has(name)){if(!s.docs.length)return;if(name==='master'||name==='outs')clearSample();else return}fn(s.docs);B=book();show()},()=>{});
@@ -690,12 +757,12 @@ function listen(db){
     coll('sv',d=>{for(const k in P)delete P[k];for(const x of d)P[x.id]=x.data();const m=Object.values(P).find(x=>x.k==='meta')||{};
       setStd(m.std||{});D.meta=m.meta||{};D.ov=m.ov||{};D.amap=m.amap||{};D.week=m.week||{};D.routes=m.routes||{};T.cal={off:{},on:{},...(m.cal||{})};T.targets=m.targets||{};
       D.master=part('master');D.outs=m.hasOuts?part('outs'):null;D.rcpt=part('rcpt');D.sales=part('sales');D.osnap=(Object.values(P).find(x=>x.k==='osnap')||{}).m||{}});
-    coll('rates',d=>{D.rates=rows(d)});coll('bounce',d=>{D.bounce=d.map(x=>({id:x.id,...x.data()}))});coll('route',d=>{D.rt=d.map(x=>x.data())});
+    coll('rates',d=>{D.rates=rows(d)});coll('stockq',d=>{D.stock=stockFrom(d)});coll('bounce',d=>{D.bounce=d.map(x=>({id:x.id,...x.data()}))});coll('route',d=>{D.rt=d.map(x=>x.data())});
     coll('visits',d=>{D.visits=d.map(x=>({id:x.id,...x.data()}))});coll('att',d=>{D.att=d.map(x=>({id:x.id,...x.data()}))});
     T.tasks=[];T.done={};T.people={};coll('tasks',d=>{T.tasks=d.map(x=>({id:x.id,...x.data()}))});coll('tdone',d=>{T.done=Object.fromEntries(d.map(x=>[x.id,x.data()]))});
     return}
   coll('book',d=>{const m=d.find(x=>x.id==='meta');D.meta=m?{...m.data()}:{}});
-  coll('master',d=>{D.master=rows(d)});coll('outs',d=>{D.outs=d.length?rows(d):null});coll('rcpt',d=>{D.rcpt=rows(d)});coll('sales',d=>{D.sales=rows(d)});coll('osnap',d=>{D.osnap=Object.fromEntries(d.map(x=>[x.id,x.data().m||{}]))});coll('rates',d=>{D.rates=rows(d)});
+  coll('master',d=>{D.master=rows(d)});coll('outs',d=>{D.outs=d.length?rows(d):null});coll('rcpt',d=>{D.rcpt=rows(d)});coll('sales',d=>{D.sales=rows(d)});coll('osnap',d=>{D.osnap=Object.fromEntries(d.map(x=>[x.id,x.data().m||{}]))});coll('rates',d=>{D.rates=rows(d)});coll('stockq',d=>{D.stock=stockFrom(d)});if(realA())coll('stockv',d=>{const m=d.find(x=>x.id==='meta');D.stockv=m?{meta:m.data(),m:Object.assign({},...d.filter(x=>x.id[0]==='v').map(x=>x.data().m||{}))}:null});
   coll('assign',d=>{const o=d.find(x=>x.id==='ov'),a=d.find(x=>x.id==='area'),ro=d.find(x=>x.id==='routes'),wk=d.find(x=>x.id==='week');D.ov=o?{...(o.data().m||{})}:{};D.amap=a?{...(a.data().m||{})}:{};D.routes=ro?{...(ro.data().m||{})}:{};D.week=wk?{...(wk.data().m||{})}:{}});
   coll('bounce',d=>{D.bounce=d.map(x=>({id:x.id,...x.data()}))});coll('route',d=>{D.rt=d.map(x=>x.data())});
   coll('team',d=>{const m=d.find(x=>x.id==='map'),pz=d.find(x=>x.id==='pins');D.pins=pz?{...(pz.data().m||{})}:{};D.team=m?{...(m.data().m||{})}:{};});
@@ -847,7 +914,7 @@ const ACK={signin:['Signed in','in'],signout:['Signed out','in'],signin_failed:[
   password_change_failed:['Wrong current password','bad'],password_changed:['Password changed','staff'],password_reset:['Temporary password set','staff'],staff_added:['Staff added','staff'],staff_edited:['Staff changed','staff'],
   staff_switched_off:['Login switched off','staff'],staff_switched_on:['Login switched on','staff'],setup:['First admin created','staff'],download:['Downloaded','dl']};
 const ACC={master:'Party sheet',outs:'Outstanding (Group Summary)',rcpt:'Receipts (Day Book)',sales:'Sales (Day Book)',osnap:'Outstanding snapshot',book:'Upload record',assign:'Assignments, areas or routes',cfg:'Targets or working days',
-  tasks:'Task',tdone:'Task tick',visits:'Visit',att:'Check-in',bounce:'Bounced cheque',route:"Day's route",people:'WhatsApp numbers',rates:'Rate list',sv:'Salesman copies (automatic)',team:'Team settings',cost:'Costs'};
+  tasks:'Task',tdone:'Task tick',visits:'Visit',att:'Check-in',bounce:'Bounced cheque',route:"Day's route",people:'WhatsApp numbers',rates:'Rate list',stockq:'Stock',stockv:'Stock values',sv:'Salesman copies (automatic)',team:'Team settings',cost:'Costs'};
 const ACT=[['','All'],['in','Sign-ins'],['bad','Failed or blocked'],['data','Data changes'],['staff','Staff and passwords'],['dl','Downloads']];
 async function acLoad(){AC.busy=1;AC.err='';const since=new Date(Date.now()-(+AC.days)*864e5);since.setHours(0,0,0,0);
   try{const{data,error}=await sbc.rpc('activity_feed',{p_since:since.toISOString(),p_limit:8000});if(error)throw error;AC.rows=acGroup(data||[])}catch(e){AC.err='Could not load the log. '+(e.message||'');AC.rows=[]}AC.busy=0;show()}
@@ -1177,7 +1244,28 @@ async function dlPending(kind){const x=me(),R=pendingReport(st.rm),rows=x?R.rows
   const n=doc.getNumberOfPages();for(let p=1;p<=n;p++){doc.setPage(p);doc.setFontSize(9);doc.setTextColor(120,128,140);doc.text(`Page ${p} of ${n}`,105,290,{align:'center'})}
   saveBlob(doc.output('blob'),base+'.pdf');say('PDF downloaded')}
 const coOf=r=>r.co||(/^CG/i.test(r.sh||'')||/^CG\b/i.test(r.c||'')?'CG':'Crompton'),catOf=r=>{let x=String(r.c||'').replace(/^(CG|CROMPTON)\s+/i,'').trim().toLowerCase()||'other';x=x.replace(/gyeser/,'geyser').replace(/^model pumps$/,'pumps').replace(/^sda$/,'small appliances').replace(/^heaters$/,'room heaters').replace(/^room heater$/,'heater codes').replace(/\bbldc\b/,'BLDC');return x[0].toUpperCase()+x.slice(1)};
-function rates(){if(!D.rates.length)return`<h2>Rate list</h2><p class="empty neg">${boss()?'Upload the rate list in Setup.':'No rate list uploaded yet.'}</p>`;
+function rkSeg(){return D.stock||boss()?`<div class="seg" role="group" aria-label="Rates or stock" style="margin-bottom:16px"><button data-rk="rates" aria-pressed="${st.rk!=='stock'}">Rate list</button><button data-rk="stock" aria-pressed="${st.rk==='stock'}">Stock${D.stock?`<span class="cnt">${D.stock.rows.filter(x=>x.q>0).length}</span>`:''}</button></div>`:''}
+function rates(){if(st.rk==='stock')return rkSeg()+stockView();return rkSeg()+rates0()}
+const fq=(q,u)=>(Math.round((q||0)*100)/100).toLocaleString('en-IN')+(u?' '+u:'');
+function stockView(){const S=D.stock;if(!S?.rows?.length)return`<h2>Stock</h2><p class="empty neg">${boss()?'Upload the Stock Summary from Tally in Setup → Upload.':'No stock uploaded yet.'}</p>`;
+  const V=realA()&&!st.view?D.stockv:null,vm=V?.m||{},showV=!!V&&V.meta?.asOf===S.meta.asOf;
+  const dates=Object.keys(S.hist).sort(),prevD=dates.filter(d=>d<S.meta.asOf).pop(),pm=prevD?S.hist[prevD]:null;
+  const cut=iso(new Date(pd(S.meta.asOf).getTime()-30*864e5)),baseD=dates.filter(d=>d<=cut).pop(),win=baseD?dates.filter(d=>d>=baseD):null;
+  const still=x=>x.q>0&&(S.meta.io?!x.oq:win&&win.every(d=>(S.hist[d][K(x.n)]??null)===x.q));
+  const L0=S.rows.map(x=>({...x,d:pm?x.q-(pm[K(x.n)]??0):null,dead:still(x),val:vm[K(x.n)]?.[0]??null}));
+  const groups=[...new Set(L0.map(x=>x.g).filter(Boolean))];if(st.skg&&!groups.includes(st.skg))st.skg='';
+  const q=st.q3||'',f=st.skf||'';
+  const L=L0.filter(x=>(!st.skg||x.g===st.skg)&&(!q||qHit(x.n,q)||qHit(x.g2,q))&&(!f||(f==='in'?x.q>0:f==='out'?x.q===0:f==='neg'?x.q<0:f==='dead'?x.dead:f==='mv'?x.d:true)));
+  const inN=L0.filter(x=>x.q>0).length,outN=L0.filter(x=>x.q===0).length,negN=L0.filter(x=>x.q<0).length,dead=L0.filter(x=>x.dead),mv=L0.filter(x=>x.d).length;
+  const deadNote=S.meta.io?'No outward movement in the Tally period':win?'Same quantity for 30 days':`Shows after 30 days of daily uploads (first on ${dshow(dates[0])})`;
+  const tile=(k,lab,n,sub,cls)=>`<button class="tile ${cls}" data-skf="${k}" aria-pressed="${f===k}"><span>${lab}</span><b>${n}</b>${sub?`<em>${sub}</em>`:''}</button>`;
+  return`<div class="bar" style="margin-top:0"><div><h2>Stock as of ${esc(dshow(S.meta.asOf))}</h2><p class="sm">From Tally's Stock Summary, uploaded ${esc(new Date(S.meta.at).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}))}. ${S.meta.asOf<today()?`<span class="red">Not today's stock.</span>`:''}</p></div></div>
+  <div class="tiles stiles">${tile('in','In stock',inN,`of ${L0.length} items`,'tn-green')}${tile('out','Out of stock',outN,'quantity 0',outN?'tn-red':'tn-green')}${negN?tile('neg','Negative in Tally',negN,'check purchase entries','tn-red'):''}${boss()?tile('dead','Not moving',win||S.meta.io?dead.length:'—',(showV&&dead.length?rs(sum(dead,x=>x.val||0))+' · ':'')+deadNote,dead.length?'tn-amber':''):''}${pm?tile('mv','Changed',mv,`since ${dshow(prevD)}`,'tn-blue'):''}${showV?`<div class="tile tn-violet"><span>Stock value</span><b>${cr(V.meta.tot)}</b><em>Admin only</em></div>`:''}</div>
+  <div class="bar"><input id="q3" type="search" placeholder="Search item or group" value="${esc(q)}" style="flex:1;max-width:420px" aria-label="Search item or group">${f?`<button class="lnk" data-skf="">Show all items</button>`:''}</div>
+  ${groups.length>1?`<div class="chips"><button data-skg="" aria-pressed="${!st.skg}">All groups</button>${groups.map(g=>`<button data-skg="${esc(g)}" aria-pressed="${g===st.skg}">${esc(tc(g))}</button>`).join('')}</div>`:''}
+  <div class="scroll stick" style="margin-top:12px"><table><thead><tr><th>Item</th><th>Quantity</th>${pm?`<th>Change</th>`:''}${S.meta.io?'<th>Out in period</th>':''}${showV?'<th>Value</th>':''}</tr></thead><tbody>${L.slice(0,st.skAll?5000:300).map(x=>`<tr><td><b>${esc(x.n)}</b>${x.g2?`<br><span class="sm">${esc(tc(x.g2))}</span>`:''}${x.dead&&boss()?' <span class="tag">Not moving</span>':''}</td><td class="num nw ${x.q<0?'red':x.q===0?'red':''}">${x.q===0?'Out':fq(x.q,x.u)}</td>${pm?`<td class="num nw ${x.d>0?'gtx':x.d<0?'red':''}">${x.d?(x.d>0?'+':'')+fq(x.d):'—'}</td>`:''}${S.meta.io?`<td class="num">${x.oq?fq(x.oq):'—'}</td>`:''}${showV?`<td class="num">${x.val!=null?rs(x.val):'—'}</td>`:''}</tr>`).join('')||`<tr><td colspan="5"><p class="empty neg">No items match.</p></td></tr>`}</tbody></table></div>
+  ${L.length>300&&!st.skAll?`<button class="lnk" data-skall="1" style="margin:10px 0">Show all ${L.length}</button>`:''}`}
+function rates0(){if(!D.rates.length)return`<h2>Rate list</h2><p class="empty neg">${boss()?'Upload the rate list in Setup.':'No rate list uploaded yet.'}</p>`;
   const cos=['Crompton','CG'].filter(c=>D.rates.some(r=>coOf(r)===c));if(!cos.includes(st.co))st.co=cos[0];
   const inCo=D.rates.filter(r=>coOf(r)===st.co),cats=[...new Set(inCo.map(catOf))];if(st.cat&&!cats.includes(st.cat))st.cat='';
   const q=K(st.q2||''),l=(q?D.rates:inCo).filter(r=>(q||!st.cat||catOf(r)===st.cat)&&(!q||K(r.n+' '+r.v+' '+r.c).includes(q)));const c=v=>v?Math.round(v).toLocaleString('en-IN'):'—';
@@ -1185,7 +1273,7 @@ function rates(){if(!D.rates.length)return`<h2>Rate list</h2><p class="empty neg
   <div class="seg" role="group" aria-label="Company" style="margin-top:16px">${cos.map(x=>`<button data-co="${esc(x)}" aria-pressed="${x===st.co}">${esc(x)}<span class="cnt">${D.rates.filter(r=>coOf(r)===x).length}</span></button>`).join('')}</div>
   <div class="bar" style="margin-top:14px"><input id="q2" type="search" placeholder="Search all products" value="${esc(st.q2||'')}" style="flex:1;max-width:420px" aria-label="Search all products"></div>
   ${q?`<p class="sm">Showing matches from both companies.</p>`:`<div class="chips"><button data-cat="" aria-pressed="${!st.cat}">All ${esc(st.co)}</button>${cats.map(x=>`<button data-cat="${esc(x)}" aria-pressed="${x===st.cat}">${esc(x)}</button>`).join('')}</div>`}
-  <div class="scroll stick" style="margin-top:12px"><table><thead><tr><th>Product</th><th>MRP</th><th>Invoice price</th><th>Cash</th><th>15 days</th><th>30 days</th><th>60 days</th><th>60+ days</th></tr></thead><tbody>${l.map(r=>`<tr><td><b>${esc(r.n)}</b>${r.v?`<br><span class="sm">${esc(r.v)}</span>`:''}${q||!st.cat?`<br><span class="sm">${esc(q?coOf(r)+' · ':'')}${esc(catOf(r))}</span>`:''}</td><td class="num">${c(r.mrp)}</td><td class="num">${c(r.pp||D.cost[r.i]?.[0])}</td><td class="num"><b>${c(r.cash)}</b></td><td class="num">${c(r.p15)}</td><td class="num">${c(r.p30)}</td><td class="num">${c(r.p60)}</td><td class="num">${c(r.p6p)}</td></tr>`).join('')||'<tr><td colspan="8" class="empty neg">No products match.</td></tr>'}</tbody></table></div>`}
+  <div class="scroll stick" style="margin-top:12px"><table><thead><tr><th>Product</th><th>MRP</th><th>Invoice price</th><th>Cash</th><th>15 days</th><th>30 days</th><th>60 days</th><th>60+ days</th></tr></thead><tbody>${l.map(r=>`<tr><td><b>${esc(r.n)}</b>${r.v?`<br><span class="sm">${esc(r.v)}</span>`:''}${(sk=>sk?`<br><span class="tag ${sk.q>0?'g':'r'}">${sk.q>0?'In stock '+fq(sk.q,sk.u)+(sk.k>1?` (${sk.k} items)`:''):'Out of stock'}</span>`:'')(stockOfRate(r))}${q||!st.cat?`<br><span class="sm">${esc(q?coOf(r)+' · ':'')}${esc(catOf(r))}</span>`:''}</td><td class="num">${c(r.mrp)}</td><td class="num">${c(r.pp||D.cost[r.i]?.[0])}</td><td class="num"><b>${c(r.cash)}</b></td><td class="num">${c(r.p15)}</td><td class="num">${c(r.p30)}</td><td class="num">${c(r.p60)}</td><td class="num">${c(r.p6p)}</td></tr>`).join('')||'<tr><td colspan="8" class="empty neg">No products match.</td></tr>'}</tbody></table></div>`}
 
 // ---------- health: red, yellow, green for parties and salesmen ----------
 // Payment: owing and nothing paid in 90 days (contractors: 6 months) is red. Paid this month less than 70% of last month's sales to the same date is yellow (contractors: last 6 months against the 6 months before).
@@ -1810,7 +1898,16 @@ const GUIDE=[
    'Choose the company first (Crompton or CG), then a category. Search covers all products.',
    'Columns: MRP, **invoice price** (what we pay, shown to every salesman), cash price, and prices for 15, 30, 60 and 60+ days credit.',
    'The app does not calculate margins.',
-   'Upload a new rate list whenever prices change; it replaces the old one.']}]},
+   'Upload a new rate list whenever prices change; it replaces the old one.',
+   'When stock is uploaded, each product shows **In stock** (green, with quantity) or **Out of stock** (red), if its name matches a Tally stock item.']},
+  {id:'stock',t:'Stock',k:'stock summary quantity godown out of stock negative not moving dead value tally',w:'Rates → Stock',who:'Everyone (value: admin only)',p:[
+   'Upload Tally\'s **Stock Summary** in Setup → Upload, like the other files. Open it in Tally, press **Alt+F5** (Detailed) so items show and not only groups, set the date, then Alt+E to Excel.',
+   'Each upload replaces the stock shown. Every upload is also kept as a daily snapshot for 95 days, so the app can show what changed.',
+   '**Out of stock**: quantity 0. **Negative in Tally**: quantity below zero, which usually means a purchase is not entered yet.',
+   '**Changed**: items whose quantity is different from the previous upload.',
+   '**Not moving** (admin and manager): stock that has not changed for 30 days of uploads. If the export includes Inwards and Outwards columns, items with no outward movement in that period are shown straight away.',
+   'Salesmen see items and quantities. Stock value and rate (which are at cost) are kept and shown only for the admin, and only when the admin uploads.',
+   'The app reads the file only. Nothing goes back to Tally.']}]},
  {g:'When something looks wrong',items:[
   {id:'wrong',t:'A number looks wrong',k:'wrong mismatch check troubleshoot',w:'Anywhere',who:'Admin',p:[],s:[
    'Check the date at the top. An old date means today\'s file was not uploaded.',
@@ -1875,15 +1972,15 @@ function sniff(wb){const top=[];for(const name of wb.SheetNames){const r=rowsOf(
   if(has('CASH')&&(has('MRP')||has('PP')||has('P.P')||has('INVOICE PRICE')))return'rates';
   if(has('DEBIT')&&has('CREDIT'))return'outs';
   return null}
-const PARSE={master:pMaster,outs:pOuts,rcpt:pRcpt,rates:pRates};
+const PARSE={master:pMaster,outs:pOuts,rcpt:pRcpt,rates:pRates,stock:pStock};
 const KNAME={master:'Party sheet',outs:'Outstanding (Group Summary)',rcpt:'Day Book (receipts and sales)',rates:'Rate list',stock:'Stock Summary'};
 function staleCheck(k,res){const m=D.meta;if(D.sample)return'';
   if(k==='outs'&&m.outs?.asOf&&res.asOf&&res.asOf<m.outs.asOf)return`This file is as of ${dshow(res.asOf)}, older than the saved one (${dshow(m.outs.asOf)}). Saving it replaces newer figures.`;
   if(k==='rcpt'&&res.per?.to&&D.rcpt.length){const last=D.rcpt.reduce((a,r)=>r.d>a?r.d:a,'');if(res.per.to<last&&res.data.length<D.rcpt.filter(r=>r.d>=res.per.from&&r.d<=res.per.to).length)return`This file has fewer receipt lines for ${dshow(res.per.from)} to ${dshow(res.per.to)} than what is saved. Saving it replaces them.`}
+  if(k==='stock'&&D.stock?.meta?.asOf&&res.asOf&&res.asOf<D.stock.meta.asOf)return`This stock is as of ${dshow(res.asOf)}, older than the saved stock (${dshow(D.stock.meta.asOf)}). Saving it replaces newer figures.`;
   return''}
 async function readFile(f,want){const wb=XLSX.read(await f.arrayBuffer(),{type:'array'}),k=want||sniff(wb);
   if(!k)return{k:null,name:f.name,err:'Not recognised. Expected a party sheet, Group Summary, Day Book, rate list or Stock Summary.'};
-  if(k==='stock')return{k,name:f.name,err:'Stock Summary recognised. Stock is not in the app yet; send one sample file to have it added.'};
   if(want&&sniff(wb)&&sniff(wb)!==want)return{k:want,name:f.name,err:`This looks like a ${KNAME[sniff(wb)]} file, not a ${KNAME[want]}.`};
   const res=PARSE[k](wb);res.block=res.block||[];if(k==='master'){const diff=res.data.map(p=>{const kk=K(p.n),h=(D.ov[kk]?.h||[]).filter(e=>e.m<=curM()).pop();return h&&h.s!==p.s?`${tc(p.n)} (sheet: ${tc(p.s)||'none'}, app: ${tc(h.s)} from ${MNAME(h.m)})`:''}).filter(Boolean);if(diff.length)res.iss.push(`${diff.length} part${diff.length>1?'ies have':'y has'} a salesman changed in the app that your sheet does not show yet. The app change is kept: ${diff.slice(0,6).join('; ')}${diff.length>6?' and more':''}. Download the updated party sheet to bring your Excel up to date.`)}res.ask=staleCheck(k,res);res.conf=conflictOf(k,res);if(res.conf&&!A())res.block.push('This file changes figures that are already saved. Only the admin can decide whether it replaces them. Ask the admin to upload it.');return{k,name:f.name,res}}
 function conflictOf(k,res){if(D.sample)return null;const rows=[];
@@ -1905,17 +2002,17 @@ function upBy(){return sess?.n||(st.user?.name)||'Unknown'}
 function logCheck(meta,k,res,name){const now=new Date().toISOString();meta.checks=[{at:now,by:upBy(),k,file:name||'',sum:res.sum,iss:(res.iss||[]).slice(0,8)},...(meta.checks||[])].slice(0,30)}
 
 // ---------- setup ----------
-const UP=[['master','Party sheet','Your Excel with PARTY LIST, VISITORS (salesman), PLACE (area) and LIMIT. Upload when parties or salesmen change.'],['outs','Outstanding','Tally Group Summary of Sundry Debtors, exported to Excel. Upload daily.'],['rcpt','Receipts','Tally Day Book (all vouchers) or Receipt Register, exported to Excel. Only Receipt vouchers are counted. Upload 1st of the month to today; it replaces that period.'],['rates','Rate list','Monthly rate list workbook. Upload whenever prices change.']];
+const UP=[['master','Party sheet','Your Excel with PARTY LIST, VISITORS (salesman), PLACE (area) and LIMIT. Upload when parties or salesmen change.'],['outs','Outstanding','Tally Group Summary of Sundry Debtors, exported to Excel. Upload daily.'],['rcpt','Receipts','Tally Day Book (all vouchers) or Receipt Register, exported to Excel. Only Receipt vouchers are counted. Upload 1st of the month to today; it replaces that period.'],['stock','Stock Summary','Tally Stock Summary, detailed (Alt+F5) so items show, exported to Excel. Upload daily, or whenever stock moves. Salesmen see quantities only; values are admin only.'],['rates','Rate list','Monthly rate list workbook. Upload whenever prices change.']];
 function setup(){const sb=[['up','Upload'],['new','New parties'],['area','Areas'],['routes','Beat routes'],['bounce','Bounced cheques'],...(A()?[['team',SBON?'Staff':'Team'],['log',SBON?'Activity log':'Sign-in log']]:[])];if(!A()&&(st.sub==='team'||st.sub==='log'))st.sub='up';
   return`<div class="chips" style="margin-bottom:16px">${sb.map(([k,n])=>`<button data-sub="${k}" aria-pressed="${k===st.sub}">${n}${k==='new'&&unmatched().length?` (${unmatched().length})`:''}${k==='team'&&pendingJoin().length?` (${pendingJoin().length})`:''}</button>`).join('')}</div>`+({up:sUp,new:sNew,area:sArea,routes:sRoutes,bounce:sBounce,team:SBON?sStaff:sTeam,log:SBON?sAct:sLog})[st.sub]()}
-function sUp(){const at=k=>{const m=k==='rcpt'?(D.meta.rp||[]).slice(-1)[0]:D.meta[k];return m?.at?'Last uploaded '+new Date(m.at).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'Not uploaded yet'};
+function sUp(){const at=k=>{const m=k==='rcpt'?(D.meta.rp||[]).slice(-1)[0]:k==='stock'?D.stock?.meta:D.meta[k];return m?.at?'Last uploaded '+new Date(m.at).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'Not uploaded yet'};
   const ready=UP.filter(([k])=>st.up[k]?.res&&!st.up[k].res.block.length&&(!st.up[k].res.ask||st.up[k].ok)&&(!st.up[k].res.conf||st.up[k].cok));
   return`<h2>Upload files</h2><p class="sm" style="margin:4px 0 14px">Admin and manager can upload. Files are read on this phone or computer. Only the figures the app needs are saved. Nothing is sent to Tally.</p>
   ${SBON?`<p class="sm" style="margin:-6px 0 14px">${ic('shield','blue')} Salesman copies: ${st.svBusy?'updating…':st.svErr?`<span class="red">not updated (${esc(st.svErr)})</span>`:st.svAt?`updated ${esc(new Date(st.svAt).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}))} for ${st.svN||0} salesmen`:'not made yet'}. Each salesman's phone gets only his own parties. <button class="lnk" data-svgo="1">Update now</button></p>`:''}
   <div class="card drop" id="drop"><h3 style="display:flex;align-items:center;gap:10px">${ic('file','blue')}Upload one or more files together</h3><p class="sm">Pick any mix of party sheet, Group Summary, Day Book and rate list. Each file's type is detected for you.</p>
   <input type="file" id="fmulti" multiple accept=".xlsx,.xlsm,.xls" aria-label="Choose one or more Excel files">${(st.upx||[]).map(x=>`<p class="${x.err?'red':'sm'}">${esc(x.name)}: ${x.err?esc(x.err):'read as '+esc(KNAME[x.k])}</p>`).join('')}
   ${ready.length>1?`<button class="pri" data-puball="1">Save all ${ready.length} files</button>`:''}</div>
-  <div class="cards">${UP.map(([k,n,d])=>{const u=st.up[k];return`<div class="card"><h3 style="display:flex;align-items:center;gap:10px">${ic('file',{master:'blue',outs:'amber',rcpt:'green',rates:'violet'}[k])}${n}</h3><p class="sm">${d}</p><p class="sm">${at(k)}</p><input type="file" id="f_${k}" accept=".xlsx,.xlsm,.xls" aria-label="Choose ${n} file">
+  <div class="cards">${UP.map(([k,n,d])=>{const u=st.up[k];return`<div class="card"><h3 style="display:flex;align-items:center;gap:10px">${ic('file',{master:'blue',outs:'amber',rcpt:'green',rates:'violet',stock:'blue'}[k])}${n}</h3><p class="sm">${d}</p><p class="sm">${at(k)}</p><input type="file" id="f_${k}" accept=".xlsx,.xlsm,.xls" aria-label="Choose ${n} file">
   ${u?.err?`<p class="red">${esc(u.err)}</p>`:''}${u?.res?`${u.name?`<p class="sm">${esc(u.name)}</p>`:''}<p><b>${esc(u.res.sum)}</b></p>${u.res.block.length?`<div class="stop">${u.res.block.map(i=>`<p><b>Cannot save.</b> ${esc(i)}</p>`).join('')}</div>`:''}${u.res.iss.length?`<ul class="iss">${u.res.iss.map(i=>`<li>${esc(i)}</li>`).join('')}</ul>`:''}${u.res.conf?confView(k,u):''}${u.res.ask&&!u.res.block.length?`<label class="ask"><input type="checkbox" data-askok="${k}"${u.ok?' checked':''}> ${esc(u.res.ask)} Save anyway.</label>`:''}${u.res.block.length?'':`<button class="pri" data-pub="${k}"${(u.res.ask&&!u.ok)||(u.res.conf&&!u.cok)?' disabled':''}>${u.busy?esc(u.busy):'Save for the team'}</button>`}`:''}</div>`}).join('')}</div>
   ${(D.meta.checks||[]).length?`<div class="bar"><h2>Upload history and checks</h2><span class="sm">Last ${Math.min(30,D.meta.checks.length)} uploads</span></div><div class="scroll"><table class="lt"><thead><tr><th>When</th><th>By</th><th>File</th><th>Result</th><th>Flags</th></tr></thead><tbody>${D.meta.checks.slice(0,st.chkAll?30:8).map(c=>`<tr><td class="nw">${new Date(c.at).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}</td><td>${esc(c.by)}</td><td>${esc(KNAME[c.k]||c.k)}${c.file?`<br><span class="sm">${esc(c.file)}</span>`:''}</td><td>${esc(c.sum)}</td><td>${c.iss.length?`<details><summary>${c.iss.length} flag${c.iss.length>1?'s':''}</summary><ul class="iss">${c.iss.map(i=>`<li>${esc(i)}</li>`).join('')}</ul></details>`:'<span class="tag g">Clean</span>'}</td></tr>`).join('')}</tbody></table></div>${D.meta.checks.length>8&&!st.chkAll?'<button class="lnk" data-chkall="1">Show all</button>':''}`:''}`}
 function unmatched(){const amt=new Map();
@@ -2103,7 +2200,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button,li[
   else if(d.radd){const a=[...document.querySelectorAll('[data-ra]:checked')].map(i=>i.value);if(!a.length){say('Tick at least one area.');return}const n=$('rn').value.trim().slice(0,60)||a.map(tc).join(' & ');const m={...D.routes,['r'+Date.now().toString(36)]:{n,s:st.rs,a}};await saveMap('assign/routes',m,()=>D.routes=m);say('Route saved')}
   else if(d.rdel){const m={...D.routes};delete m[d.rdel];await saveMap('assign/routes',m,()=>D.routes=m);say('Route deleted')}
   else if(d.in){const s=me(),t=today(),now=new Date();const id=(st.uid||s)+'_'+t;try{await put('att/'+id,{s,by:st.uid||'',d:t,t:now.toISOString()});if(st.local||D.sample)D.att.push({id,s,d:t,t:now.toISOString()});show();say('Checked in')}catch(err){say('Could not check in. Try again.')}}
-  else if(d.puball){const order=['master','outs','rcpt','rates'].filter(k=>{const u=st.up[k];return u?.res&&!u.res.block.length&&(!u.res.ask||u.ok)&&(!u.res.conf||u.cok)});b.disabled=true;
+  else if(d.puball){const order=['master','outs','rcpt','rates','stock'].filter(k=>{const u=st.up[k];return u?.res&&!u.res.block.length&&(!u.res.ask||u.ok)&&(!u.res.conf||u.cok)});b.disabled=true;
     for(const k of order){const u=st.up[k];u.busy='Saving…';b.textContent=`Saving ${KNAME[k]}…`;try{u.res.file=u.name;await publish(k,u.res,()=>{});st.up[k]=null}catch(err){u.busy='';u.err='Saving failed. '+(err.message||err);show();return}}
     const left=['master','outs','rcpt','rates'].filter(k=>st.up[k]?.res);st.upx=[];show();say(`Saved ${order.length} file${order.length>1?'s':''}${left.length?`. ${left.length} still need a tick or a fix`:''}`)}
   else if(d.chkall){st.chkAll=1;show()}
@@ -2149,6 +2246,10 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button,li[
   else if(d.svgo){buildViews().then(()=>say('Salesman copies updated')).catch(e=>{st.svErr=e.message;st.svBusy=0;show();say('Could not update salesman copies')})}
   else if(d.acre){AC.rows=null;show()}else if(d.acdl)acDownload();else if(d.act!==undefined&&b.closest('.chips')){AC.type=d.act;show()}
   else if(d.acct){acctMenu($('acctm').hidden)}
+  else if(d.rk){st.rk=d.rk;show()}
+  else if(d.skf!=null&&b.matches('[data-skf]')){st.skf=st.skf===d.skf?'':d.skf;st.skAll=0;show()}
+  else if(d.skg!=null&&b.matches('[data-skg]')){st.skg=d.skg;show()}
+  else if(d.skall){st.skAll=1;show()}
   else if(d.wksave){wkSave(d.wksave).catch(e=>say('Could not save: '+e.message))}
   else if(d.sbretry)location.reload();
   else if(d.pwshow){const i=$(d.pwshow);if(i){const show=i.type==='password';i.type=show?'text':'password';b.innerHTML=show?EYEOFF:EYE;b.setAttribute('aria-pressed',String(show));b.setAttribute('aria-label',show?'Hide password':'Show password');i.focus()}}
@@ -2184,7 +2285,7 @@ document.addEventListener('keydown',capsChk);document.addEventListener('keyup',c
 document.addEventListener('input',e=>{const t=e.target;if(t.id==='stl')t.dataset.t=1;else if(t.id==='stn'){const l=$('stl');if(l&&!l.dataset.t)l.value=(t.value.trim().split(/\s+/)[0]||'').toLowerCase().replace(/[^a-z0-9._-]/g,'')}else if(t.id==='str'){$('stsw').hidden=t.value!=='salesman'}});
 document.addEventListener('change',e=>{const t=e.target;if(t.id==='wkm'){st.wkm=t.value;show();return}if(t.id==='str')$('stsw').hidden=t.value!=='salesman';else if(t.id==='acp'){AC.days=t.value;AC.rows=null;show()}else if(t.id==='acw'){AC.who=t.value;show()}else if(t.id==='acsv'){AC.sv=t.checked;show()}});
 let acT;document.addEventListener('input',e=>{const t=e.target;if(t.id!=='acq')return;AC.q=t.value;clearTimeout(acT);acT=setTimeout(()=>{const p=t.selectionStart;show();const n=$('acq');if(n){n.focus();n.setSelectionRange(p,p)}},250)});
-let qt;document.addEventListener('input',e=>{const t=e.target;if(t.id==='q'||t.id==='q2'||t.id==='hq'){st[t.id==='q'?'q':t.id==='q2'?'q2':'hq']=t.value;if(t.id==='q')st.qOpen=1;clearTimeout(qt);qt=setTimeout(()=>{const pos=t.selectionStart;show();const n=$(t.id);if(n){n.focus();n.setSelectionRange(pos,pos)}},250)}});
+let qt;document.addEventListener('input',e=>{const t=e.target;if(t.id==='q'||t.id==='q2'||t.id==='q3'||t.id==='hq'){st[t.id==='q'?'q':t.id==='q2'?'q2':t.id==='q3'?'q3':'hq']=t.value;if(t.id==='q')st.qOpen=1;clearTimeout(qt);qt=setTimeout(()=>{const pos=t.selectionStart;show();const n=$(t.id);if(n){n.focus();n.setSelectionRange(pos,pos)}},250)}});
 st.admin=true;boot();
 }
 </script></body></html>
