@@ -382,6 +382,28 @@ body.lgm .app{display:block}body.lgm main{padding:0;max-width:none}
 @supports not ((backdrop-filter:blur(2px)) or (-webkit-backdrop-filter:blur(2px))){.gl-card{background:#fff}}
 @media (prefers-reduced-transparency:reduce){.gl-card{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}}
 @media (prefers-reduced-motion:reduce){.gl-card{animation:none}.gl-spin{animation-duration:1.6s}}
+.tright{display:flex;align-items:center;gap:10px;margin-left:auto}
+.fresh{padding:6px 12px 6px 10px;border:1px solid var(--line);border-radius:999px;background:var(--card);white-space:nowrap}
+#vw{display:flex;align-items:center;gap:6px;height:38px;padding:0 2px 0 10px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--mute);font-size:13px}
+#vw>svg{width:18px;height:18px;flex:none}
+#vw select{border:0;background-color:transparent;min-height:34px;height:34px;font-weight:600;color:var(--ink);padding:0 26px 0 2px;max-width:150px;box-shadow:none}
+#vw select:focus-visible{outline:2px solid var(--brand);outline-offset:2px;border-radius:8px}
+.acct{position:relative}
+.acct-btn{display:flex;align-items:center;gap:8px;height:38px;padding:0 10px 0 4px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font-weight:600;font-size:14px;cursor:pointer;min-height:0}
+.acct-btn:hover{border-color:color-mix(in srgb,var(--brand) 45%,var(--line))}
+.acct-btn .av{width:30px;height:30px;font-size:12px;margin:0}
+.acct-btn>svg{width:16px;height:16px;color:var(--mute);transition:transform .15s}
+.acct-btn[aria-expanded=true]>svg{transform:rotate(180deg)}
+.acct-m{position:absolute;right:0;top:calc(100% + 8px);min-width:230px;padding:6px;border:1px solid var(--line);border-radius:14px;background:var(--card);box-shadow:0 14px 36px rgba(0,25,60,.16);z-index:60}
+.acct-m[hidden]{display:none}
+.acct-h{display:grid;gap:2px;padding:10px 12px 10px;margin-bottom:4px;border-bottom:1px solid var(--line)}
+.acct-h b{font-size:14.5px}.acct-h span{font-size:12.5px;color:var(--mute)}
+.acct-m button{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:0 12px;border:0;border-radius:10px;background:none;color:var(--ink);font-size:14.5px;font-weight:500;text-align:left;cursor:pointer}
+.acct-m button[hidden]{display:none}
+.acct-m button svg{width:18px;height:18px;color:var(--mute);flex:none}
+.acct-m button:hover,.acct-m button:focus-visible{background:var(--blue-bg);outline:none}
+.acct-m button[data-signout]{color:var(--red)}.acct-m button[data-signout] svg{color:var(--red)}
+@media (max-width:700px){#me{display:none}.acct-btn{padding:0 6px 0 4px;gap:4px}.fresh .upl{display:none}#vw .vl{display:none}#vw select{max-width:118px}}
 .sbform{display:grid;gap:12px;margin-top:16px;text-align:left}.sbform.g2{grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin:12px 0}.sbf{display:grid;gap:6px;font-size:13px;font-weight:600;color:var(--mute)}.sbf input,.sbf select{width:100%}.sbf[hidden]{display:none}tr.acbad td{background:color-mix(in srgb,var(--red) 6%,transparent)}.pwbox{display:flex;gap:8px;align-items:center}.pwbox input{flex:1 1 auto;min-width:0;width:auto!important}.pwbox .lnk{flex:none!important;width:auto!important;min-width:52px}.pwbox .eye{flex:none;width:44px;height:44px;display:grid;place-items:center;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--mute);cursor:pointer}.pwbox .eye:hover{color:var(--brandtx)}.gl.gl-in{min-height:0;background:none;padding:20px 0;overflow:visible}.gl.gl-in::before,.gl.gl-in::after{display:none}.gl.gl-in .gl-card{background:var(--card);color:var(--ink);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 1px 3px rgba(0,0,0,.08);border:1px solid var(--line);animation:none}.gl.gl-in .gl-card h1{color:var(--ink)}.pwscr{max-width:460px;margin:24px auto}.pwscr .sbform>button{width:100%}@media(max-width:760px){.row.st1{grid-template-columns:minmax(0,1fr)}.row.st1>.acts{justify-content:flex-start!important}}
 .lerr{color:var(--red);text-align:center;min-height:22px;font-size:14px;margin:12px 0 10px;font-weight:500}
 .pad{display:grid;grid-template-columns:repeat(3,76px);gap:16px 22px;justify-content:center}
@@ -396,7 +418,7 @@ input[type=file]{width:100%;font-size:14px;padding:8px}
 <div class="app">
 <aside class="side"><div class="brand"><img alt="Anurag Traders, Distributor of Electrical Goods" src="data:image/webp;base64,__LOGO__"></div><nav id="nav" aria-label="Screens"></nav><div class="side-foot">Data comes from Tally exports. Nothing is written back to Tally.</div></aside>
 <div>
-<header class="top"><span class="fresh" id="fresh"><i></i><span id="asof">Loading…</span></span><span class="acts" style="gap:10px"><span class="sm" id="me"></span><button class="out-btn" data-mypw="1" hidden>Password</button><button class="out-btn" data-signout="1">Sign out</button></span><label id="vw" hidden for="who"><span class="vl">Viewing as</span><select id="who" aria-label="Viewing as"></select></label></header>
+<header class="top"><span class="fresh" id="fresh"><i></i><span id="asof">Loading…</span></span><span class="tright"><label id="vw" hidden for="who" title="See the app as a salesman sees it"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span class="vl">View as</span><select id="who" aria-label="View the app as"></select></label><div class="acct"><button class="acct-btn" data-acct="1" aria-haspopup="menu" aria-expanded="false" aria-controls="acctm" aria-label="Account menu"><span class="av" id="acctav" aria-hidden="true"></span><span id="me"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="acct-m" id="acctm" role="menu" hidden><div class="acct-h"><b id="acctn"></b><span id="acctr"></span></div><button role="menuitem" data-mypw="1" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M10.8 12.2L20 3M16 7l3 3M14 9l2 2"/></svg>Change password</button><button role="menuitem" data-signout="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l-5-5 5-5M5 12h11"/></svg>Sign out</button></div></div></span></header>
 <div class="banner" id="ban" hidden><span id="bant"></span></div>
 <main id="main"><p class="empty">Loading…</p></main>
 </div></div>
@@ -883,11 +905,12 @@ function show(){
   if(SBON&&st.mustPw){$('me').textContent=sess.n;pwScr(true);return}
   document.body.classList.remove('lgm');
   $('me').textContent=sess.n;document.querySelector('[data-signout]').hidden=false;document.querySelector('[data-mypw]').hidden=!SBON;
+  $('acctav').textContent=sess.n.split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();$('acctn').textContent=sess.n;$('acctr').textContent={admin:'Admin',manager:'Manager',salesman:'Salesman'}[sess.r]||'';
   if(SBON&&st.pwOpen){pwScr(false);return}
   if(false){$('nav').innerHTML='';$('main').innerHTML=`<h2>Almost there</h2><p style="margin-top:10px">Your login is not linked to a salesman yet. Ask the owner to open Setup, then Team, and link you.</p>`;return}
   if(st.view&&(st.tab==='setup'||st.tab==='dash'))st.tab='today';if(!boss()&&st.tab==='setup'||!A()&&(st.tab==='dash'||st.tab==='notes')||st.view&&st.tab==='notes')st.tab='today';if(role()==='manager')st.tab='setup';
   $('vw').hidden=!A();if(A()){const ss=salesmen();$('who').innerHTML=`<option value="">Admin</option>`+ss.map(s=>`<option${s===st.view?' selected':''}>${esc(s)}</option>`).join('')}
-  const mo=D.meta.outs;$('asof').innerHTML=mo?`Data as of <b>${esc(dshow(mo.asOf)||'—')}</b><span class="upl"> · uploaded ${esc(new Date(mo.at).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}))}</span>`:'No outstanding uploaded yet';
+  const mo=D.meta.outs;const upAt=mo?new Date(mo.at).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'';$('asof').innerHTML=mo?`Data as of <b>${esc(dshow(mo.asOf)||'—')}</b><span class="upl"> · uploaded ${esc(upAt)}</span>`:'No data uploaded yet';$('fresh').title=mo?`Outstanding as of ${dshow(mo.asOf)}, uploaded ${upAt}`:'';
   const old=mo&&mo.asOf&&days(mo.asOf,today())>1;$('fresh').classList.toggle('old',!!old||!mo);const SM='Sample data: invented parties and amounts so you can see the app working. Upload your files in Setup to replace them.';if(D.sample)banner(SM);else if($('bant').textContent===SM)banner(st.local?'Demo mode: data stays on this device only and is not shared with other phones.':'');if(!D.sample&&old&&!$('bant').textContent.startsWith('Demo mode'))banner(`Outstanding is ${days(mo.asOf,today())} days old. Payments made since then are not shown.`);
   $('nav').innerHTML=tabs().map(([k,n])=>`<button data-tab="${k}"${k===st.tab?' aria-current="page"':''}${A()&&!st.view&&(k==='today'||k==='visits')?' class="dsk"':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k]||''}</svg><span>${n}</span></button>`).join('');
   $('main').innerHTML=({dash,today:todayScr,visits,outs,rcpt,rates,setup,notes,tasks:tasksScr})[st.tab]();
@@ -1104,6 +1127,9 @@ function rcptPending(months){const x=me(),R=pendingReport(st.rm),rows=x?R.rows.f
   ${rows.map((r,i)=>`<details class="pend"${x||i===0?' open':''}><summary><b>${esc(tc(r.s))}</b><span class="sm">${r.pc} pending · ${rs(r.po)}</span></summary>${r.list.length?`<div class="scroll"><table><thead><tr><th>Party</th><th>Area</th><th>OUTS.</th></tr></thead><tbody>${r.list.map(p=>`<tr><td>${esc(p.n)}</td><td>${esc(tc(p.a)||'—')}</td><td class="num">${inr(p.bal)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="sm" style="padding:10px 0">Every party owing more than ₹301 has paid this month.</p>'}</details>`).join('')}
   ${R.notInMaster.length&&!x?`<p class="sm" style="margin-top:14px">${R.notInMaster.length} paying parties are not in the party sheet. Their receipts count for their salesman, but they cannot appear as pending without a party sheet balance.</p>`:''}`}
 function loadJs(src){return new Promise((ok,no)=>{const e=document.createElement('script');e.src=src;if(SRI[src]){e.integrity=SRI[src];e.crossOrigin='anonymous'}e.onload=ok;e.onerror=()=>no(new Error('Could not load '+src));document.head.appendChild(e)})}
+function acctMenu(open){const m=$('acctm'),b=document.querySelector('[data-acct]');if(!m)return;m.hidden=!open;b.setAttribute('aria-expanded',String(open));if(open)m.querySelector('button:not([hidden])')?.focus()}
+document.addEventListener('click',e=>{const m=$('acctm');if(m&&!m.hidden&&!e.target.closest('.acct'))acctMenu(false);if(m&&!m.hidden&&e.target.closest('.acct-m button'))setTimeout(()=>acctMenu(false),0)},true);
+document.addEventListener('keydown',e=>{const m=$('acctm');if(!m||m.hidden)return;if(e.key==='Escape'){acctMenu(false);document.querySelector('[data-acct]').focus()}else if(e.key==='ArrowDown'||e.key==='ArrowUp'){const it=[...m.querySelectorAll('button:not([hidden])')],i=it.indexOf(document.activeElement);it[(i+(e.key==='ArrowDown'?1:it.length-1))%it.length]?.focus();e.preventDefault()}});
 function logEv(kind,detail){if(!SBON||!sbc||!sess)return Promise.resolve();return sbc.rpc('log_event',{p_kind:kind,p_detail:detail||'',p_device:devName()}).then(()=>{},()=>{})}
 function saveBlob(blob,name){logEv('download',name);const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
 async function dlPending(kind){const x=me(),R=pendingReport(st.rm),rows=x?R.rows.filter(r=>r.s===x):R.rows,mn=MNAME(R.m),base='Pending receipts '+mn+(x?' '+cap(x):'');
@@ -2049,6 +2075,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button,li[
   else if(d.signout)signOut();
   else if(d.svgo){buildViews().then(()=>say('Salesman copies updated')).catch(e=>{st.svErr=e.message;st.svBusy=0;show();say('Could not update salesman copies')})}
   else if(d.acre){AC.rows=null;show()}else if(d.acdl)acDownload();else if(d.act!==undefined&&b.closest('.chips')){AC.type=d.act;show()}
+  else if(d.acct){acctMenu($('acctm').hidden)}
   else if(d.sbretry)location.reload();
   else if(d.pwshow){const i=$(d.pwshow);if(i){const show=i.type==='password';i.type=show?'text':'password';b.innerHTML=show?EYEOFF:EYE;b.setAttribute('aria-pressed',String(show));b.setAttribute('aria-label',show?'Hide password':'Show password');i.focus()}}
   else if(d.mypw){st.pwOpen=true;show()}else if(d.pwcancel){st.pwOpen=false;show()}
