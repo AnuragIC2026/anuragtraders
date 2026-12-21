@@ -103,6 +103,7 @@ main{padding:24px 28px 48px;max-width:1240px}
 .sec.t-violet .sh{background:var(--violet-bg)}.sec.t-violet .scnt{color:var(--violet-ic)}.sec.t-violet{border-color:color-mix(in srgb,var(--violet-ic) 22%,var(--line))}
 .sec.t-green .sh{background:var(--green-bg)}.sec.t-green .scnt{color:var(--green-ic)}.sec.t-green{border-color:color-mix(in srgb,var(--green-ic) 22%,var(--line))}
 .sec+.anyv,.anyv+.sec{margin-top:22px}
+.bkbar{border:1px solid color-mix(in srgb,var(--amber-ic) 30%,var(--line))}.bkbar .ic{background:var(--card)}.bkbar .pri{margin-left:auto}.big2{min-height:48px;padding:0 22px;font-size:15px}
 .grp{display:flex;justify-content:space-between;gap:10px;padding:18px 4px 8px;font-size:13px;font-weight:600;color:var(--mute)}
 .bars .row{grid-template-columns:7.5em minmax(0,1fr) auto}
 .meter{height:10px;background:var(--k0);border-radius:0 5px 5px 0}
@@ -861,6 +862,7 @@ async function sbStart(u){let p=null;try{p=(await sbc.from('profiles').select('n
   if(p.role==='admin')sbc.from('profiles').select('id,name,role,salesman,active').then(({data})=>{st.prof=data||[];show()},()=>{});
   if(p.role!=='salesman')st.db.get('sv','~index').then(async x=>{if(x){st.svAt=x.at;st.svN=x.n;show()}
     // something changed since the salesman copies were made (for example a fix made straight in the database): remake them
+    if(p.role==='admin')st.db.get('cfg','backup').then(b=>{st.bk=b||{at:null};show()}).catch(()=>{});
     if(p.role==='admin'&&x?.at){const{data}=await sbc.from('docs').select('id').in('coll',[...SV_FEED]).gt('updated_at',x.at).limit(1);if(data?.length)svLater()}}).catch(()=>{});
 }
 async function sbSignIn(){const id=lg.u,pw=lg.p;lg.busy=1;show();let u=null,err='',must=false;
@@ -2154,8 +2156,25 @@ function logCheck(meta,k,res,name){const now=new Date().toISOString();meta.check
 
 // ---------- setup ----------
 const UP=[['master','Party sheet','Your Excel with PARTY LIST, VISITORS (salesman), PLACE (area) and LIMIT. Upload when parties or salesmen change.'],['outs','Outstanding','Tally Group Summary of Sundry Debtors, exported to Excel. Upload daily.'],['rcpt','Receipts','Tally Day Book (all vouchers) or Receipt Register, exported to Excel. Only Receipt vouchers are counted. Upload 1st of the month to today; it replaces that period.'],['stock','Stock Summary','Tally Stock Summary, detailed (Alt+F5) so items show, exported to Excel. Upload daily, or whenever stock moves. Salesmen see quantities only; values are admin only.'],['rates','Rate list','Monthly rate list workbook. Upload whenever prices change.']];
-function setup(){const sb=[['up','Upload'],...(A()?[['new','New parties']]:[]),['area','Areas'],...(ROUTES_ON?[['routes','Beat routes']]:[]),['bounce','Bounced cheques'],...(A()?[['team',SBON?'Staff':'Team'],['log',SBON?'Activity log':'Sign-in log']]:[])];if(!A()&&(st.sub==='team'||st.sub==='log'||st.sub==='new'))st.sub='up';
-  return`<div class="chips" style="margin-bottom:16px">${sb.map(([k,n])=>`<button data-sub="${k}" aria-pressed="${k===st.sub}">${n}${k==='new'&&unmatched().length?` (${unmatched().length})`:''}${k==='team'&&pendingJoin().length?` (${pendingJoin().length})`:''}</button>`).join('')}</div>`+({up:sUp,new:sNew,area:sArea,routes:sRoutes,bounce:sBounce,team:SBON?sStaff:sTeam,log:SBON?sAct:sLog})[st.sub]()}
+// ---------- backup: admin downloads everything entered in the app as one file; reminder after 7 days ----------
+const BK_DAYS=7,BK_SKIP=new Set(['sv']);
+const bkAge=()=>st.bk?.at?Math.floor((Date.now()-new Date(st.bk.at))/864e5):null;
+const bkDue=()=>realA()&&SBON&&st.bk&&(bkAge()===null||bkAge()>=BK_DAYS);
+function bkBar(){if(!bkDue())return'';const a=bkAge();return`<div class="offb bkbar">${ic('shield','amber')}<span><b>Backup due.</b> ${a===null?'No backup taken yet.':`Last backup ${a} days ago.`} Keep one every week.</span><button class="pri" data-backup="1">Download backup</button></div>`}
+async function dlBackup(){if(!realA())throw new Error('Only the admin can take a backup.');const out=[];
+  const{data:cs,error:e0}=await sbc.from('docs').select('coll').limit(10000);if(e0)throw new Error(e0.message);
+  const colls=[...new Set(cs.map(r=>r.coll))].filter(c=>!BK_SKIP.has(c)).sort();
+  for(const n of colls)for(let f=0;;f+=500){const{data,error}=await sbc.from('docs').select('coll,id,data,owner,updated_at,updated_by').eq('coll',n).order('id').range(f,f+499);if(error)throw new Error(error.message);out.push(...data);if(data.length<500)break}
+  const at=new Date().toISOString(),body=JSON.stringify({app:'Anurag Traders',kind:'backup',version:1,at,by:sess.n,rows:out.length,colls,docs:out});
+  saveBlob(new Blob([body],{type:'application/json'}),`Anurag Traders backup ${today()}.json`);
+  st.bk={at,by:sess.n,rows:out.length,kb:Math.round(body.length/1024)};await st.db.doc('cfg/backup').set(st.bk).catch(()=>{});return st.bk}
+function sBackup(){const b=st.bk,a=bkAge();
+  return`<h2>Backup</h2><p class="sm" style="margin:4px 0 14px">One file with everything stored in the app: uploads, visits, promises, bounced cheques, tasks, party mappings, stock links and settings. Staff passwords are not in it. Keep it safe: it has all your business figures.</p>
+  <div class="tiles"><div class="tile tn-${a===null||a>=BK_DAYS?'amber':'green'}"><span>${ic('shield',a===null||a>=BK_DAYS?'amber':'green')}Last backup</span><b>${b?.at?esc(dshow(iso(new Date(b.at))))+(a?`, ${a} day${a>1?'s':''} ago`:', today'):'Never'}</b><em>${b?.at?`${b.rows||'—'} records · ${b.kb||'—'} KB · by ${esc(b.by||'')}`:'Take the first one now'}</em></div></div>
+  <button class="pri big2" data-backup="1" style="margin:16px 0">Download backup now</button>
+  <ol class="nlist"><li>The file goes to your Downloads folder.</li><li>Copy it to Google Drive or a pen drive. Keep the last 4 to 5 files.</li><li>The app reminds you here and on the Dashboard when 7 days have passed.</li><li>To bring data back from a file, send it to the person who looks after the app. Restoring is not a button, so nobody can overwrite live data by mistake.</li></ol>`}
+function setup(){const sb=[['up','Upload'],...(A()?[['new','New parties']]:[]),['area','Areas'],...(ROUTES_ON?[['routes','Beat routes']]:[]),['bounce','Bounced cheques'],...(A()?[['team',SBON?'Staff':'Team'],['log',SBON?'Activity log':'Sign-in log']]:[]),...(realA()&&SBON&&!st.view?[['backup','Backup']]:[])];if(st.sub==='backup'&&!(realA()&&SBON))st.sub='up';if(!A()&&(st.sub==='team'||st.sub==='log'||st.sub==='new'))st.sub='up';
+  return`<div class="chips" style="margin-bottom:16px">${sb.map(([k,n])=>`<button data-sub="${k}" aria-pressed="${k===st.sub}">${n}${k==='new'&&unmatched().length?` (${unmatched().length})`:''}${k==='team'&&pendingJoin().length?` (${pendingJoin().length})`:''}${k==='backup'&&bkDue()?' (due)':''}</button>`).join('')}</div>`+({up:sUp,new:sNew,area:sArea,routes:sRoutes,bounce:sBounce,team:SBON?sStaff:sTeam,log:SBON?sAct:sLog,backup:sBackup})[st.sub]()}
 function sUp(){const at=k=>{const m=k==='rcpt'?(D.meta.rp||[]).slice(-1)[0]:k==='stock'?D.stock?.meta:D.meta[k];return m?.at?'Last uploaded '+new Date(m.at).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'Not uploaded yet'};
   const ready=UP.filter(([k])=>st.up[k]?.res&&!st.up[k].res.block.length&&(!st.up[k].res.ask||st.up[k].ok)&&(!st.up[k].res.conf||st.up[k].cok));
   return`<h2>Upload files</h2><p class="sm" style="margin:4px 0 14px">Admin and manager can upload. Files are read on this phone or computer. Only the figures the app needs are saved. Nothing is sent to Tally.</p>
@@ -2231,7 +2250,7 @@ function sLog(){const ids=[...new Set(D.log.map(l=>l.u||l.by))];const nm=x=>x||'
 // ---------- dashboard ----------
 function hbars(rows,fmt,pal='k',lab){const mx=Math.max(1,...rows.map(r=>sum(r.v,x=>x)));return`<div class="bars">${rows.map(r=>`<div class="row"><b>${esc(tc(r.n))}</b><div class="stk" data-tip="${esc(r.n)}${lab?r.v.map((x,i)=>'&#10;'+lab[i]+': '+(typeof x==='number'&&x>999?rs(x):x)).join(''):''}" style="width:${sum(r.v,x=>x)/mx*100}%">${r.v.map((x,i)=>`<i style="flex:${x};background:var(--${pal}${i})"></i>`).join('')}</div><span class="num nw">${fmt(r)}</span></div>`).join('')}</div>`}
 const key=(l,pal='k')=>`<div class="key">${l.map((n,i)=>`<span><i style="background:var(--${pal}${i})"></i>${n}</span>`).join('')}</div>`;
-function dash(){const nd=noData();if(nd)return`<h2>Dashboard</h2>`+nd;const ss=salesmen(),P=B.parties,t=today();
+function dash(){const nd=noData();if(nd)return bkBar()+`<h2>Dashboard</h2>`+nd;const ss=salesmen(),P=B.parties,t=today();
   const owe=sum(P,p=>Math.max(0,p.net)),over=p=>p.l&&p.net>p.l?p.net-p.l:0,ovr=sum(P,over),ear=sum(P,p=>Math.max(0,p.e||0)),dO=owe-ear;
   const months=[...new Set(D.rcpt.map(r=>r.d?.slice(0,7)).filter(Boolean))].sort(),lm=months[months.length-1],sl=(n,d)=>salOf(n,d);
   const rm=D.rcpt.filter(r=>r.d?.startsWith(lm)),rec=sum(rm,r=>r.a),lastD=rm.reduce((a,r)=>r.d>a?r.d:a,''),dN=+lastD.slice(8,10)||0;
@@ -2293,7 +2312,7 @@ function dash(){const nd=noData();if(nd)return`<h2>Dashboard</h2>`+nd;const ss=s
    area:`<div><h3>Top 10 areas by outstanding</h3>${hbars(ar,r=>cr(r.v[0]),'t')}</div>`,
    chk:`<div><h3>Check-in times, last 7 days</h3><div class="scroll"><table><thead><tr><th>Salesman</th>${wk.map(d=>`<th>${pd(d).toLocaleDateString('en-IN',{weekday:'short',day:'numeric'})}</th>`).join('')}</tr></thead><tbody>${ss.map(x=>`<tr><td>${esc(tc(x))}</td>${wk.map(d=>{const a=D.att.find(y=>y.s===x&&y.d===d);return`<td class="num">${a?esc(tm_(a)):'<span class="z">—</span>'}</td>`}).join('')}</tr>`).join('')}</tbody></table></div></div>`};
   const ins=`<section class="pane ins"><header><h2>Insights</h2><div class="seg sm2" role="tablist">${tabs.map(([k,n])=>`<button role="tab" data-ins="${k}" aria-selected="${k===it}" aria-pressed="${k===it}">${n}</button>`).join('')}</div></header>${panel[it]}</section>`;
-  return`<div class="ph"><div><h1>Overview</h1><p class="sm">${new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'})}${D.meta.outs?` · outstanding as of ${esc(dshow(D.meta.outs.asOf))}`:''}</p></div></div>
+  return bkBar()+`<div class="ph"><div><h1>Overview</h1><p class="sm">${new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'})}${D.meta.outs?` · outstanding as of ${esc(dshow(D.meta.outs.asOf))}`:''}</p></div></div>
   ${kpi}<div class="dgrid">${team}${attn}</div>${ins}`}
 
 // ---------- visit dialog ----------
@@ -2344,7 +2363,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button,li[
   else if(d.view!==undefined){setView('s:'+d.view)}else if(d.viewback){setView('')}
   else if('visit'in d)openV(d.visit);
   else if('bounce'in d)openB(d.bounce);
-  else if(d.rv){st.rv=d.rv;show()}else if(d.dl){b.disabled=true;const t0=b.textContent;if(d.dl==='ozip')b.textContent='Preparing…';try{await (d.dl.startsWith('o')?dlOuts(d.dl,d.ri):d.dl.startsWith('r')?dlReceipts(d.dl):dlPending(d.dl))}catch(err){say('Could not make the file: '+(err.message||err))}finally{b.disabled=false;b.textContent=t0}}
+  else if(d.rv){st.rv=d.rv;show()}else if(d.backup){b.disabled=true;const t0=b.textContent;b.textContent='Preparing backup…';try{const r=await dlBackup();say(`Backup saved: ${r.rows} records. Copy the file to Google Drive or a pen drive.`);show()}catch(err){say('Backup failed: '+(err.message||err))}finally{b.disabled=false;b.textContent=t0}}else if(d.dl){b.disabled=true;const t0=b.textContent;if(d.dl==='ozip')b.textContent='Preparing…';try{await (d.dl.startsWith('o')?dlOuts(d.dl,d.ri):d.dl.startsWith('r')?dlReceipts(d.dl):dlPending(d.dl))}catch(err){say('Could not make the file: '+(err.message||err))}finally{b.disabled=false;b.textContent=t0}}
   else if(d.ov){st.ovw=d.ov;show()}
   else if(d.rper){if(d.rper==='all'){const ms=rMonths();st.rf=ms[ms.length-1]+'-01';st.rt=monthEnd(ms[0])}else{st.rf=d.rper+'-01';st.rt=monthEnd(d.rper)}show()}
   else if(d.rasn){const Q=receiptReport(st.rf,st.rt),ms=[...new Set(Q.tx.map(y=>y.d.slice(0,7)))];let ov={...D.ov},n=0;for(const el of document.querySelectorAll('[data-qs]')){const k=el.dataset.qs,v=el.value;if(!v)continue;const sc=document.querySelector(`[data-qm="${CSS.escape(k)}"]`).value,cur=ov[k]||{};if(v==='__x')ov[k]={...cur,x:1};else if(sc==='all')ov[k]={...cur,s:v};else{const pm={...(cur.per||{})};for(const m of ms)if(Q.tx.some(y=>y.k===k&&y.d.startsWith(m)))pm[m]=v;ov[k]={...cur,per:pm}}n++}if(!n){say('Choose a salesman for at least one party.');return}await saveMap('assign/ov',ov,()=>D.ov=ov);say(n+' saved')}
