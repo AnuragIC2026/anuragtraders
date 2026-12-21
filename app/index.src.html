@@ -1068,7 +1068,7 @@ const vCount=(k,m)=>D.visits.filter(v=>K(v.p)===k&&v.d.startsWith(m)).length;
 const openBounce=()=>D.bounce.filter(b=>b.st!=='cleared');
 function gapList(x){const t=today();return(x?B.parties.filter(p=>p.s===x):B.parties.filter(p=>p.s)).filter(p=>p.net>0&&!p.ph).map(p=>{const lv=lastVisit(p.k);return{...p,lv,gap:lv?days(lv,t):null}}).filter(p=>p.gap===null||p.gap>=7).sort((a,b)=>b.net-a.net)}
 function plan(){const x=me(),t=today(),pr=new Map(promises().map(v=>[K(v.p),v])),bo=new Map(openBounce().map(b=>[K(b.p),b])),vt=new Set(D.visits.filter(v=>v.d===t&&(!x||v.s===x)).map(v=>K(v.p)));
-  const rs_=routesOf(x),rt=rs_.find(r=>r.id===routeToday(x)),areas=new Set(rt?rt.a.map(K):[]),m=t.slice(0,7);
+  const rs_=ROUTES_ON?routesOf(x):[],rt=ROUTES_ON?rs_.find(r=>r.id===routeToday(x)):null,areas=new Set(rt?rt.a.map(K):[]),m=t.slice(0,7);
   const deco=p=>{const lv=lastVisit(p.k);return{...p,v:pr.get(p.k),lv,b:bo.get(p.k),vc:vCount(p.k,m),gap:lv?days(lv,t):null}},my=mine();
   const due=my.filter(p=>{const v=pr.get(p.k);return v&&v.on<=t&&!vt.has(p.k)}).map(deco);
   const bnc=my.filter(p=>bo.has(p.k)&&!vt.has(p.k)&&!due.some(q=>q.k===p.k)).map(deco);
