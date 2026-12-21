@@ -127,7 +127,7 @@ export async function handle(req, sb, signer) {
       return { error: /already|registered|exists/i.test(m) ? "That user ID is already taken." : "Could not create the login." };
     }
     const id = data.user.id;
-    const { error: pe } = await sb.from("profiles").insert({ id, name, role, salesman: role === "salesman" ? salesman : null, active: true });
+    const { error: pe } = await sb.from("profiles").insert({ id, name, role, salesman: role === "admin" ? null : (salesman || null), active: true });
     if (pe) { await sb.auth.admin.deleteUser(id); return { error: "Could not save the staff profile." }; }
     return { id };
   }
@@ -201,7 +201,7 @@ export async function handle(req, sb, signer) {
     if (!ROLES.includes(role)) return out({ error: "Pick a role." }, 400);
     if (role === "salesman" && !salesman) return out({ error: "Pick the salesman name used in Tally." }, 400);
     const r = await create(name, login, pin, role, salesman, true);
-    if (!r.error) await log(uid, "staff_added", `${name}, ${role}${role === "salesman" ? " (" + salesman + ")" : ""}, user ID ${login}`);
+    if (!r.error) await log(uid, "staff_added", `${name}, ${role}${role !== "admin" && salesman ? " (" + salesman + ")" : ""}, user ID ${login}`);
     return r.error ? out(r, 400) : out({ ok: true, id: r.id });
   }
 
@@ -241,8 +241,8 @@ export async function handle(req, sb, signer) {
     if (role === "salesman" && !salesman) return out({ error: "Pick the salesman name used in Tally." }, 400);
     if (id === uid && role !== "admin") return out({ error: "You cannot remove your own admin role." }, 400);
     const before = await nameOf(id);
-    const { error } = await sb.from("profiles").update({ name, role, salesman: role === "salesman" ? salesman : null }).eq("id", id);
-    if (!error) await log(uid, "staff_edited", `${before} is now: ${name}, ${role}${role === "salesman" ? " (" + salesman + ")" : ""}`);
+    const { error } = await sb.from("profiles").update({ name, role, salesman: role === "admin" ? null : (salesman || null) }).eq("id", id);
+    if (!error) await log(uid, "staff_edited", `${before} is now: ${name}, ${role}${role !== "admin" && salesman ? " (" + salesman + ")" : ""}`);
     return error ? out({ error: "Could not update." }, 500) : out({ ok: true });
   }
 
