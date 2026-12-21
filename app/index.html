@@ -1134,7 +1134,7 @@ function viewOpts(){const pr=(st.prof||[]).filter(x=>x.active!==false),sal=new M
   for(const x of salesmen())sal.set(x,{v:x,n:tc(x),login:false});
   for(const x of pr.filter(x=>x.role==='salesman'&&x.salesman)){const k=x.salesman.toUpperCase();sal.set(k,{v:k,n:x.name,login:true})}
   if(!SBON)for(const k of sal.keys())sal.get(k).login=true;
-  const mgr=SBON?pr.filter(x=>x.role==='manager').map(x=>({v:x.name,n:x.name})):[{v:'Manager',n:'Manager'}];
+  let mgr=SBON?pr.filter(x=>x.role==='manager').map(x=>({v:x.name,n:x.name})):[];if(!mgr.length)mgr=[{v:'Manager',n:'Manager (no login yet)'}];
   const sel=st.viewM?'m:'+st.viewM:st.view?'s:'+st.view:'';
   const o=(v,t)=>`<option value="${esc(v)}"${v===sel?' selected':''}>${esc(t)}</option>`;
   return o('','Admin (you)')+`<optgroup label="Salesmen">${[...sal.values()].sort((a,b)=>a.n.localeCompare(b.n)).map(x=>o('s:'+x.v,x.n+(x.login?'':' (no login yet)'))).join('')}</optgroup>`+(mgr.length?`<optgroup label="Managers">${mgr.map(x=>o('m:'+x.v,x.n)).join('')}</optgroup>`:'')}
