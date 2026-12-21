@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-2h92+LQMLXbDluvdjwu5XYI+GeopIqE6iXvMLz48b+Y='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://jvbbjdocflfpeylpjmyg.supabase.co wss://jvbbjdocflfpeylpjmyg.supabase.co; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-Dnb6ZZ5QgIY0sbaQIfeSVMSvjF+kd9CbPVVpau+xlfU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://jvbbjdocflfpeylpjmyg.supabase.co wss://jvbbjdocflfpeylpjmyg.supabase.co; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
 <meta name="referrer" content="no-referrer">
 <title>Anurag Traders Field App</title>
 <meta name="claude:search" content="Field sales and collections web app for an electrical goods distributor. The admin uploads Excel exports from the accounts software; salesmen see their parties by area, a daily visit plan, outstanding, receipts, a rate list by credit term, record visits and payment promises, and check in for attendance. Clean light-grey dashboard with white cards, a left sidebar on computers and bottom tabs on phones, like a sales CRM or collection tracker.">
@@ -93,6 +93,8 @@ main{padding:24px 28px 48px;max-width:1240px}
 .tag{display:inline-block;font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--track);color:var(--mute);margin-left:8px;vertical-align:1px}.tag.r{background:var(--redsoft);color:var(--red)}
 .acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .scroll{overflow-x:auto}
+/* long lists: the column headings stay in view while the rows scroll under them */
+.stick{overflow:auto;max-height:calc(100dvh - 120px)}main>.scroll.stick{padding-top:0}.stick thead th{position:sticky;top:0;z-index:2;background:var(--card);box-shadow:inset 0 -1px 0 var(--line)}@media(max-width:899px){.stick{max-height:calc(100dvh - 190px)}}
 table{border-collapse:collapse;width:100%;font-size:13.5px}th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th:first-child,td:first-child{text-align:left;white-space:normal}th{font-weight:600;color:var(--mute);font-size:12.5px}tbody tr:hover{background:var(--track)}
 .tbl{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--sh);padding:4px 12px}
 .empty{padding:28px 4px;color:var(--mute)}
@@ -383,6 +385,7 @@ body.lgm .app{display:block}body.lgm main{padding:0;max-width:none}
 @supports not ((backdrop-filter:blur(2px)) or (-webkit-backdrop-filter:blur(2px))){.gl-card{background:#fff}}
 @media (prefers-reduced-transparency:reduce){.gl-card{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}}
 @media (prefers-reduced-motion:reduce){.gl-card{animation:none}.gl-spin{animation-duration:1.6s}}
+.wk{display:grid;gap:10px;margin-top:10px}.wkr{display:grid;grid-template-columns:110px 1fr;gap:10px;align-items:start;padding:10px 0;border-top:1px solid var(--line)}.wkr>b{padding-top:10px}.wkr input{width:100%}.wkr .wkn{margin-top:6px;font-size:14px}.wkcs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.wkc{display:inline-flex;gap:5px;align-items:center;padding:3px 9px;border-radius:999px;font-size:12.5px;border:1px solid var(--line)}.wkc.g{background:var(--green-bg);border-color:color-mix(in srgb,var(--green) 35%,var(--line))}.wkc.r{background:var(--red-bg);border-color:color-mix(in srgb,var(--red) 35%,var(--line))}.wkc em{font-style:normal;color:var(--mute)}@media(max-width:600px){.wkr{grid-template-columns:1fr}.wkr>b{padding-top:0}}
 .vbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;margin:0 0 16px;border:1px solid color-mix(in srgb,var(--brand) 30%,var(--line));border-radius:12px;background:var(--blue-bg);font-size:14px}.vbar>span:not(.ic){flex:1;min-width:200px}.vbar>.ic{flex:none}.vbar button{min-height:36px}
 .tright{display:flex;align-items:center;gap:10px;margin-left:auto}
 .fresh{padding:6px 12px 6px 10px;border:1px solid var(--line);border-radius:999px;background:var(--card);white-space:nowrap}
@@ -486,8 +489,10 @@ const EXCL=new Set(['DAMAGED (OUT OF WARRANTY PRODUCT)']);
 // Standing assignments decided by the owner: fixed salesman for outstanding and party views (STD_OUT),
 // for receipts (STD_RCPT), and dated changes (STD_HIST). They are business data, so they live in the
 // database (cfg/std, admin and manager only); each salesman's copy carries only his own entries.
-let STD_RCPT={},STD_HIST={},STD_OUT={};
-function setStd(x){STD_RCPT=x?.rcpt||{};STD_HIST=x?.hist||{};STD_OUT=x?.out||{};st.stdOk=1}
+let STD_RCPT={},STD_HIST={},STD_OUT={},MOVE={};
+function setStd(x){STD_RCPT=x?.rcpt||{};STD_HIST=x?.hist||{};STD_OUT=x?.out||{};MOVE=x?.move||{};st.stdOk=1}
+// a salesman who left: from the given month his parties belong to the one who took over; earlier months stay his
+const mv=(s,m)=>{let r=s;for(let i=0;i<5&&r&&MOVE[r]&&m>=MOVE[r].m;i++)r=MOVE[r].to;return r};
 const curM=()=>today().slice(0,7);
 const histOf=k=>[...(STD_HIST[k]||[]),...(D.ov[k]?.h||[])].sort((a,b)=>a.m<b.m?-1:a.m>b.m?1:0);
 function histSal(k,m){let r=null;for(const e of histOf(k))if(e.m<=m)r=e;return r}
@@ -504,13 +509,13 @@ function book(){
   const out=[];
   for(const[k,p]of m){const o=ovOf(k);if(o.x)continue;
     const e=om.get(k),net=D.outs?(e?e.dr:0):p.mo,adv=D.outs&&e?e.cr:0,ea=D.outs&&e&&e.e!=null?e.e:(p.me||0),hc=(D.ov[k]?.h||[]).filter(x=>x.m<=curM()).pop();
-    out.push({k,n:p.n,s:hc?.s||o.s||p.s||'',ms:p.s||'',a:amap(o.a||p.a),ph:K(o.a||p.a)==='CONTRACTOR',l:p.l,net,adv,e:ea,nw:e?.nw||0,inM:p.inM,ns:p.ns,mo:p.mo||0})}
+    out.push({k,n:p.n,s:mv(hc?.s||o.s||p.s||'',curM()),ms:p.s||'',a:amap(o.a||p.a),ph:K(o.a||p.a)==='CONTRACTOR',l:p.l,net,adv,e:ea,nw:e?.nw||0,inM:p.inM,ns:p.ns,mo:p.mo||0})}
   const idx=new Map(out.map(p=>[p.k,p]));
   return{parties:out,idx,res,amap};
 }
 let B=book();
 const mine=()=>{const s=me();return s?B.parties.filter(p=>p.s===s):B.parties};
-const salesmen=()=>[...new Set([...D.master.map(p=>p.s),...Object.values(D.ov).map(o=>o.s)].filter(Boolean))].sort();
+const salesmen=()=>[...new Set([...D.master.map(p=>p.s),...Object.values(D.ov).map(o=>o.s),...Object.values(STD_OUT).map(x=>x[0])].filter(Boolean).map(x=>mv(x,curM())))].sort();
 const lastVisit=k=>{let t=null;for(const v of D.visits)if(K(v.p)===k&&(!t||v.d>t))t=v.d;return t};
 function promises(){const by=new Map();for(const v of [...D.visits].sort((a,b)=>a.t<b.t?-1:1))by.set(K(v.p),v);return [...by.values()].filter(v=>v.o==='Promised payment'&&v.on)}
 
@@ -654,7 +659,7 @@ async function publish(kind,res,prog){
   logCheck(meta,kind,res,res.file);await put('book/meta',meta);D.meta=meta;B=book();show()}
 
 // ---------- device-only storage (demo mode) ----------
-const LK=['meta','master','outs','rcpt','sales','osnap','rates','ov','amap','visits','att','pins','log','routes','bounce','rt'];
+const LK=['meta','master','outs','rcpt','sales','osnap','rates','ov','amap','visits','att','pins','log','routes','bounce','rt','week'];
 function loadLocal(){try{const j=JSON.parse(localStorage.getItem('at_demo')||'null');if(j){for(const k of LK)if(j[k]!==undefined)D[k]=j[k];B=book()}}catch(e){}}
 function sampleTargets(){const m=today().slice(0,7),o={};KNOWN.forEach((x,i)=>{o[x]={s:(4+i%4)*100000,r:(3+i%3)*100000}});return{[m]:o}}
 function loadTasks(){try{const j=JSON.parse(localStorage.getItem('at_tasks')||'null');if(j)Object.assign(T,j);T.targets=T.targets||{}}catch(e){}if(st.local&&!T.tasks.length&&!localStorage.getItem('at_tasks')){T.tasks=sampleTasks();T.targets=sampleTargets();T.tgSmp=1}}
@@ -680,7 +685,7 @@ function listen(db){
   if(SBON&&role()==='salesman'){const P={};
     const part=k=>Object.keys(P).filter(id=>P[id].k===k).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true})).flatMap(id=>P[id].rows||[]);
     coll('sv',d=>{for(const k in P)delete P[k];for(const x of d)P[x.id]=x.data();const m=Object.values(P).find(x=>x.k==='meta')||{};
-      setStd(m.std||{});D.meta=m.meta||{};D.ov=m.ov||{};D.amap=m.amap||{};D.routes=m.routes||{};T.cal={off:{},on:{},...(m.cal||{})};T.targets=m.targets||{};
+      setStd(m.std||{});D.meta=m.meta||{};D.ov=m.ov||{};D.amap=m.amap||{};D.week=m.week||{};D.routes=m.routes||{};T.cal={off:{},on:{},...(m.cal||{})};T.targets=m.targets||{};
       D.master=part('master');D.outs=m.hasOuts?part('outs'):null;D.rcpt=part('rcpt');D.sales=part('sales');D.osnap=(Object.values(P).find(x=>x.k==='osnap')||{}).m||{}});
     coll('rates',d=>{D.rates=rows(d)});coll('bounce',d=>{D.bounce=d.map(x=>({id:x.id,...x.data()}))});coll('route',d=>{D.rt=d.map(x=>x.data())});
     coll('visits',d=>{D.visits=d.map(x=>({id:x.id,...x.data()}))});coll('att',d=>{D.att=d.map(x=>({id:x.id,...x.data()}))});
@@ -688,7 +693,7 @@ function listen(db){
     return}
   coll('book',d=>{const m=d.find(x=>x.id==='meta');D.meta=m?{...m.data()}:{}});
   coll('master',d=>{D.master=rows(d)});coll('outs',d=>{D.outs=d.length?rows(d):null});coll('rcpt',d=>{D.rcpt=rows(d)});coll('sales',d=>{D.sales=rows(d)});coll('osnap',d=>{D.osnap=Object.fromEntries(d.map(x=>[x.id,x.data().m||{}]))});coll('rates',d=>{D.rates=rows(d)});
-  coll('assign',d=>{const o=d.find(x=>x.id==='ov'),a=d.find(x=>x.id==='area'),ro=d.find(x=>x.id==='routes');D.ov=o?{...(o.data().m||{})}:{};D.amap=a?{...(a.data().m||{})}:{};D.routes=ro?{...(ro.data().m||{})}:{}});
+  coll('assign',d=>{const o=d.find(x=>x.id==='ov'),a=d.find(x=>x.id==='area'),ro=d.find(x=>x.id==='routes'),wk=d.find(x=>x.id==='week');D.ov=o?{...(o.data().m||{})}:{};D.amap=a?{...(a.data().m||{})}:{};D.routes=ro?{...(ro.data().m||{})}:{};D.week=wk?{...(wk.data().m||{})}:{}});
   coll('bounce',d=>{D.bounce=d.map(x=>({id:x.id,...x.data()}))});coll('route',d=>{D.rt=d.map(x=>x.data())});
   coll('team',d=>{const m=d.find(x=>x.id==='map'),pz=d.find(x=>x.id==='pins');D.pins=pz?{...(pz.data().m||{})}:{};D.team=m?{...(m.data().m||{})}:{};});
   try{db.collection('log').orderBy('t','desc').limit(300).onSnapshot(s=>{D.log=s.docs.map(x=>({id:x.id,...x.data()}));if(st.sub==='log')show()},()=>{})}catch(e){}
@@ -715,7 +720,9 @@ async function sbStart(u){let p=null;try{p=(await sbc.from('profiles').select('n
   st.db=sbDb(sbc);st.user={profiles:async ids=>{const{data}=await sbc.from('profiles').select('id,name').in('id',ids);return Object.fromEntries((data||[]).map(x=>[x.id,{name:x.name}]))}};
   st.sbWait=0;listen(st.db);show();
   if(p.role==='admin')sbc.from('profiles').select('id,name,role,salesman,active').then(({data})=>{st.prof=data||[];show()},()=>{});
-  if(p.role!=='salesman')st.db.get('sv','~index').then(x=>{if(x){st.svAt=x.at;st.svN=x.n;show()}}).catch(()=>{});
+  if(p.role!=='salesman')st.db.get('sv','~index').then(async x=>{if(x){st.svAt=x.at;st.svN=x.n;show()}
+    // something changed since the salesman copies were made (for example a fix made straight in the database): remake them
+    if(p.role==='admin'&&x?.at){const{data}=await sbc.from('docs').select('id').in('coll',[...SV_FEED]).gt('updated_at',x.at).limit(1);if(data?.length)svLater()}}).catch(()=>{});
 }
 async function sbSignIn(){const id=lg.u,pw=lg.p;lg.busy=1;show();let u=null,err='',must=false;
   try{const r=await sbFn({action:'login',login:id,password:pw,device:devName()});const x=await sbc.auth.setSession(r.session);if(x.error)throw new Error('Could not sign in. Try again.');u=x.data.user;must=!!r.mustChange}catch(e){err=e.message||'Could not sign in. Try again.'}
@@ -772,7 +779,7 @@ async function buildViews(){if(!SBON||!boss()||!st.db?.bulk||D.sample)return;if(
     const tg={};for(const[m,x]of Object.entries(T.targets||{}))if(x&&x[s])tg[m]={[s]:x[s]};
     const routes={};for(const[id,r]of Object.entries(D.routes||{}))if(r.s===s)routes[id]=r;
     const pick=o=>Object.fromEntries(Object.entries(o).filter(([k])=>ks.has(k)));
-    P.push(['meta',{k:'meta',meta,ov,amap:D.amap,routes,cal:T.cal,targets:tg,hasOuts:!!D.outs,std:{out:pick(STD_OUT),rcpt:pick(STD_RCPT),hist:pick(STD_HIST)}}]);
+    P.push(['meta',{k:'meta',meta,ov,amap:D.amap,routes,cal:T.cal,targets:tg,hasOuts:!!D.outs,std:{out:pick(STD_OUT),rcpt:pick(STD_RCPT),hist:pick(STD_HIST),move:MOVE},week:(D.week||{})[s]?{[s]:D.week[s]}:{}}]);
     const ch=(k,a,n)=>chunk(a,n).forEach((c,i)=>P.push([k+'~'+i,{k,rows:c}]));
     ch('master',D.master.filter(p=>inK(p.n)),300);ch('outs',(D.outs||[]).filter(x=>inK(x.n)),300);ch('rcpt',D.rcpt.filter(x=>inK(x.p)),400);ch('sales',D.sales.filter(x=>inK(x.p)),400);
     const os={};for(const[d,m]of Object.entries(D.osnap||{})){const f={};for(const[k,v]of Object.entries(m))if(ks.has(k))f[k]=v;os[d]=f}P.push(['osnap',{k:'osnap',m:os}]);
@@ -921,9 +928,10 @@ function show(){
 function noData(){return!D.master.length?`<div class="card" style="margin-top:16px"><h3>No data yet</h3><p class="sm">${boss()?'Open Setup and upload the party sheet and the outstanding file.':'The office has not uploaded the party list yet.'}</p></div>`:''}
 
 // ---------- beat routes ----------
-function routesOf(x){const own=Object.entries(D.routes||{}).filter(([,r])=>r.s===x).map(([id,r])=>({id,...r}));if(own.length)return own;
+function routesOf(x){const wk=weekDay(x,today());return[...(wk?[wk]:[]),...routesOf0(x)]}
+function routesOf0(x){const own=Object.entries(D.routes||{}).filter(([,r])=>r.s===x).map(([id,r])=>({id,...r}));if(own.length)return own;
   const cnt=new Map();for(const p of B.parties)if(p.s===x&&!p.ph)cnt.set(p.a||'',(cnt.get(p.a||'')||0)+1);return[...cnt.keys()].sort((a,b)=>cnt.get(b)-cnt.get(a)).map(a=>({id:'auto:'+a,n:tc(a)||'No area',s:x,a:[a],auto:true}))}
-const routeToday=x=>D.rt.find(r=>r.s===x&&r.d===today())?.r||'';
+const routeToday=x=>D.rt.find(r=>r.s===x&&r.d===today())?.r||(weekDay(x,today())?'week:'+pd(today()).getDay():'');
 const routeName=x=>{const id=routeToday(x);return id?(routesOf(x).find(r=>r.id===id)?.n||''):''};
 const vCount=(k,m)=>D.visits.filter(v=>K(v.p)===k&&v.d.startsWith(m)).length;
 const openBounce=()=>D.bounce.filter(b=>b.st!=='cleared');
@@ -951,7 +959,7 @@ function todayScr(){
   <div class="chips routes">${q.routes.map(r=>`<button data-route="${esc(r.id)}" aria-pressed="${!!q.rt&&q.rt.id===r.id}">${esc(r.n)}<span class="cnt">${my.filter(p=>r.a.map(K).includes(K(p.a))).length}</span></button>`).join('')}</div>
   ${q.due.length?`<div class="grp"><span>Payment promised for today</span><span>${q.due.length}</span></div>`+q.due.map(prow).join(''):''}
   ${q.bnc.length?`<div class="grp"><span>Cheque bounced, collect again</span><span>${q.bnc.length}</span></div>`+q.bnc.map(prow).join(''):''}
-  ${q.rt?`<div class="grp"><span>${esc(q.rt.n)} · ${esc(q.rt.a.map(a=>tc(a)||'No area').join(', '))}</span><span class="nw">${q.route.length} parties</span></div>`+(q.route.map(prow).join('')||'<p class="empty">Every party on this route is visited today.</p>'):'<p class="empty">Pick the route you are travelling today. Every party on it will be listed here.</p>'}
+  ${q.rt?`<div class="grp"><span>${esc(q.rt.n)} · ${esc((q.rt.week?q.rt.names:q.rt.a.map(a=>tc(a)||'No area')).join(', '))}${q.rt.note?' · '+esc(q.rt.note):''}</span><span class="nw">${q.route.length} parties</span></div>`+(q.route.map(prow).join('')||'<p class="empty">Every party on this route is visited today.</p>'):'<p class="empty">Pick the route you are travelling today. Every party on it will be listed here.</p>'}
   ${q.done.length?`<div class="grp"><span>Done today</span><span>${q.done.length}</span></div>`+q.done.map(v=>`<div class="row"><div><h3>${esc(tc(v.p))}</h3><p class="sm">${esc(v.o)}${v.amt?' '+rs(v.amt):''}</p></div><span class="sm">${tm_(v)}</span></div>`).join(''):''}`}
 function teamTable(){const t=today(),ss=salesmen(),m=t.slice(0,7);
   return`<div class="scroll"><table><thead><tr><th>Salesman</th><th>Route today</th><th>Check-in</th><th>Visits today</th><th>This month</th><th>Not visited 7+ d</th><th>Promises due</th><th>Parties owe</th></tr></thead><tbody>${ss.map(x=>{const a=D.att.find(y=>y.s===x&&y.d===t);return`<tr><td><button class="lnk" data-view="${esc(x)}">${esc(tc(x))}</button></td><td>${esc(routeName(x))||'<span class="sm">Not picked</span>'}</td><td>${a?tm_(a):'<span class="red">Not in</span>'}</td><td class="num">${D.visits.filter(v=>v.s===x&&v.d===t).length}</td><td class="num">${D.visits.filter(v=>v.s===x&&v.d.startsWith(m)).length}</td><td class="num">${gapList(x).length}</td><td class="num">${promises().filter(v=>v.s===x&&v.on<=t).length}</td><td class="num">${cr(sum(B.parties.filter(p=>p.s===x),p=>Math.max(0,p.net)))}</td></tr>`}).join('')}</tbody></table></div>`}
@@ -992,7 +1000,8 @@ function rcpt(){const sw0=rcptTabs();if(st.rv==='tg')return sw0+targetsView();if
   if(st.rv==='pend')return sw+rcptPending(months);if(st.rv==='rep')return sw+rcptReportView(months);
   return sw+rcptReceived(months)}
 // ---------- receipt attribution ----------
-function rcptSal(k,d){const o=ovOf(k),p=B.idx.get(k),m=(d||'').slice(0,7);if(o.x)return{s:'',src:'Not a customer'};
+function rcptSal(k,d){const r=rcptSal0(k,d),m=(d||'').slice(0,7)||curM(),s2=mv(r.s,m);return s2===r.s?r:{s:s2,src:`${r.src}; ${tc(r.s)} left, ${tc(s2)} from ${MNAME(MOVE[r.s].m)}`}}
+function rcptSal0(k,d){const o=ovOf(k),p=B.idx.get(k),m=(d||'').slice(0,7);if(o.x)return{s:'',src:'Not a customer'};
   const hs=histSal(k,m||curM());if(hs&&hs.m!=='0000-00')return{s:hs.s,src:`Changed from ${MNAME(hs.m)}`};if(hs&&STD_HIST[k])return{s:hs.s,src:'Saved assignment'};
   if(STD_RCPT[k])return{s:STD_RCPT[k],src:p?.ms&&p.ms!==STD_RCPT[k]?`Receipt standing assignment (party sheet says ${tc(p.ms)})`:'Receipt standing assignment'};
   if(o.s)return{s:o.s,src:p?.inM&&p.ms&&p.ms!==o.s?`Standing assignment (party sheet says ${tc(p.ms)})`:p?.inM&&p.ms?'Party sheet':'Standing assignment'};
@@ -1173,7 +1182,7 @@ function rates(){if(!D.rates.length)return`<h2>Rate list</h2><p class="empty">${
   <div class="seg" role="group" aria-label="Company" style="margin-top:16px">${cos.map(x=>`<button data-co="${esc(x)}" aria-pressed="${x===st.co}">${esc(x)}<span class="cnt">${D.rates.filter(r=>coOf(r)===x).length}</span></button>`).join('')}</div>
   <div class="bar" style="margin-top:14px"><input id="q2" type="search" placeholder="Search all products" value="${esc(st.q2||'')}" style="flex:1;max-width:420px" aria-label="Search all products"></div>
   ${q?`<p class="sm">Showing matches from both companies.</p>`:`<div class="chips"><button data-cat="" aria-pressed="${!st.cat}">All ${esc(st.co)}</button>${cats.map(x=>`<button data-cat="${esc(x)}" aria-pressed="${x===st.cat}">${esc(x)}</button>`).join('')}</div>`}
-  <div class="scroll" style="margin-top:12px"><table><thead><tr><th>Product</th><th>MRP</th><th>Invoice price</th><th>Cash</th><th>15 days</th><th>30 days</th><th>60 days</th><th>60+ days</th></tr></thead><tbody>${l.map(r=>`<tr><td><b>${esc(r.n)}</b>${r.v?`<br><span class="sm">${esc(r.v)}</span>`:''}${q||!st.cat?`<br><span class="sm">${esc(q?coOf(r)+' · ':'')}${esc(catOf(r))}</span>`:''}</td><td class="num">${c(r.mrp)}</td><td class="num">${c(r.pp||D.cost[r.i]?.[0])}</td><td class="num"><b>${c(r.cash)}</b></td><td class="num">${c(r.p15)}</td><td class="num">${c(r.p30)}</td><td class="num">${c(r.p60)}</td><td class="num">${c(r.p6p)}</td></tr>`).join('')||'<tr><td colspan="8" class="sm">No products match.</td></tr>'}</tbody></table></div>`}
+  <div class="scroll stick" style="margin-top:12px"><table><thead><tr><th>Product</th><th>MRP</th><th>Invoice price</th><th>Cash</th><th>15 days</th><th>30 days</th><th>60 days</th><th>60+ days</th></tr></thead><tbody>${l.map(r=>`<tr><td><b>${esc(r.n)}</b>${r.v?`<br><span class="sm">${esc(r.v)}</span>`:''}${q||!st.cat?`<br><span class="sm">${esc(q?coOf(r)+' · ':'')}${esc(catOf(r))}</span>`:''}</td><td class="num">${c(r.mrp)}</td><td class="num">${c(r.pp||D.cost[r.i]?.[0])}</td><td class="num"><b>${c(r.cash)}</b></td><td class="num">${c(r.p15)}</td><td class="num">${c(r.p30)}</td><td class="num">${c(r.p60)}</td><td class="num">${c(r.p6p)}</td></tr>`).join('')||'<tr><td colspan="8" class="sm">No products match.</td></tr>'}</tbody></table></div>`}
 
 // ---------- health: red, yellow, green for parties and salesmen ----------
 // Payment: owing and nothing paid in 90 days (contractors: 6 months) is red. Paid this month less than 70% of last month's sales to the same date is yellow (contractors: last 6 months against the 6 months before).
@@ -1237,7 +1246,7 @@ function months13(R_){const x=pd(R_);return[...Array(13)].map((_,i)=>{const d=ne
 function monthSum(arrs,ms){const o=Object.fromEntries(ms.map(m=>[m,0]));for(const a of arrs)if(a)for(const[d,v]of a){const m=d.slice(0,7);if(m in o)o[m]+=v}return ms.map(m=>o[m])}
 // outstanding at each month end, counting each party for the salesman who had it in that month
 function snapSeriesOwner(x,ms){const ds=Object.keys(D.osnap||{}).sort();return ms.map(m=>{const last=ds.filter(d=>d.startsWith(m)).pop();if(!last)return null;const sn=D.osnap[last];let z=0;
-  for(const k in sn){const hs=histSal(k,m),o=hs&&hs.m!=='0000-00'?hs.s:hs&&STD_HIST[k]?hs.s:B.idx.get(k)?.s||ovOf(k).s;if(o===x)z+=sn[k]||0}return z})}
+  for(const k in sn){const hs=histSal(k,m),o=mv(hs&&hs.m!=='0000-00'?hs.s:hs&&STD_HIST[k]?hs.s:ovOf(k).s||B.idx.get(k)?.ms,m);if(o===x)z+=sn[k]||0}return z})}
 function snapSeries(keys,ms){const ds=Object.keys(D.osnap||{}).sort();return ms.map(m=>{const last=ds.filter(d=>d.startsWith(m)).pop();if(!last)return null;const sn=D.osnap[last];return sum(keys,k=>sn[k]||0)})}
 function chart2(ms,series,names,cols,fmt){const mx=Math.max(1,...series.flat().filter(v=>v!=null));
   return`<div class="ch"><div class="chl">${names.map((n,i)=>`<span><i style="background:${cols[i]}"></i>${n}</span>`).join('')}<em>Top: ${fmt(mx)}</em></div>
@@ -1410,6 +1419,16 @@ async function tgSave(m){try{await tput('cfg/tg_'+m,{m:T.targets[m]||{}})}catch(
 // ---------- tasks, working days and WhatsApp ----------
 const NH={'01-26':'Republic Day','08-15':'Independence Day','10-02':'Gandhi Jayanti'};
 const WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const WDL=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+// weekly visit plan: for each salesman, a plan per weekday, effective from a month; each month uses the latest plan started on or before it
+// area names are matched loosely, so ZooRoad = ZOO ROAD, Hathigaon = HATIGAON = HATIGOAN, Ullubari = ULUBARI
+const AK=x=>String(x||'').toUpperCase().replace(/[^A-Z0-9]/g,'').replace(/OA/g,'AO').replace(/(?!^)H/g,'').replace(/(.)\1+/g,'$1');
+const splitAreas=t=>String(t||'').split(/[,;\n]/).map(x=>x.trim()).filter(Boolean);
+function weekPlanOf(x,m){const L=((D.week||{})[x]||[]).filter(p=>p.from<=m).sort((a,b)=>a.from<b.from?-1:1);return L.pop()||null}
+function weekDay(x,d){const pl=weekPlanOf(x,d.slice(0,7));if(!pl)return null;const wd=pd(d).getDay(),e=pl.days?.[wd];if(!e||!splitAreas(e.t).length)return null;
+  const all=new Map();for(const p of B.parties)if(p.a)(all.get(AK(p.a))||all.set(AK(p.a),new Set()).get(AK(p.a))).add(p.a);
+  const names=splitAreas(e.t),a=[],miss=[];for(const n of names){const hit=all.get(AK(n));if(hit)a.push(...hit);else miss.push(n)}
+  return{id:'week:'+wd,n:`${WDL[wd]} plan`,s:x,a:[...new Set(a)],names,miss,note:e.note||'',week:1,from:pl.from}}
 function offName(d){const c=T.cal;if(c.on?.[d]!=null)return'';if(c.off?.[d]!=null)return c.off[d]||'Holiday';if(NH[d.slice(5)])return NH[d.slice(5)];if(pd(d).getDay()===0)return'Sunday';return''}
 const isWork=d=>!offName(d);
 function nextWork(d,n=1){let k=d;for(let i=0;i<400;i++){k=addD(k,n);if(isWork(k))return k}return k}
@@ -1910,11 +1929,29 @@ function sArea(){const cnt=new Map();for(const p of D.master){const a=K(p.a);cnt
 function sRoutes(){const ss=salesmen();if(!st.rs||!ss.includes(st.rs))st.rs=ss[0]||'';const x=st.rs;
   const own=Object.entries(D.routes||{}).filter(([,r])=>r.s===x),cnt=new Map();for(const p of B.parties)if(p.s===x&&!p.ph)cnt.set(p.a||'',(cnt.get(p.a||'')||0)+1);
   const areas=[...cnt.keys()].sort((a,b)=>cnt.get(b)-cnt.get(a));
-  return`<h2>Beat routes</h2><p class="sm" style="margin:4px 0 12px">A route is a group of areas a salesman covers in one trip. Each morning he picks one, and the app lists every party on it, plus anyone who promised to pay that day.</p>
+  return`<h2>Beat routes</h2><p class="sm" style="margin:4px 0 12px">A route is a group of areas a salesman covers in one trip. With a <b>weekly plan</b>, today's areas open by themselves on his Today screen each morning. He can still tap another route if his day changes.</p>
   <div class="bar" style="margin-top:0"><select id="rs" aria-label="Salesman">${ss.map(y=>`<option value="${esc(y)}"${y===x?' selected':''}>${esc(tc(y))}</option>`).join('')}</select></div>
+  ${weekEditor(x,cnt)}
+  <h3 style="margin:22px 0 8px">Other routes he can pick</h3>
   ${own.length?own.map(([id,r])=>`<div class="row"><div><h3>${esc(r.n)}</h3><p class="sm">${esc(r.a.map(a=>tc(a)||'No area').join(', '))} · ${B.parties.filter(p=>p.s===x&&r.a.map(K).includes(K(p.a))).length} parties</p></div><button data-rdel="${esc(id)}">Delete</button></div>`).join(''):`<p class="sm">No routes yet for ${esc(tc(x))}. Until you add some, each of his areas works as its own route.</p>`}
   <div class="card" style="margin-top:16px"><h3>Add a route for ${esc(tc(x))}</h3><label for="rn" style="display:grid;gap:6px;font-size:13px;font-weight:600;color:var(--mute)">Route name<input id="rn" placeholder="e.g. Monday: Ganeshguri and Dispur"></label>
   <p class="sm">Tick the areas on this route. Numbers show his parties in each area.</p><div class="ach">${areas.map(a=>`<label><input type="checkbox" value="${esc(a)}" data-ra="1"> ${esc(tc(a)||'No area')} <span class="sm">${cnt.get(a)}</span></label>`).join('')}</div><div><button class="pri" data-radd="1">Save route</button></div></div>`}
+function weekEditor(x,cnt){const cm=curM(),nm=iso(new Date(pd(cm+'-01').getFullYear(),pd(cm+'-01').getMonth()+1,1)).slice(0,7),m=st.wkm&&st.wkm>=cm?st.wkm:cm;
+  const plans=((D.week||{})[x]||[]).slice().sort((a,b)=>a.from<b.from?-1:1),pl=weekPlanOf(x,m),days=pl?.days||{};
+  const owners=n=>{const c=new Map();for(const p of B.parties)if(p.a&&AK(p.a)===AK(n)&&p.s)c.set(p.s,(c.get(p.s)||0)+1);return c};
+  const chips=t=>splitAreas(t).map(n=>{const mine=[...cnt.keys()].filter(a=>AK(a)===AK(n)).reduce((z,a)=>z+cnt.get(a),0),o=owners(n);
+    return mine?`<span class="wkc g">${esc(n)} <b>${mine}</b></span>`:`<span class="wkc r" title="None of his parties here">${esc(n)} <b>0</b>${o.size?` <em>${esc([...o].map(([s,c])=>tc(s)+' '+c).join(', '))}</em>`:' <em>no parties in this area</em>'}</span>`}).join('');
+  const covered=new Set(Object.values(days).flatMap(e=>splitAreas(e.t).map(AK))),off=[...cnt.keys()].filter(a=>a&&!covered.has(AK(a))).sort((a,b)=>cnt.get(b)-cnt.get(a));
+  return`<div class="card"><div class="bar" style="margin:0 0 6px"><h3>Weekly plan for ${esc(tc(x))}</h3><label class="sm" style="display:flex;gap:6px;align-items:center">Plan from <select id="wkm">${[cm,nm].map(v=>`<option value="${v}"${v===m?' selected':''}>${MNAME(v)}</option>`).join('')}</select></label></div>
+  <p class="sm">${pl?`In use from ${MNAME(pl.from)}${pl.from<m&&m!==cm?'':''}.`:'No weekly plan yet.'} Type the areas for each day, separated by commas, the way you write them on paper. Green: his parties there. Red: none of his parties, with who has parties there. Earlier months keep their old plan.</p>
+  ${plans.length>1?`<p class="sm">Plans: ${plans.map(p=>MNAME(p.from)).join(', ')}</p>`:''}
+  <div class="wk">${[1,2,3,4,5,6].map(d=>`<div class="wkr"><b>${WDL[d]}</b><div><input data-wkd="${d}" value="${esc(days[d]?.t||'')}" placeholder="Areas, e.g. Narengi, Chandmari" aria-label="${WDL[d]} areas"><input data-wkn="${d}" value="${esc(days[d]?.note||'')}" placeholder="Note (optional)" aria-label="${WDL[d]} note" class="wkn"><div class="wkcs">${chips(days[d]?.t||'')}</div></div></div>`).join('')}</div>
+  <div class="acts" style="justify-content:flex-start;margin-top:10px"><button class="pri" data-wksave="${esc(x)}">Save weekly plan from ${MNAME(m)}</button></div>
+  ${pl&&off.length?`<p class="hxl" style="margin-top:12px"><b>His areas on no day:</b> ${off.map(a=>`${esc(tc(a)||'No area')} (${cnt.get(a)})`).join(', ')}</p>`:''}</div>`}
+async function wkSave(x){const m=st.wkm&&st.wkm>=curM()?st.wkm:curM(),days={};
+  for(let d=1;d<=6;d++){const t=document.querySelector(`[data-wkd="${d}"]`).value.trim(),n=document.querySelector(`[data-wkn="${d}"]`).value.trim();if(t)days[d]={t,...(n?{note:n}:{})}}
+  const W={...(D.week||{})},L=(W[x]||[]).filter(p=>p.from!==m);L.push({from:m,days,by:sess?.n||'',at:new Date().toISOString()});W[x]=L.sort((a,b)=>a.from<b.from?-1:1);
+  await saveMap('assign/week',W,()=>{D.week=W});say(`Weekly plan saved for ${tc(x)} from ${MNAME(m)}`)}
 function sBounce(){return`<div class="bar" style="margin-top:0"><h2>Bounced cheques</h2><button class="pri" data-bounce="">Report bounced cheque</button></div>`+vBounce(null)}
 function pendingJoin(){return D.join.filter(j=>!D.team[j.id])}
 let names={};async function loadNames(ids){if(!st.user?.profiles||!ids.length)return;try{const p=await st.user.profiles(ids);let ch=false;for(const id of ids){const n=p?.[id]?.name||'';if(names[id]!==n){names[id]=n;ch=true}}if(ch&&(st.sub==='team'||st.sub==='log'))show()}catch(e){}}
@@ -2096,6 +2133,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button,li[
   else if(d.svgo){buildViews().then(()=>say('Salesman copies updated')).catch(e=>{st.svErr=e.message;st.svBusy=0;show();say('Could not update salesman copies')})}
   else if(d.acre){AC.rows=null;show()}else if(d.acdl)acDownload();else if(d.act!==undefined&&b.closest('.chips')){AC.type=d.act;show()}
   else if(d.acct){acctMenu($('acctm').hidden)}
+  else if(d.wksave){wkSave(d.wksave).catch(e=>say('Could not save: '+e.message))}
   else if(d.sbretry)location.reload();
   else if(d.pwshow){const i=$(d.pwshow);if(i){const show=i.type==='password';i.type=show?'text':'password';b.innerHTML=show?EYEOFF:EYE;b.setAttribute('aria-pressed',String(show));b.setAttribute('aria-label',show?'Hide password':'Show password');i.focus()}}
   else if(d.mypw){st.pwOpen=true;show()}else if(d.pwcancel){st.pwOpen=false;show()}
@@ -2128,7 +2166,7 @@ document.addEventListener('submit',e=>{const f=e.target;if(!['lf','sf','pf'].inc
 const capsChk=e=>{const t=e.target;if(!t||t.type!=='password'&&!t.dataset)return;const w=document.querySelector(`[data-caps="${t.id}"]`);if(w&&e.getModifierState)w.hidden=!e.getModifierState('CapsLock')};
 document.addEventListener('keydown',capsChk);document.addEventListener('keyup',capsChk);
 document.addEventListener('input',e=>{const t=e.target;if(t.id==='stl')t.dataset.t=1;else if(t.id==='stn'){const l=$('stl');if(l&&!l.dataset.t)l.value=(t.value.trim().split(/\s+/)[0]||'').toLowerCase().replace(/[^a-z0-9._-]/g,'')}else if(t.id==='str'){$('stsw').hidden=t.value!=='salesman'}});
-document.addEventListener('change',e=>{const t=e.target;if(t.id==='str')$('stsw').hidden=t.value!=='salesman';else if(t.id==='acp'){AC.days=t.value;AC.rows=null;show()}else if(t.id==='acw'){AC.who=t.value;show()}else if(t.id==='acsv'){AC.sv=t.checked;show()}});
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='wkm'){st.wkm=t.value;show();return}if(t.id==='str')$('stsw').hidden=t.value!=='salesman';else if(t.id==='acp'){AC.days=t.value;AC.rows=null;show()}else if(t.id==='acw'){AC.who=t.value;show()}else if(t.id==='acsv'){AC.sv=t.checked;show()}});
 let acT;document.addEventListener('input',e=>{const t=e.target;if(t.id!=='acq')return;AC.q=t.value;clearTimeout(acT);acT=setTimeout(()=>{const p=t.selectionStart;show();const n=$('acq');if(n){n.focus();n.setSelectionRange(p,p)}},250)});
 let qt;document.addEventListener('input',e=>{const t=e.target;if(t.id==='q'||t.id==='q2'||t.id==='hq'){st[t.id==='q'?'q':t.id==='q2'?'q2':'hq']=t.value;clearTimeout(qt);qt=setTimeout(()=>{const pos=t.selectionStart;show();const n=$(t.id);if(n){n.focus();n.setSelectionRange(pos,pos)}},250)}});
 st.admin=true;boot();
