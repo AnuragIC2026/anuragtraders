@@ -14,6 +14,7 @@ here = pathlib.Path(__file__).parent
 app = here / "app"
 src = (app / "index.src.html").read_text()
 logo = base64.b64encode((app / "logo.webp").read_bytes()).decode()
+fav = base64.b64encode((app / "favicon.png").read_bytes()).decode()
 
 # name: (file in vendor/, npm package@version, path inside the package)
 LIBS = {
@@ -47,7 +48,7 @@ assert GFONT in src
 
 def make(live):
     urls = {k: (f"vendor/{f}" if live else f"https://cdn.jsdelivr.net/npm/{pkg}/{p}") for k, (f, pkg, p) in LIBS.items()}
-    out = src.replace("__LOGO__", logo)
+    out = src.replace("__LOGO__", logo).replace("__FAV__", fav)
     out = out.replace("@@LIVE@@", "true" if live else "false")
     out = out.replace("/*@@GUARD@@*/", GUARD if live else "")
     out = out.replace("@@LIB@@", json.dumps({k: v for k, v in urls.items() if k != "xlsx"}, separators=(",", ":")))
