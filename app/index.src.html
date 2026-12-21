@@ -87,7 +87,22 @@ main{padding:24px 28px 48px;max-width:1240px}
 .card .row{background:none;border:0;border-top:1px solid var(--line);border-radius:0!important;padding:10px 0}
 .card .row:first-of-type{border-top:0}
 .row h3{font-weight:600}
-.grp.lh span:first-child{color:var(--ink);font-size:14.5px;font-weight:700}.grp.lh .lnk{font-size:13px}.lnote{margin:0 4px 8px}
+/* Today sections: one card per section, tinted header with icon, title, hint and count; rows inside; full-width footer */
+.sec{margin:22px 0 0;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:var(--sh)}
+.sec .sh{display:flex;align-items:center;gap:12px;padding:13px 14px;border-bottom:1px solid var(--line)}
+.sec .sh .ic{width:38px;height:38px;border-radius:11px;background:var(--card)}.sec .sh .ic svg{width:20px;height:20px}
+.sht{flex:1;min-width:0}.sht h2{margin:0;font-size:16.5px;font-weight:700;line-height:1.25;color:var(--ink)}.sht p{margin:2px 0 0;font-size:12.5px;color:var(--mute);line-height:1.35}
+.scnt{flex:none;min-width:34px;height:30px;padding:0 10px;border-radius:999px;display:grid;place-items:center;font-weight:700;font-size:14px;background:var(--card)}
+.sec .row{background:none;border:0;border-top:1px solid var(--line);border-radius:0!important;padding:12px 14px}.sec .sbody>.row:first-child{border-top:0}
+.sec .sbody>.empty{margin:0;border:0;border-radius:0}
+.sfoot{display:flex;width:100%;justify-content:center;align-items:center;gap:6px;min-height:48px;border:0;border-top:1px solid var(--line);border-radius:0;background:none;font-weight:700;font-size:14.5px;color:var(--brandtx,#004c86);cursor:pointer}.sfoot span{font-size:20px;line-height:1}
+.sec.t-amber .sh{background:var(--amber-bg)}.sec.t-amber .scnt{color:var(--amber-ic)}.sec.t-amber{border-color:color-mix(in srgb,var(--amber-ic) 22%,var(--line))}
+.sec.t-blue .sh{background:var(--blue-bg)}.sec.t-blue .scnt{color:var(--blue-ic)}.sec.t-blue{border-color:color-mix(in srgb,var(--blue-ic) 22%,var(--line))}
+.sec.t-red .sh{background:var(--red-bg)}.sec.t-red .scnt{color:var(--red-ic)}.sec.t-red{border-color:color-mix(in srgb,var(--red-ic) 22%,var(--line))}
+.sec.t-teal .sh{background:var(--teal-bg)}.sec.t-teal .scnt{color:var(--teal-ic)}.sec.t-teal{border-color:color-mix(in srgb,var(--teal-ic) 22%,var(--line))}
+.sec.t-violet .sh{background:var(--violet-bg)}.sec.t-violet .scnt{color:var(--violet-ic)}.sec.t-violet{border-color:color-mix(in srgb,var(--violet-ic) 22%,var(--line))}
+.sec.t-green .sh{background:var(--green-bg)}.sec.t-green .scnt{color:var(--green-ic)}.sec.t-green{border-color:color-mix(in srgb,var(--green-ic) 22%,var(--line))}
+.sec+.anyv,.anyv+.sec{margin-top:22px}
 .grp{display:flex;justify-content:space-between;gap:10px;padding:18px 4px 8px;font-size:13px;font-weight:600;color:var(--mute)}
 .bars .row{grid-template-columns:7.5em minmax(0,1fr) auto}
 .meter{height:10px;background:var(--k0);border-radius:0 5px 5px 0}
@@ -145,7 +160,7 @@ main{max-width:1180px}
 --g0:light-dark(#3a9c6c,#4fc489);--t0:light-dark(#2f9a96,#4cc3bd)}
 .meter.g{background:var(--g0)}
 .ic{width:30px;height:30px;border-radius:9px;display:inline-grid;place-items:center;flex:none}.ic svg{width:17px;height:17px}
-.ic.blue{background:var(--blue-bg);color:var(--blue-ic)}.ic.green{background:var(--green-bg);color:var(--green-ic)}.ic.amber{background:var(--amber-bg);color:var(--amber-ic)}.ic.red{background:var(--red-bg);color:var(--red-ic)}.ic.violet{background:var(--violet-bg);color:var(--violet-ic)}
+.ic.blue{background:var(--blue-bg);color:var(--blue-ic)}.ic.green{background:var(--green-bg);color:var(--green-ic)}.ic.amber{background:var(--amber-bg);color:var(--amber-ic)}.ic.red{background:var(--red-bg);color:var(--red-ic)}.ic.violet{background:var(--violet-bg);color:var(--violet-ic)}.ic.teal{background:var(--teal-bg);color:var(--teal-ic)}
 .tile>span{display:flex;align-items:center;gap:10px}
 .tiles.k4 .tile.tn-blue{background:color-mix(in srgb,var(--blue-bg) 55%,transparent)}.tiles.k4 .tile.tn-green{background:color-mix(in srgb,var(--green-bg) 55%,transparent)}.tiles.k4 .tile.tn-violet{background:color-mix(in srgb,var(--violet-bg) 55%,transparent)}.tiles.k4 .tile.tn-amber{background:color-mix(in srgb,var(--amber-bg) 55%,transparent)}
 .tn-blue .ic,.tn-green .ic,.tn-violet .ic,.tn-amber .ic{background:var(--card)}
@@ -1083,16 +1098,16 @@ const tm_=v=>esc(new Date(v.t).toLocaleTimeString('en-IN',{hour:'numeric',minute
 function noPay3(x){const H=hist(),R_=H.R,w0=addD(R_,-89),from=H.rc;if(!from)return{L:[],full:false,from:null};const full=from<=w0,cut=full?w0:from;
   const L=B.parties.filter(p=>p.s===x&&p.net>0).map(p=>{const lp=lastIn(H.r.get(p.k),R_);return{...p,lp:lp?lp[0]:null}}).filter(p=>!p.lp||p.lp<cut).sort((a,b)=>b.net-a.net);return{L,full,from}}
 const lrow=(p,amt,note)=>`<div class="row"><div><h3>${esc(tc(p.n))}</h3><p class="sm">${esc(tc(p.a)||'No area')}</p><p class="sm" style="margin-top:4px">${note}</p></div><div class="acts" style="justify-content:flex-end"><b class="num nw">${rs(amt)}</b><button data-visit="${esc(p.n)}">Visit</button></div></div>`;
-const lhead=(t,n,link)=>`<div class="grp lh"><span>${t}</span><span>${n}${link?` · ${link}`:''}</span></div>`;
+// one Today section: tinted header (icon, title, one-line hint, count) + rows + a full-width "See all" footer
+const sect=(tone,icon,title,hint,n,body,foot)=>`<section class="sec t-${tone}"><header class="sh">${ic(icon,tone)}<div class="sht"><h2>${title}</h2>${hint?`<p>${hint}</p>`:''}</div>${n!==''?`<span class="scnt">${n}</span>`:''}</header><div class="sbody">${body}</div>${foot||''}</section>`;
+const sfoot=(attrs,txt)=>`<button class="sfoot" ${attrs}>${txt}<span aria-hidden="true">›</span></button>`;
 function todayLists(x){const t=today(),months=[...new Set(D.rcpt.map(r=>r.d?.slice(0,7)).filter(Boolean))].sort().reverse(),m=months[0];let o='';
   if(m){const P=pendingReport(m).pending.filter(p=>p.s===x).sort((a,b)=>b.bal-a.bal);
-    o+=lhead(`No payment in ${esc(MNAME(m))}`,`${P.length} parties`,P.length>5?`<button class="lnk" data-navsub="rcpt" data-v="pend">See all</button>`:'')+(P.slice(0,5).map(p=>lrow(p,p.bal,'<span class="pill a">No payment this month</span>')).join('')||'<p class="empty pos">Every party owing more than ₹301 has paid this month.</p>')}
+    o+=sect('amber','wallet',`Not paid in ${esc(MNAME(m).split(' ')[0])}`,'Biggest 5 with no payment this month',P.length,P.slice(0,5).map(p=>{const H=hist(),lp=lastIn(H.r.get(p.k),H.R);return lrow(p,p.bal,lp?`Last paid ${esc(dshow(lp[0]))}`:'No payment on record')}).join('')||'<p class="empty pos">Every party owing more than ₹301 has paid this month.</p>',P.length>5?sfoot('data-navsub="rcpt" data-v="pend"',`See all ${P.length} parties`):'')}
   const O=B.parties.filter(p=>p.s===x&&p.net>0).sort((a,b)=>b.net-a.net);
-  o+=lhead('Highest outstanding',`${O.length} parties`,O.length>5?`<button class="lnk" data-tab="outs">See all</button>`:'')+(O.slice(0,5).map(p=>lrow(p,p.net,p.l&&p.net>p.l?`<span class="pill r">${rs(p.net-p.l)} over limit</span>`:p.l?`Limit ${rs(p.l)}`:'No credit limit set')).join('')||'<p class="empty pos">None of your parties owe money.</p>');
+  o+=sect('blue','up','Highest outstanding','Your 5 biggest dues',O.length,O.slice(0,5).map(p=>lrow(p,p.net,p.l&&p.net>p.l?`<span class="pill r">${rs(p.net-p.l)} over limit</span>`:p.l?`Limit ${rs(p.l)}`:'No credit limit set')).join('')||'<p class="empty pos">None of your parties owe money.</p>',O.length>5?sfoot('data-tab="outs"',`See all ${O.length} parties`):'');
   const N=noPay3(x),cap_=st.n3All?1e4:10;
-  if(N.from){o+=lhead(N.full?'No payment for 3 months or more':`No payment since ${esc(dshow(N.from))}`,`${N.L.length} parties`,'')+(N.full?'':`<p class="sm lnote">Receipts in the app start from ${esc(dshow(N.from))}. Upload the Day Book for the 3 months before to see the full 3-month list.</p>`)
-    +(N.L.slice(0,cap_).map(p=>lrow(p,p.net,p.lp?`<span class="pill r">Last paid ${esc(dshow(p.lp))}, ${days(p.lp,t)} days ago</span>`:`<span class="pill r">No payment since ${esc(dshow(N.from))}</span>`)).join('')||'<p class="empty pos">Every party with dues has paid recently.</p>')
-    +(N.L.length>cap_?`<button class="lnk" data-n3all="1" style="margin:10px 0">Show all ${N.L.length}</button>`:'')}
+  if(N.from){o+=sect('red','clock',N.full?'Not paid for 3+ months':`Not paid since ${esc(dshow(N.from))}`,N.full?'Biggest dues first':`Receipts in the app start ${esc(dshow(N.from))}. Upload older Day Books for 3 months.`,N.L.length,N.L.slice(0,cap_).map(p=>lrow(p,p.net,p.lp?`<span class="pill r">Last paid ${esc(dshow(p.lp))}, ${days(p.lp,t)} days ago</span>`:`<span class="pill r">No payment since ${esc(dshow(N.from))}</span>`)).join('')||'<p class="empty pos">Every party with dues has paid recently.</p>',N.L.length>cap_?sfoot('data-n3all="1"',`Show all ${N.L.length} parties`):'')}
   return o}
 function todayScr(){
   const x=me();if(!x&&boss())return teamDay();const nd=noData();if(nd)return nd;
@@ -1105,11 +1120,11 @@ function todayScr(){
   ${(()=>{const L=tasksOn(x,t),O=overdue(x,t),dn=L.filter(z=>isDone(z,t)).length;return L.length||O.length?`<button class="tcard" data-tab="tasks"><span class="ic violet" aria-hidden="true">${'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+ICO.tasks+'</svg>'}</span><span><b>Tasks today: ${dn} of ${L.length} done</b><small>${O.length?`<em class="red">${O.length} pending from earlier</em>`:esc(L.filter(z=>!isDone(z,t)).slice(0,2).map(z=>z.t).join(', ')||'All done')}</small></span><span class="chev">›</span></button>`:''})()}
   ${!ROUTES_ON?'':q.rt&&!st.rtOpen?`<div class="rtsel">${ic('pin','blue')}<div><small>Today's route</small><b>${esc(q.rt.n)}</b></div><button data-rtopen="1">Change route</button></div>`:`<div class="bar"><h2>Which route today?</h2>${q.rt?'<button data-rtopen="0">Close</button>':''}</div>
   <div class="chips routes">${q.routes.map(r=>`<button data-route="${esc(r.id)}" aria-pressed="${!!q.rt&&q.rt.id===r.id}">${esc(r.n)}<span class="cnt">${my.filter(p=>r.a.map(K).includes(K(p.a))).length}</span></button>`).join('')}</div>`}
-  <button class="anyv" data-visit="">${ic('pin','blue')}<span>Record visit for any party</span></button>${ROUTES_ON?'':(()=>{const G=gapList(x),L=G.slice(0,st.gAll?500:15);return`<div class="grp"><span>Biggest dues, not visited for 7 days</span><span class="nw">${G.length} parties</span></div>`+(L.map(prow).join('')||'<p class="empty pos">Every party with dues was visited this week.</p>')+(G.length>15&&!st.gAll?`<button class="lnk" data-gall="1" style="margin:10px 0">Show all ${G.length}</button>`:'')})()}
-  ${q.due.length?`<div class="grp"><span>Payment promised for today</span><span>${q.due.length}</span></div>`+q.due.map(prow).join(''):''}
-  ${q.bnc.length?`<div class="grp"><span>Cheque bounced, collect again</span><span>${q.bnc.length}</span></div>`+q.bnc.map(prow).join(''):''}
+  <button class="anyv" data-visit="">${ic('pin','blue')}<span>Record visit for any party</span></button>${ROUTES_ON?'':(()=>{const G=gapList(x),L=G.slice(0,st.gAll?500:15);return sect('teal','pin','Not visited for 7 days','Biggest dues first',G.length,L.map(prow).join('')||'<p class="empty pos">Every party with dues was visited this week.</p>',G.length>15&&!st.gAll?sfoot('data-gall="1"',`Show all ${G.length} parties`):'')})()}
+  ${q.due.length?sect('violet','cal','Payment promised today','Go and collect',q.due.length,q.due.map(prow).join('')):''}
+  ${q.bnc.length?sect('red','alert','Cheque bounced','Collect the money again',q.bnc.length,q.bnc.map(prow).join('')):''}
   ${!ROUTES_ON?'':q.rt?`<div class="grp"><span>${esc(q.rt.n)} · ${esc((q.rt.week?q.rt.names:q.rt.a.map(a=>tc(a)||'No area')).join(', '))}${q.rt.note?' · '+esc(q.rt.note):''}</span><span class="nw">${q.route.length} parties</span></div>`+(q.route.map(prow).join('')||'<p class="empty pos">Every party on this route is visited today.</p>'):'<p class="empty">Pick the route for today. Its parties will show here.</p>'}
-  ${q.done.length?`<div class="grp"><span>Done today</span><span>${q.done.length}</span></div>`+q.done.map(v=>`<div class="row"><div><h3>${esc(tc(v.p))}</h3><p class="sm">${esc(v.o)}${v.amt?' '+rs(v.amt):''}</p></div><span class="sm">${tm_(v)}</span></div>`).join(''):''}`}
+  ${q.done.length?sect('green','user','Visits done today','',q.done.length,q.done.map(v=>`<div class="row"><div><h3>${esc(tc(v.p))}</h3><p class="sm">${esc(v.o)}${v.amt?' '+rs(v.amt):''}</p></div><span class="sm">${tm_(v)}</span></div>`).join('')):''}`}
 function teamTable(){const t=today(),ss=salesmen(),m=t.slice(0,7);
   return`<div class="scroll"><table><thead><tr><th>Salesman</th><th>Route today</th><th>Check-in</th><th>Visits today</th><th>This month</th><th>Not visited 7+ d</th><th>Promises due</th><th>Parties owe</th></tr></thead><tbody>${ss.map(x=>{const a=D.att.find(y=>y.s===x&&y.d===t);return`<tr><td><button class="lnk" data-view="${esc(x)}">${esc(tc(x))}</button></td><td>${esc(routeName(x))||'<span class="sm">Not picked</span>'}</td><td>${a?tm_(a):'<span class="red">Not in</span>'}</td><td class="num">${D.visits.filter(v=>v.s===x&&v.d===t).length}</td><td class="num">${D.visits.filter(v=>v.s===x&&v.d.startsWith(m)).length}</td><td class="num">${gapList(x).length}</td><td class="num">${promises().filter(v=>v.s===x&&v.on<=t).length}</td><td class="num">${cr(sum(B.parties.filter(p=>p.s===x),p=>Math.max(0,p.net)))}</td></tr>`}).join('')}</tbody></table></div>`}
 function teamDay(){const nd=noData();if(nd)return`<h2>Team today</h2>`+nd;
