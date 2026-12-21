@@ -382,11 +382,12 @@ body.lgm .app{display:block}body.lgm main{padding:0;max-width:none}
 @supports not ((backdrop-filter:blur(2px)) or (-webkit-backdrop-filter:blur(2px))){.gl-card{background:#fff}}
 @media (prefers-reduced-transparency:reduce){.gl-card{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}}
 @media (prefers-reduced-motion:reduce){.gl-card{animation:none}.gl-spin{animation-duration:1.6s}}
+.vbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;margin:0 0 16px;border:1px solid color-mix(in srgb,var(--brand) 30%,var(--line));border-radius:12px;background:var(--blue-bg);font-size:14px}.vbar>span:not(.ic){flex:1;min-width:200px}.vbar>.ic{flex:none}.vbar button{min-height:36px}
 .tright{display:flex;align-items:center;gap:10px;margin-left:auto}
 .fresh{padding:6px 12px 6px 10px;border:1px solid var(--line);border-radius:999px;background:var(--card);white-space:nowrap}
 #vw{display:flex;align-items:center;gap:6px;height:38px;padding:0 2px 0 10px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--mute);font-size:13px}
 #vw>svg{width:18px;height:18px;flex:none}
-#vw select{border:0;background-color:transparent;min-height:34px;height:34px;font-weight:600;color:var(--ink);padding:0 26px 0 2px;max-width:150px;box-shadow:none}
+#vw select{border:0;background-color:transparent;min-height:34px;height:34px;font-weight:600;color:var(--ink);padding:0 26px 0 2px;max-width:200px;box-shadow:none}
 #vw select:focus-visible{outline:2px solid var(--brand);outline-offset:2px;border-radius:8px}
 .acct{position:relative}
 .acct-btn{display:flex;align-items:center;gap:8px;height:38px;padding:0 10px 0 4px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font-weight:600;font-size:14px;cursor:pointer;min-height:0}
@@ -476,7 +477,7 @@ const SBON=@@LIVE@@&&(/\.github\.io$/.test(location.hostname)||location.hostname
 let sbc=null;if(SBON)sess=null;
 const lsGet=k=>{try{return localStorage.getItem(k)||''}catch(e){return''}},lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const devName=()=>/Android/i.test(navigator.userAgent)?'Android phone':/iPhone|iPad/i.test(navigator.userAgent)?'iPhone':'Computer';
-const role=()=>sess?sess.r:'none',A=()=>role()==='admin',boss=()=>role()==='admin'||role()==='manager';
+const realA=()=>sess?.r==='admin',role=()=>sess?(realA()&&st.viewM?'manager':sess.r):'none',A=()=>role()==='admin',boss=()=>role()==='admin'||role()==='manager';
 const me=()=>A()?st.view:(sess?.r==='salesman'?sess.s:'');
 
 // ---------- derived book ----------
@@ -712,6 +713,7 @@ async function sbStart(u){let p=null;try{p=(await sbc.from('profiles').select('n
   st.tab=p.role==='admin'?'dash':p.role==='manager'?'setup':'today';st.sub='up';
   st.db=sbDb(sbc);st.user={profiles:async ids=>{const{data}=await sbc.from('profiles').select('id,name').in('id',ids);return Object.fromEntries((data||[]).map(x=>[x.id,{name:x.name}]))}};
   st.sbWait=0;listen(st.db);show();
+  if(p.role==='admin')sbc.from('profiles').select('id,name,role,salesman,active').then(({data})=>{st.prof=data||[];show()},()=>{});
   if(p.role!=='salesman')st.db.get('sv','~index').then(x=>{if(x){st.svAt=x.at;st.svN=x.n;show()}}).catch(()=>{});
 }
 async function sbSignIn(){const id=lg.u,pw=lg.p;lg.busy=1;show();let u=null,err='',must=false;
@@ -863,7 +865,7 @@ function sAct(){if(!AC.rows&&!AC.busy)acLoad();const all=(AC.rows||[]).filter(r=
   ${L.length>1500?`<p class="sm">Showing the newest 1,500 of ${L.length}. Narrow the period or download Excel for all.</p>`:''}`}`}
 function acDownload(){const L=acRows(),aoa=[['When','Who','Role','What','Details','Device','Internet address'],...L.map(r=>[new Date(r.at).toLocaleString('en-IN'),r.who,r.role,r.what,r.det,r.dev,r.ip])];
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(aoa),'Activity');saveBlob(new Blob([XLSX.write(wb,{bookType:'xlsx',type:'array'})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),'Activity log '+today()+'.xlsx')}
-async function stDo(btn,body,ok){const t=btn.textContent;btn.disabled=true;btn.textContent='Saving…';try{await sbFn(body);say(ok);st.staff=null;st.stEd=null;show()}catch(e){btn.disabled=false;btn.textContent=t;say(e.message)}}
+async function stDo(btn,body,ok){const t=btn.textContent;btn.disabled=true;btn.textContent='Saving…';try{await sbFn(body);say(ok);st.staff=null;st.stEd=null;sbc.from('profiles').select('id,name,role,salesman,active').then(({data})=>{st.prof=data||st.prof;show()},()=>{});show()}catch(e){btn.disabled=false;btn.textContent=t;say(e.message)}}
 let logged=false;async function logOpen(){if(logged||st.admin||!st.uid)return;logged=true;const t=tm(st.uid),now=new Date();try{await st.db.doc('log/'+iso(now).replace(/-/g,'')+'_'+Math.random().toString(36).slice(2,10)).set({by:st.uid,t:now.toISOString(),r:t?.r||(st.editor?'manager':'none'),s:t?.s||'',dev:/Android/i.test(navigator.userAgent)?'Android phone':/iPhone|iPad/i.test(navigator.userAgent)?'iPhone':'Computer'})}catch(e){}}
 let asked=false;async function askJoin(){if(asked)return;asked=true;try{await st.db.doc('join/'+st.uid).set({at:new Date().toISOString()})}catch(e){}}
 const banner=m=>{$('ban').hidden=!m;$('bant').textContent=m};
@@ -895,7 +897,7 @@ async function signIn(){const u=users().find(x=>x.k===lg.u);if(!u)return;const p
 function signOut(){if(SBON){Promise.race([logEv('signout',''),new Promise(r=>setTimeout(r,1500))]).then(()=>sbc?.auth.signOut({scope:'local'})).catch(()=>{}).finally(()=>location.reload());return}sess=null;try{sessionStorage.removeItem('at_sess')}catch(e){}show()}
 
 // ---------- screens ----------
-const IC2={"shield": "<path d=\"M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z\"/><path d=\"M9 12l2 2 4-4\"/>", "up": "<path d=\"M4 17l6-6 4 4 6-7\"/><path d=\"M15 8h5v5\"/>", "wallet": "<rect x=\"2.5\" y=\"6\" width=\"19\" height=\"13\" rx=\"2\"/><path d=\"M2.5 10h19M16 15h2\"/>", "down": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v10M8 13l4 4 4-4\"/>", "pin": "<path d=\"M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z\"/><circle cx=\"12\" cy=\"9.5\" r=\"2.5\"/>", "clock": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3 2\"/>", "cal": "<rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M3 10h18M8 3v4M16 3v4\"/>", "alert": "<path d=\"M12 3 2 20h20z\"/><path d=\"M12 10v4M12 17h.01\"/>", "user": "<circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21c0-4 4-6 8-6s8 2 8 6\"/>", "file": "<path d=\"M14 3H6v18h12V7z\"/><path d=\"M14 3v4h4M9 13h6M9 17h6\"/>"};
+const IC2={"eye": "<path d=\"M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>", "shield": "<path d=\"M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z\"/><path d=\"M9 12l2 2 4-4\"/>", "up": "<path d=\"M4 17l6-6 4 4 6-7\"/><path d=\"M15 8h5v5\"/>", "wallet": "<rect x=\"2.5\" y=\"6\" width=\"19\" height=\"13\" rx=\"2\"/><path d=\"M2.5 10h19M16 15h2\"/>", "down": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v10M8 13l4 4 4-4\"/>", "pin": "<path d=\"M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z\"/><circle cx=\"12\" cy=\"9.5\" r=\"2.5\"/>", "clock": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3 2\"/>", "cal": "<rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M3 10h18M8 3v4M16 3v4\"/>", "alert": "<path d=\"M12 3 2 20h20z\"/><path d=\"M12 10v4M12 17h.01\"/>", "user": "<circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21c0-4 4-6 8-6s8 2 8 6\"/>", "file": "<path d=\"M14 3H6v18h12V7z\"/><path d=\"M14 3v4h4M9 13h6M9 17h6\"/>"};
 const ic=(n,c)=>`<span class="ic ${c}" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${IC2[n]}</svg></span>`;
 const ICO={"dash": "<path d=\"M4 20V10M10 20V4M16 20v-7M22 20H2\"/>", "today": "<rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M3 10h18M8 3v4M16 3v4\"/>", "visits": "<path d=\"M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z\"/><circle cx=\"12\" cy=\"9.5\" r=\"2.5\"/>", "outs": "<rect x=\"2.5\" y=\"6\" width=\"19\" height=\"13\" rx=\"2\"/><path d=\"M2.5 10h19M16 15h2\"/>", "rcpt": "<path d=\"M6 3h12v18l-3-2-3 2-3-2-3 2z\"/><path d=\"M9 8h6M9 12h6\"/>", "rates": "<path d=\"M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z\"/><circle cx=\"7.5\" cy=\"7.5\" r=\"1.5\"/>", "setup": "<path d=\"M12 16V4M7 9l5-5 5 5M4 20h16\"/>", "tasks": "<path d=\"M9 6h11M9 12h11M9 18h11\"/><path d=\"m3.5 6 1.5 1.5L7.5 5M3.5 12l1.5 1.5L7.5 11M3.5 18l1.5 1.5L7.5 17\"/>", "notes": "<path d=\"M4 4.5A1.5 1.5 0 0 1 5.5 3H20v16H5.5A1.5 1.5 0 0 0 4 20.5z\"/><path d=\"M4 20.5A1.5 1.5 0 0 0 5.5 22H20v-3M8 7h8M8 11h6\"/>"};
 const tabs=()=>role()==='manager'?[['tasks','Tasks'],['setup','Upload data']]:[...(A()&&!st.view?[['dash','<span class="tl">Dashboard</span><span class="ts">Home</span>']]:[]),['today','Today'],...(A()&&!st.view?[['tasks','Tasks']]:[]),['visits','Visits'],['outs','<span class="tl">Outstanding</span><span class="ts">Dues</span>'],['rcpt','Receipts'],['rates','Rates'],...(!A()||st.view?[['tasks','Tasks']]:[]),...(boss()&&!st.view?[['setup','Setup']]:[]),...(A()&&!st.view?[['notes','Help']]:[])];
@@ -908,12 +910,12 @@ function show(){
   $('acctav').textContent=sess.n.split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();$('acctn').textContent=sess.n;$('acctr').textContent={admin:'Admin',manager:'Manager',salesman:'Salesman'}[sess.r]||'';
   if(SBON&&st.pwOpen){pwScr(false);return}
   if(false){$('nav').innerHTML='';$('main').innerHTML=`<h2>Almost there</h2><p style="margin-top:10px">Your login is not linked to a salesman yet. Ask the owner to open Setup, then Team, and link you.</p>`;return}
-  if(st.view&&(st.tab==='setup'||st.tab==='dash'))st.tab='today';if(!boss()&&st.tab==='setup'||!A()&&(st.tab==='dash'||st.tab==='notes')||st.view&&st.tab==='notes')st.tab='today';if(role()==='manager')st.tab='setup';
-  $('vw').hidden=!A();if(A()){const ss=salesmen();$('who').innerHTML=`<option value="">Admin</option>`+ss.map(s=>`<option${s===st.view?' selected':''}>${esc(s)}</option>`).join('')}
+  if(st.view&&(st.tab==='setup'||st.tab==='dash'))st.tab='today';if(!boss()&&st.tab==='setup'||!A()&&(st.tab==='dash'||st.tab==='notes')||st.view&&st.tab==='notes')st.tab='today';if(role()==='manager'&&!['setup','tasks'].includes(st.tab))st.tab='setup';
+  $('vw').hidden=!realA();if(realA())$('who').innerHTML=viewOpts();
   const mo=D.meta.outs;const upAt=mo?new Date(mo.at).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'';$('asof').innerHTML=mo?`Data as of <b>${esc(dshow(mo.asOf)||'—')}</b><span class="upl"> · uploaded ${esc(upAt)}</span>`:'No data uploaded yet';$('fresh').title=mo?`Outstanding as of ${dshow(mo.asOf)}, uploaded ${upAt}`:'';
   const old=mo&&mo.asOf&&days(mo.asOf,today())>1;$('fresh').classList.toggle('old',!!old||!mo);const SM='Sample data: invented parties and amounts so you can see the app working. Upload your files in Setup to replace them.';if(D.sample)banner(SM);else if($('bant').textContent===SM)banner(st.local?'Demo mode: data stays on this device only and is not shared with other phones.':'');if(!D.sample&&old&&!$('bant').textContent.startsWith('Demo mode'))banner(`Outstanding is ${days(mo.asOf,today())} days old. Payments made since then are not shown.`);
   $('nav').innerHTML=tabs().map(([k,n])=>`<button data-tab="${k}"${k===st.tab?' aria-current="page"':''}${A()&&!st.view&&(k==='today'||k==='visits')?' class="dsk"':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k]||''}</svg><span>${n}</span></button>`).join('');
-  $('main').innerHTML=({dash,today:todayScr,visits,outs,rcpt,rates,setup,notes,tasks:tasksScr})[st.tab]();
+  $('main').innerHTML=viewBar()+({dash,today:todayScr,visits,outs,rcpt,rates,setup,notes,tasks:tasksScr})[st.tab]();
 }
 function noData(){return!D.master.length?`<div class="card" style="margin-top:16px"><h3>No data yet</h3><p class="sm">${boss()?'Open Setup and upload the party sheet and the outstanding file.':'The office has not uploaded the party list yet.'}</p></div>`:''}
 
@@ -1127,6 +1129,18 @@ function rcptPending(months){const x=me(),R=pendingReport(st.rm),rows=x?R.rows.f
   ${rows.map((r,i)=>`<details class="pend"${x||i===0?' open':''}><summary><b>${esc(tc(r.s))}</b><span class="sm">${r.pc} pending · ${rs(r.po)}</span></summary>${r.list.length?`<div class="scroll"><table><thead><tr><th>Party</th><th>Area</th><th>OUTS.</th></tr></thead><tbody>${r.list.map(p=>`<tr><td>${esc(p.n)}</td><td>${esc(tc(p.a)||'—')}</td><td class="num">${inr(p.bal)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="sm" style="padding:10px 0">Every party owing more than ₹301 has paid this month.</p>'}</details>`).join('')}
   ${R.notInMaster.length&&!x?`<p class="sm" style="margin-top:14px">${R.notInMaster.length} paying parties are not in the party sheet. Their receipts count for their salesman, but they cannot appear as pending without a party sheet balance.</p>`:''}`}
 function loadJs(src){return new Promise((ok,no)=>{const e=document.createElement('script');e.src=src;if(SRI[src]){e.integrity=SRI[src];e.crossOrigin='anonymous'}e.onload=ok;e.onerror=()=>no(new Error('Could not load '+src));document.head.appendChild(e)})}
+// view as: each salesman and each manager, by name; admin sees exactly their screens
+function viewOpts(){const pr=(st.prof||[]).filter(x=>x.active!==false),sal=new Map();
+  for(const x of salesmen())sal.set(x,{v:x,n:tc(x),login:false});
+  for(const x of pr.filter(x=>x.role==='salesman'&&x.salesman)){const k=x.salesman.toUpperCase();sal.set(k,{v:k,n:x.name,login:true})}
+  if(!SBON)for(const k of sal.keys())sal.get(k).login=true;
+  const mgr=SBON?pr.filter(x=>x.role==='manager').map(x=>({v:x.name,n:x.name})):[{v:'Manager',n:'Manager'}];
+  const sel=st.viewM?'m:'+st.viewM:st.view?'s:'+st.view:'';
+  const o=(v,t)=>`<option value="${esc(v)}"${v===sel?' selected':''}>${esc(t)}</option>`;
+  return o('','Admin (you)')+`<optgroup label="Salesmen">${[...sal.values()].sort((a,b)=>a.n.localeCompare(b.n)).map(x=>o('s:'+x.v,x.n+(x.login?'':' (no login yet)'))).join('')}</optgroup>`+(mgr.length?`<optgroup label="Managers">${mgr.map(x=>o('m:'+x.v,x.n)).join('')}</optgroup>`:'')}
+function setView(v){if(v.startsWith('m:')){st.viewM=v.slice(2);st.view='';st.tab='setup';st.sub='up'}else if(v.startsWith('s:')){st.view=v.slice(2);st.viewM='';st.tab='today'}else{st.view='';st.viewM='';st.tab='dash'}st.pdash=null;st.sdash=null;show()}
+function viewBar(){if(!realA()||!(st.view||st.viewM))return'';const who=st.viewM||((st.prof||[]).find(x=>x.role==='salesman'&&x.salesman?.toUpperCase()===st.view)?.name||tc(st.view));
+  return`<div class="vbar" role="status">${ic('eye','blue')}<span>Viewing as <b>${esc(who)}</b> (${st.viewM?'manager':'salesman'}). This is exactly what ${st.viewM?'they':'he'} see${st.viewM?'':'s'}. Anything you change here is saved under your name.</span><button data-viewback="1">Back to admin</button></div>`}
 function acctMenu(open){const m=$('acctm'),b=document.querySelector('[data-acct]');if(!m)return;m.hidden=!open;b.setAttribute('aria-expanded',String(open));if(open)m.querySelector('button:not([hidden])')?.focus()}
 document.addEventListener('click',e=>{const m=$('acctm');if(m&&!m.hidden&&!e.target.closest('.acct'))acctMenu(false);if(m&&!m.hidden&&e.target.closest('.acct-m button'))setTimeout(()=>acctMenu(false),0)},true);
 document.addEventListener('keydown',e=>{const m=$('acctm');if(!m||m.hidden)return;if(e.key==='Escape'){acctMenu(false);document.querySelector('[data-acct]').focus()}else if(e.key==='ArrowDown'||e.key==='ArrowUp'){const it=[...m.querySelectorAll('button:not([hidden])')],i=it.indexOf(document.activeElement);it[(i+(e.key==='ArrowDown'?1:it.length-1))%it.length]?.focus();e.preventDefault()}});
@@ -1735,6 +1749,11 @@ const GUIDE=[
    'When someone leaves, press **Switch off**. He can no longer sign in. His past visits and records stay. You cannot switch off your own login.',
    'Phones stay signed in until the person presses Sign out. Each sign-in by a manager or salesman appears in Sign-in log.',
    'The very first admin login is created on the sign-in screen, once, before any staff exist.']},
+  {id:'viewas',t:'View as a salesman or manager',k:'view as preview see what salesman manager sees switch impersonate check',w:'Top bar, View as',who:'Admin',p:[
+   'Pick any salesman or manager in **View as** at the top. The app then shows exactly the screens and figures that person sees.',
+   'Salesmen are listed by their staff name. Salesmen in the data who have no login yet are marked **(no login yet)**.',
+   'A blue bar shows whose view you are in. Press **Back to admin**, or pick Admin (you), to return.',
+   'Anything you change while viewing, such as a visit, a task tick or an upload, is real and is saved under your own name in the Activity log.']},
   {id:'chsal',t:'Changing a party\'s salesman',k:'change salesman transfer reassign move party from this month history undo',w:'Open the party, Change salesman',who:'Admin, manager',p:[
    'Open the party and press **Change salesman**. Pick the new salesman and whether it starts this month or next month.',
    'Receipts and sales of earlier months stay with the old salesman. From the chosen month they count for the new one, in every screen and report.',
@@ -2017,7 +2036,7 @@ document.addEventListener('submit',e=>{const f=e.target;
 document.addEventListener('toggle',e=>{const g=e.target;if(g?.classList?.contains('hitem')&&g.open)st.hopen=g.id.slice(2);if(g?.dataset?.ag&&g.open){st.ag=g.dataset.ag;document.querySelectorAll('[data-ag][open]').forEach(x=>{if(x!==g)x.open=false})}},true);
 document.addEventListener('click',async e=>{const b=e.target.closest('button,li[data-pdash]');if(!b||b.closest('#vo'))return;const d=b.dataset;
   if(d.tab){st.tab=d.tab;st.pdash=st.sdash=null;if(d.gosub)st.sub=d.gosub;if(d.govt)st.vt=d.govt;show();scrollTo(0,0)}else if(d.sub){st.sub=d.sub;if(SBON&&d.sub==='log')AC.rows=null;if(SBON&&d.sub==='team')st.staff=null;show()}else if(d.cat!==undefined){st.cat=d.cat;show()}
-  else if(d.view!==undefined){st.view=d.view;st.tab='today';show()}
+  else if(d.view!==undefined){setView('s:'+d.view)}else if(d.viewback){setView('')}
   else if('visit'in d)openV(d.visit);
   else if('bounce'in d)openB(d.bounce);
   else if(d.rv){st.rv=d.rv;show()}else if(d.dl){b.disabled=true;const t0=b.textContent;if(d.dl==='ozip')b.textContent='Preparing…';try{await (d.dl.startsWith('o')?dlOuts(d.dl,d.ri):d.dl.startsWith('r')?dlReceipts(d.dl):dlPending(d.dl))}catch(err){say('Could not make the file: '+(err.message||err))}finally{b.disabled=false;b.textContent=t0}}
@@ -2094,7 +2113,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button,li[
 });
 document.addEventListener('submit',e=>{if(e.target.id==='lf'){e.preventDefault();signIn()}});
 document.addEventListener('change',async e=>{const t=e.target,d=t.dataset;
-  if(t.id==='who'){st.view=t.value;st.tab='today';show()}else if(t.id==='os'){st.os=t.value;show()}else if(t.id==='rm'){st.rm=t.value;st.rday='';show()}else if(t.id==='es'){st.es=t.value;show()}else if(t.id==='vm'){st.vm=t.value;show()}else if(t.id==='rf'||t.id==='rt'){if(t.value){st[t.id]=t.value;show()}}else if(t.id==='rs'){st.rs=t.value;show()}
+  if(t.id==='who'){setView(t.value)}else if(t.id==='os'){st.os=t.value;show()}else if(t.id==='rm'){st.rm=t.value;st.rday='';show()}else if(t.id==='es'){st.es=t.value;show()}else if(t.id==='vm'){st.vm=t.value;show()}else if(t.id==='rf'||t.id==='rt'){if(t.value){st[t.id]=t.value;show()}}else if(t.id==='rs'){st.rs=t.value;show()}
   else if(d.tr!==undefined||d.ts!==undefined){const id=d.tr??d.ts,m={...D.team},cur=tm(id)||{};if(d.tr!==undefined){if(!t.value)delete m[id];else m[id]={r:t.value,s:t.value==='salesman'?(cur.s||''):''}}else m[id]={r:'salesman',s:t.value};await saveMap('team/map',m,()=>D.team=m);say('Saved')}
   else if(d.ff){fstate()[d.ff]=t.value;show()}
   else if(d.askok){const u=st.up[d.askok];if(u)u.ok=t.checked;show()}
