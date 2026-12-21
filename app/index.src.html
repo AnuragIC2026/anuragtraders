@@ -116,6 +116,13 @@ main{padding:24px 28px 48px;max-width:1240px}
 .scroll{overflow-x:auto}
 /* long lists: the column headings stay in view while the rows scroll under them */
 .stick{overflow:auto;max-height:calc(100dvh - 120px)}main>.scroll.stick{padding-top:0}.stick thead th{position:sticky;top:0;z-index:2;background:var(--card);box-shadow:inset 0 -1px 0 var(--line)}@media(max-width:899px){.stick{max-height:calc(100dvh - 190px)}}
+/* sortable headers: the label is a button; the up/down arrows are faint until that column is sorted */
+th.sth{padding:0}th.sth .sb{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:5px;width:100%;justify-content:inherit;padding:10px 8px;cursor:pointer;font:inherit;color:inherit;min-height:40px}
+th.sth{text-align:right}th.sth:first-child{text-align:left}th.sth .sb{justify-content:flex-end}th.sth:first-child .sb{justify-content:flex-start}
+th.sth .sb:hover,th.sth .sb:focus-visible{color:var(--ink)}th.sth .sb:focus-visible{outline:2px solid var(--brand);outline-offset:-2px;border-radius:6px}
+.si{width:10px;height:14px;flex:none;fill:currentColor}.si path{opacity:.42}
+th[aria-sort]{color:var(--brandtx)}th[aria-sort=ascending] .si .up,th[aria-sort=descending] .si .dn{opacity:1}th[aria-sort] .si path:not(.up):not(.dn){opacity:.32}
+th[aria-sort=ascending] .si .dn,th[aria-sort=descending] .si .up{opacity:.18}
 table{border-collapse:collapse;width:100%;font-size:13.5px}th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th:first-child,td:first-child{text-align:left;white-space:normal}th{font-weight:600;color:var(--mute);font-size:12.5px}tbody tr:hover{background:var(--track)}
 .tbl{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--sh);padding:4px 12px}
 .empty{padding:28px 4px;color:var(--mute)}
@@ -1054,6 +1061,33 @@ const NAVK=['tab','sub','rk','rv','ovw','pdash','sdash','view','viewM','viewMS',
 function navSave(){try{if(sess)sessionStorage.setItem('at_nav',JSON.stringify({u:sess.k,...Object.fromEntries(NAVK.map(k=>[k,st[k]??null]))}))}catch(e){}}
 function navLoad(){if(st.navDone||!sess)return;st.navDone=1;try{const n=JSON.parse(sessionStorage.getItem('at_nav')||'null');if(!n||n.u!==sess.k)return;
   for(const k of NAVK)if(n[k]!=null&&n[k]!=='')st[k]=n[k];if((st.view||st.viewM)&&!realA()){st.view='';st.viewM='';st.viewMS=''}}catch(e){}}
+// ---------- sortable tables: every table header gets a button with an up/down arrow; tap to sort, tap again to flip ----------
+let SOBS=null;function sortWatch(){if(SOBS||!$('main'))return;let q=0;SOBS=new MutationObserver(()=>{if(q)return;q=1;requestAnimationFrame(()=>{q=0;sortable($('main'))})});SOBS.observe($('main'),{childList:true,subtree:true})}
+const TSORT={},SMON={jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11};
+const SICO='<svg class="si" viewBox="0 0 12 16" aria-hidden="true"><path class="up" d="M6 1.5 10 6.5H2z"/><path class="dn" d="M6 14.5 2 9.5h8z"/></svg>';
+function cellVal(td){const t=(td?.innerText||'').trim().split('\n')[0].trim();if(!t||t==='—'||t==='-')return null;if(/^out$/i.test(t))return{n:0};
+  const c=t.replace(/[₹,\s]/g,''),m=c.match(/^([-+−]?\d+(?:\.\d+)?)(cr|l|k|%)?/i);
+  if(m&&(m[0].length===c.length||/^[a-z(]/i.test(c.slice(m[0].length))||m[2])){let n=parseFloat(m[1].replace('−','-'));const u=(m[2]||'').toLowerCase();n*=u==='cr'?1e7:u==='l'?1e5:u==='k'?1e3:1;return{n}}
+  const d=t.match(/^(\d{1,2}) ([A-Za-z]{3})[a-z]*(?:,? (\d{4}))?/);if(d&&SMON[d[2].toLowerCase()]!=null)return{n:new Date(+(d[3]||new Date().getFullYear()),SMON[d[2].toLowerCase()],+d[1]).getTime(),d:1};
+  return{s:t}}
+function pinned(tr){return[...tr.cells].some(c=>c.colSpan>1)||/^total\b/i.test((tr.cells[0]?.innerText||'').trim())}
+function sortTable(tb,col,dir){const body=tb.tBodies[0];if(!body)return;const rows=[...body.rows],pin=rows.filter(pinned),L=rows.filter(r=>!pinned(r));
+  L.forEach((r,i)=>{if(r.dataset.oi==null)r.dataset.oi=i});const V=L.map(r=>cellVal(r.cells[col])),num=V.filter(v=>v&&v.n!=null).length>=V.filter(v=>v&&v.s!=null).length;
+  const pairs=L.map((r,i)=>[r,V[i]]),sg=dir==='ascending'?1:-1;
+  pairs.sort((a,b)=>{const x=a[1],y=b[1],xk=x&&(num?x.n!=null:x.s!=null),yk=y&&(num?y.n!=null:y.s!=null);if(!xk||!yk)return xk?-1:yk?1:a[0].dataset.oi-b[0].dataset.oi;
+    const c=num?x.n-y.n:x.s.localeCompare(y.s,'en',{numeric:true,sensitivity:'base'});return c*sg||a[0].dataset.oi-b[0].dataset.oi});
+  for(const[r]of pairs)body.appendChild(r);for(const r of pin)body.appendChild(r);
+  const hr=tb.tHead.rows[tb.tHead.rows.length-1];for(const th of hr.cells)th.removeAttribute('aria-sort');hr.cells[col]?.setAttribute('aria-sort',dir)}
+function tblKey(tb,i){return st.tab+'|'+i+'|'+[...tb.tHead.rows[tb.tHead.rows.length-1].cells].map(c=>c.textContent.trim()).join('/')}
+function sortable(root){[...root.querySelectorAll('table')].forEach((tb,i)=>{if(tb.dataset.srt||tb.classList.contains('lt')||tb.classList.contains('nosort')||!tb.tHead||!tb.tBodies[0])return;
+  const hr=tb.tHead.rows[tb.tHead.rows.length-1];if(!hr||[...hr.cells].some(c=>c.colSpan>1))return;tb.dataset.srt=1;
+  if(tb.tBodies[0].rows.length-[...tb.tBodies[0].rows].filter(pinned).length<2)return;
+  const key=tblKey(tb,i);
+  [...hr.cells].forEach((th,col)=>{if(!th.textContent.trim()||th.querySelector('button,input,select,a'))return;
+    th.classList.add('sth');th.innerHTML=`<button type="button" class="sb">${th.innerHTML}${SICO}</button>`;
+    th.firstChild.addEventListener('click',()=>{const cur=th.getAttribute('aria-sort'),V=[...tb.tBodies[0].rows].filter(r=>!pinned(r)).map(r=>cellVal(r.cells[col])),num=V.filter(v=>v&&v.n!=null&&!v.d).length>V.filter(v=>v&&v.s!=null).length;
+      const dir=cur?(cur==='ascending'?'descending':'ascending'):num?'descending':'ascending';TSORT[key]=[col,dir];sortTable(tb,col,dir)})});
+  if(TSORT[key])sortTable(tb,...TSORT[key])})}
 function show(){
   saveLocal();
   if(!sess){setFav('');st.navDone=0;loginScr();return}
@@ -1070,7 +1104,7 @@ function show(){
   const old=mo&&mo.asOf&&days(mo.asOf,today())>1;$('fresh').classList.toggle('old',!!old||!mo);const SM='Sample data: invented parties and amounts so you can see the app working. Upload your files in Setup to replace them.';if(D.sample)banner(SM);else if($('bant').textContent===SM)banner(st.local?'Demo mode: data stays on this device only and is not shared with other phones.':'');if(!D.sample&&old&&!$('bant').textContent.startsWith('Demo mode'))banner(`Old data: dues are from ${dshow(mo.asOf)} (${days(mo.asOf,today())} days ago).`);
   $('nav').innerHTML=tabs().map(([k,n])=>{const sub=navSubs(k),open=sub.length&&(st.navOpen?.[k]??k===st.tab);
     return`<div class="nrow${sub.length?' hasx':''}"><button data-tab="${k}"${k===st.tab?' aria-current="page"':''}${A()&&!st.view&&(k==='today'||k==='visits')?' class="dsk"':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k]||''}</svg><span>${n}</span></button>${sub.length?`<button class="nx" data-navx="${k}" aria-expanded="${!!open}" aria-label="${open?'Hide':'Show'} ${esc(n.replace(/<[^>]+>/g,''))} sections"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>`:''}</div>${open?`<div class="nsub">${sub.map(([v,l,on])=>`<button data-navsub="${k}" data-v="${v}"${on?' aria-current="true"':''}>${l}</button>`).join('')}</div>`:''}`}).join('');
-  $('main').innerHTML=viewBar()+({dash,today:todayScr,visits,outs,rcpt,rates,setup,notes,tasks:tasksScr})[st.tab]();setFav(st.tab);navSave();
+  $('main').innerHTML=viewBar()+({dash,today:todayScr,visits,outs,rcpt,rates,setup,notes,tasks:tasksScr})[st.tab]();setFav(st.tab);navSave();sortable($('main'));sortWatch();
 }
 function noData(){return!D.master.length?`<div class="card" style="margin-top:16px"><h3>No data yet</h3><p class="sm">${boss()?'Open Setup and upload the party sheet and the outstanding file.':'The office has not uploaded the party list yet.'}</p></div>`:''}
 
