@@ -1141,9 +1141,12 @@ const HC={};
 function hist(){const n=D.rcpt.length+':'+D.sales.length+':'+(D.meta.rp||[]).length+':'+(D.meta.sp||[]).length;if(HC.b===B&&HC.n===n)return HC.h;
   const r=new Map(),s=new Map(),add=(m,k,d,a)=>{let x=m.get(k);if(!x)m.set(k,x=[]);x.push([d,a])};
   for(const x of D.rcpt)if(x.d)add(r,B.res(x.p),x.d,x.a);for(const x of D.sales)if(x.d)add(s,B.res(x.p),x.d,x.a);
+  // per salesman, month by month: a party moved to another salesman counts for the new one only from the month of the change
+  const rs=new Map(),ss=new Map();for(const[k,l]of r)for(const[d,a]of l){const o=rcptSal(k,d).s;if(o)add(rs,o,d,a)}
+  for(const[k,l]of s){if(B.idx.get(k)?.ph)continue;for(const[d,a]of l){const o=rcptSal(k,d).s;if(o)add(ss,o,d,a)}}
   const minF=l=>(l||[]).reduce((a,p)=>!a||p.from<a?p.from:a,null),maxT=l=>(l||[]).reduce((a,p)=>!a||p.to>a?p.to:a,null),t=today();
   let R_=[maxT(D.meta.rp),maxT(D.meta.sp)].filter(Boolean).sort().pop()||t;if(R_>t)R_=t;
-  HC.b=B;HC.n=n;HC.h={r,s,rc:minF(D.meta.rp),sc:D.sales.length?minF(D.meta.sp):null,R:R_};HC.p=new Map();HC.s=new Map();return HC.h}
+  HC.b=B;HC.n=n;HC.h={r,s,rs,ss,rc:minF(D.meta.rp),sc:D.sales.length?minF(D.meta.sp):null,R:R_};HC.p=new Map();HC.s=new Map();return HC.h}
 function mwin(R_,back){const x=pd(R_),y=x.getFullYear(),m=x.getMonth(),e=new Date(y,m-back+1,0).getDate();return[iso(new Date(y,m-back,1)),iso(new Date(y,m-back,Math.min(x.getDate(),e)))]}
 const sumIn=(a,f,t)=>{let z=0;if(a)for(const[d,v]of a)if(d>=f&&d<=t)z+=v;return z};
 const lastIn=(a,t)=>{let z=null;if(a)for(const[d,v]of a)if(v>0&&d<=t&&(!z||d>z[0]))z=[d,v];return z};
@@ -1175,8 +1178,8 @@ function health(p){const H=hist();if(HC.p.has(p.k))return HC.p.get(p.k);const R_
     else{if(ca==='y')ws.push(['y',`Sales ${pctDown(cur,avg)}% below the 3-month average`]);if(cl==='y')ws.push(['y',`Sales ${pctDown(cur,ly)}% below ${mShort(mwin(R_,12)[0])} last year`])}}
   const h={pay,sal,all:worst(pay,sal),why:[...wp,...ws],wp,ws,m};HC.p.set(p.k,h);return h}
 function healthS(x){const H=hist();if(HC.s.has(x))return HC.s.get(x);const R_=H.R,ps=B.parties.filter(p=>p.s===x),pn=ps.filter(p=>!p.ph),day=+R_.slice(8,10);
-  const S=(f,t,l=pn)=>sum(l,p=>sumIn(H.s.get(p.k),f,t)),Rc=(f,t)=>sum(ps,p=>sumIn(H.r.get(p.k),f,t));
-  const[cf]=mwin(R_,0),[pf,pt]=mwin(R_,1),exp=H.sc&&H.sc<=pf?S(pf,pt):null,got=Rc(cf,R_),cur=S(cf,R_),ok=b=>H.sc&&H.sc<=mwin(R_,b)[0];
+  const Sp=(f,t)=>sum(pn,p=>sumIn(H.s.get(p.k),f,t)),S=(f,t)=>sumIn(H.ss.get(x),f,t),Rc=(f,t)=>sumIn(H.rs.get(x),f,t);
+  const[cf]=mwin(R_,0),[pf,pt]=mwin(R_,1),exp=H.sc&&H.sc<=pf?Sp(pf,pt):null,got=Rc(cf,R_),cur=S(cf,R_),ok=b=>H.sc&&H.sc<=mwin(R_,b)[0];
   const avg=ok(3)?(S(...mwin(R_,1))+S(...mwin(R_,2))+S(...mwin(R_,3)))/3:null,ly=ok(12)?S(...mwin(R_,12)):null;
   const one=(v,b)=>!(b>0)?'n':v<=0?'r':v<.7*b?'y':'g',pay=one(got,exp),sal=worst(one(cur,avg),one(cur,ly)),why=[];
   if(pay==='r')why.push(['r','Nothing collected this month']);else if(pay==='y')why.push(['y',`Collected ${cr(got)}; ${mShort(pf)} sales to the ${ordS(day)} were ${cr(exp)}`]);else if(pay==='g')why.push(['g',`Collected ${cr(got)} against ${cr(exp)} expected`]);else why.push(['n','Not enough sales history to set an expected amount']);
@@ -1191,6 +1194,9 @@ const hpill=(lab,c,why)=>`<div class="hp h${c}"><span><i class="hd h${c}"></i>${
 // month series for charts
 function months13(R_){const x=pd(R_);return[...Array(13)].map((_,i)=>{const d=new Date(x.getFullYear(),x.getMonth()-12+i,1);return iso(d).slice(0,7)})}
 function monthSum(arrs,ms){const o=Object.fromEntries(ms.map(m=>[m,0]));for(const a of arrs)if(a)for(const[d,v]of a){const m=d.slice(0,7);if(m in o)o[m]+=v}return ms.map(m=>o[m])}
+// outstanding at each month end, counting each party for the salesman who had it in that month
+function snapSeriesOwner(x,ms){const ds=Object.keys(D.osnap||{}).sort();return ms.map(m=>{const last=ds.filter(d=>d.startsWith(m)).pop();if(!last)return null;const sn=D.osnap[last];let z=0;
+  for(const k in sn){const hs=histSal(k,m),o=hs&&hs.m!=='0000-00'?hs.s:hs&&STD_HIST[k]?hs.s:B.idx.get(k)?.s||ovOf(k).s;if(o===x)z+=sn[k]||0}return z})}
 function snapSeries(keys,ms){const ds=Object.keys(D.osnap||{}).sort();return ms.map(m=>{const last=ds.filter(d=>d.startsWith(m)).pop();if(!last)return null;const sn=D.osnap[last];return sum(keys,k=>sn[k]||0)})}
 function chart2(ms,series,names,cols,fmt){const mx=Math.max(1,...series.flat().filter(v=>v!=null));
   return`<div class="ch"><div class="chl">${names.map((n,i)=>`<span><i style="background:${cols[i]}"></i>${n}</span>`).join('')}<em>Top: ${fmt(mx)}</em></div>
@@ -1221,7 +1227,7 @@ function partyList(base,fixedS){const f=fstate(),L=filtered(base),areas=[...new 
 function kpi(lab,v,sub,icn,c){return`<div class="kp"><span class="kl">${ic(icn,c)}${lab}</span><b class="kv">${v}</b><p class="kc">${sub}</p></div>`}
 const vs=(a,b,lab)=>b>0?`<span class="dl ${a>=.7*b?(a>=b?'gd':''):'bd'}">${a>=b?'▲':'▼'} ${Math.abs(Math.round((a/b-1)*100))}%</span> <span>vs ${lab} ${cr(b)}</span>`:`<span>No ${lab} to compare</span>`;
 function salesDash(x){const H=hist(),h=healthS(x),ps=B.parties.filter(p=>p.s===x),owe=sum(ps,p=>Math.max(0,p.net)),ear=sum(ps,p=>Math.max(0,p.e||0)),ms=months13(H.R),day=+H.R.slice(8,10);
-  const sS=monthSum(ps.map(p=>H.s.get(p.k)),ms),sR=monthSum(ps.map(p=>H.r.get(p.k)),ms),sO=snapSeries(ps.map(p=>p.k),ms),f=fstate();
+  const sS=monthSum([H.ss.get(x)],ms),sR=monthSum([H.rs.get(x)],ms),sO=snapSeriesOwner(x,ms),f=fstate();
   return`${A()&&!st.view?'<button class="back" data-back="s">‹ All salesmen</button>':''}
   <div class="ph"><div><h1>${esc(tc(x))}</h1><p class="sm">${ps.length} parties · figures to ${dshow(H.R)}</p></div></div>
   <div class="hps">${hpill('Payment',h.pay,h.why.filter(w=>/collected|expected amount/i.test(w[1])))}${hpill('Sales',h.sal,h.why.filter(w=>/sales/i.test(w[1])&&!/collected|expected amount/i.test(w[1])))}</div>
@@ -1706,6 +1712,7 @@ const GUIDE=[
   {id:'chsal',t:'Changing a party\'s salesman',k:'change salesman transfer reassign move party from this month history undo',w:'Open the party, Change salesman',who:'Admin, manager',p:[
    'Open the party and press **Change salesman**. Pick the new salesman and whether it starts this month or next month.',
    'Receipts and sales of earlier months stay with the old salesman. From the chosen month they count for the new one, in every screen and report.',
+   'This includes the Outstanding page: "Collected", sales and the salesman\'s 13-month charts count each month for whoever had the party then. "Expected" uses the parties he has now, because he is the one collecting from them.',
    'The party report shows the salesman history. **Undo last change** removes the most recent change.',
    'Your Excel party sheet stays the master and is not changed by the app. When you next upload a sheet that still shows the old salesman, the app keeps its change and tells you which parties to update.',
    'Download the updated party sheet (Outstanding, Outstanding report) to copy the changes into your Excel.']},
