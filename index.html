@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-c+UG25UXhaOwesdlET0xi7QnVc98VoXO9nfgaXA5qc4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://jvbbjdocflfpeylpjmyg.supabase.co wss://jvbbjdocflfpeylpjmyg.supabase.co; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-8kYW/ApgR/vaa8kPh6OUbqCSIE3caMdMFWMJ5nZUaNw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://jvbbjdocflfpeylpjmyg.supabase.co wss://jvbbjdocflfpeylpjmyg.supabase.co; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
 <meta name="referrer" content="no-referrer">
 <title>Anurag Traders Field App</title>
 <meta name="claude:search" content="Field sales and collections web app for an electrical goods distributor. The admin uploads Excel exports from the accounts software; salesmen see their parties by area, a daily visit plan, outstanding, receipts, a rate list by credit term, record visits and payment promises, and check in for attendance. Clean light-grey dashboard with white cards, a left sidebar on computers and bottom tabs on phones, like a sales CRM or collection tracker.">
@@ -399,6 +399,7 @@ body.lgm .app{display:block}body.lgm main{padding:0;max-width:none}
 .rcp{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:8px;margin-top:10px;align-items:end}.rcp small,.rcd small{display:block;color:var(--mute);font-size:12px}.rcp span,.rcd span{font-variant-numeric:tabular-nums;font-weight:500}.rcash b{font-size:22px;color:var(--brandtx);font-variant-numeric:tabular-nums}
 .rcd{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
 @media(max-width:899px){#nav button{font-size:12px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}.stats div{padding:10px 12px!important}.stats b{font-size:19px!important}.stats span{font-size:13px!important}.chips button,.seg button{min-height:42px}.prw{min-height:60px}}
+.lkh{padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card)}.lkh .chips{align-items:center}.lkl{display:grid;gap:8px;margin-top:12px}.lkr{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:10px 12px}.lkt{display:flex;gap:10px;align-items:center;justify-content:space-between}.lkt small{display:block;color:var(--mute);font-size:12.5px;margin-top:2px}.lkp{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}.lki{display:flex;gap:10px;align-items:flex-start;padding:8px 4px;border-bottom:1px solid var(--line);cursor:pointer}.lki input{margin-top:3px;width:20px;height:20px;flex:none}.lki span{display:flex;flex-direction:column;min-width:0}.lki small{color:var(--mute);font-size:12.5px}
 .vbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;margin:0 0 16px;border:1px solid color-mix(in srgb,var(--brand) 30%,var(--line));border-radius:12px;background:var(--blue-bg);font-size:14px}.vbar>span:not(.ic){flex:1;min-width:200px}.vbar>.ic{flex:none}.vbar button{min-height:36px}
 .tright{display:flex;align-items:center;gap:10px;margin-left:auto}
 .fresh{padding:6px 12px 6px 10px;border:1px solid var(--line);border-radius:999px;background:var(--card);white-space:nowrap}
@@ -483,7 +484,7 @@ const OUT=['Collected payment','Promised payment','Met, no commitment','Shop clo
 
 // ---------- state ----------
 const T={tasks:[],done:{},cal:{off:{},on:{}},people:{},targets:{}};
-const D={stock:null,stockv:null,routes:{},bounce:[],rt:[],pins:{},log:[],meta:{},master:[],outs:null,rcpt:[],sales:[],osnap:{},rates:[],cost:{},ov:{},amap:{},team:{},visits:[],att:[],join:[]};
+const D={skmap:{},stock:null,stockv:null,routes:{},bounce:[],rt:[],pins:{},log:[],meta:{},master:[],outs:null,rcpt:[],sales:[],osnap:{},rates:[],cost:{},ov:{},amap:{},team:{},visits:[],att:[],join:[]};
 const st={db:null,user:null,uid:null,admin:false,local:true,view:'',tab:'today',sub:'up',q:'',cat:'',rm:'',os:'',vo:OUT[0],up:{}};
 const tm=id=>{const v=D.team[id];return!v?null:typeof v==='string'?{r:'salesman',s:v}:v};
 let sess=null;try{sess=JSON.parse(sessionStorage.getItem('at_sess')||'null')}catch(e){}
@@ -525,7 +526,7 @@ function book(){
   const out=[];
   for(const[k,p]of m){const o=ovOf(k);if(o.x)continue;
     const e=om.get(k),net=D.outs?(e?e.dr:0):p.mo,adv=D.outs&&e?e.cr:0,ea=D.outs&&e&&e.e!=null?e.e:(p.me||0),hc=(D.ov[k]?.h||[]).filter(x=>x.m<=curM()).pop();
-    out.push({k,n:p.n,s:mv(hc?.s||o.s||p.s||'',curM()),ms:p.s||'',a:amap(o.a||p.a),ph:K(o.a||p.a)==='CONTRACTOR',l:p.l,net,adv,e:ea,nw:e?.nw||0,inM:p.inM,ns:p.ns,mo:p.mo||0})}
+    out.push({k,n:p.n,s:mv((p.inM&&p.s)||hc?.s||o.s||'',curM()),ms:p.s||'',a:amap(o.a||p.a),ph:K(o.a||p.a)==='CONTRACTOR',l:p.l,net,adv,e:ea,nw:e?.nw||0,inM:p.inM,ns:p.ns,mo:p.mo||0})}
   const idx=new Map(out.map(p=>[p.k,p]));
   return{parties:out,idx,res,amap};
 }
@@ -626,7 +627,34 @@ function rateStockMatch(rates,items){const out=new Map(),IT=items.map(x=>new Set
       const sc=wm*10+vm*3-(S.size-wm-vm-req.length)*.1;if(sc>best+1e-6){best=sc;hit=[i]}else if(Math.abs(sc-best)<1e-6)hit.push(i)});
     if(hit.length)out.set(rt,{q:sum(hit,i=>items[i].q||0),u:items[hit[0]].u,k:hit.length})}
   return out}
-let RSM={k:'',m:new Map()};function stockOfRate(rt){if(!D.stock?.rows?.length)return null;const k=D.stock.meta?.at+'|'+D.rates.length;if(RSM.k!==k)RSM={k,m:rateStockMatch(D.rates,D.stock.rows)};return RSM.m.get(rt)||null}
+// One rate list product can have several Tally item names (codes). The admin links them once; linked items are added up.
+// Items of brands we no longer deal in (Bajaj by default) are hidden everywhere.
+const pKey=r=>coOf(r)+'|'+K(r.n)+'|'+K(r.v||'');
+const hideWords=()=>D.skmap?.hide||['BAJAJ'];
+const skHidden=x=>{const w=hideWords();return w.some(h=>h&&(K(x.n).includes(h)||K(x.g).includes(h)))};
+const skRows=()=>(D.stock?.rows||[]).filter(x=>!skHidden(x));
+const skByK=()=>{const m=new Map();for(const x of D.stock?.rows||[]){const k=K(x.n),e=m.get(k);m.set(k,e?{...e,q:e.q+x.q}:x)}return m};
+let RSM={k:'',m:new Map()};function stockOfRate(rt){if(!D.stock?.rows?.length)return null;
+  const ln=D.skmap?.m?.[pKey(rt)];if(ln?.length){const by=skByK(),L=ln.map(k=>by.get(k)).filter(Boolean);return{q:sum(L,x=>x.q||0),u:L[0]?.u||'',k:L.length,linked:1}}
+  const k=D.stock.meta?.at+'|'+D.rates.length+'|'+hideWords().join(',');if(RSM.k!==k)RSM={k,m:rateStockMatch(D.rates,skRows())};return RSM.m.get(rt)||null}
+async function skSave(m,hide){const doc={m:m??(D.skmap?.m||{}),hide:hide??hideWords()};if(!st.local&&!D.sample)await st.db.doc('stockq/map').set(doc);D.skmap=doc;RSM.k='';show()}
+function skLinkView(){const co=['Crompton','CG'].filter(c=>D.rates.some(r=>coOf(r)===c));if(!co.includes(st.lco))st.lco=co[0];
+  const lm=D.skmap?.m||{},owner=new Map();for(const[pk,ks]of Object.entries(lm))for(const k of ks)owner.set(k,pk);
+  const by=skByK(),items=skRows(),q=st.q4||'',only=st.lnew;
+  const L=D.rates.filter(r=>coOf(r)===st.lco&&(!q||qHit(r.n+' '+(r.v||''),q))&&(!only||!(lm[pKey(r)]||[]).length));
+  const lnN=D.rates.filter(r=>(lm[pKey(r)]||[]).length).length,free=items.filter(x=>x.q>0&&!owner.has(K(x.n)));
+  const panel=r=>{const pk=pKey(r),cur=new Set(lm[pk]||[]),sq=st.q5??(r.n),sug=rateStockMatch([r],items).get(r);
+    const cand=items.filter(x=>cur.has(K(x.n))||(sq&&(qHit(x.n,sq)||TOKS(sq).filter(w=>!/^\d/.test(w)).every(w=>TOKS(x.n).includes(w))))).sort((a,b)=>(cur.has(K(b.n))-cur.has(K(a.n)))||(b.q-a.q)).slice(0,60);
+    return`<div class="lkp"><div class="bar" style="margin:0 0 8px"><input id="q5" type="search" value="${esc(sq)}" placeholder="Search Tally item names" aria-label="Search Tally item names" style="flex:1"></div>
+    ${cand.map(x=>{const k=K(x.n),o=owner.get(k);return`<label class="lki"><input type="checkbox" data-lk="${esc(k)}"${cur.has(k)?' checked':''}><span><b>${esc(x.n)}</b><small>${x.g2?esc(tc(x.g2))+' · ':''}${x.q?fq(x.q,x.u):'0'}${o&&o!==pk?' · linked to another product':''}</small></span></label>`}).join('')||'<p class="empty neg">No Tally items match. Try fewer words.</p>'}
+    <div class="acts" style="justify-content:flex-start;margin-top:10px"><button class="pri" data-lksave="${esc(pk)}">Save links</button><button data-lkopen="">Close</button></div></div>`};
+  return`<button class="back" data-sklink="0">‹ Stock</button><h2>Link Tally items to products</h2>
+  <p class="sm" style="margin:4px 0 12px">One product can have several names in Tally. Tick every Tally item that is this product; their stock is added up and shown on the rate list. ${lnN} of ${D.rates.length} products linked. ${free.length} Tally items with stock are not linked to any product.</p>
+  <div class="lkh"><b>Hidden brands</b> <span class="sm">(not shown anywhere in stock)</span><div class="chips" style="margin-top:6px">${hideWords().map(w=>`<button data-hidedel="${esc(w)}">${esc(tc(w))} ✕</button>`).join('')}<input id="hidew" placeholder="Add a brand, e.g. POLYCAB" style="max-width:200px" aria-label="Brand to hide"><button data-hideadd="1">Hide</button></div></div>
+  <div class="seg" role="group" aria-label="Company" style="margin-top:14px">${co.map(c=>`<button data-lco="${esc(c)}" aria-pressed="${c===st.lco}">${esc(c)}</button>`).join('')}</div>
+  <div class="bar"><input id="q4" type="search" value="${esc(q)}" placeholder="Search products" aria-label="Search products" style="flex:1;max-width:420px"><label class="sm" style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-lnew="1"${only?' checked':''}> Not linked yet</label></div>
+  <div class="lkl">${L.slice(0,st.lkAll?2000:80).map(r=>{const pk=pKey(r),ks=lm[pk]||[],tq=sum(ks.map(k=>by.get(k)).filter(Boolean),x=>x.q||0);return`<div class="lkr"><div class="lkt"><div><b>${esc(r.n)}</b>${r.v?` <span class="sm">${esc(r.v)}</span>`:''}<small>${ks.length?`${ks.length} Tally item${ks.length>1?'s':''} · stock ${fq(tq)}`:'<span class="red">Not linked</span>'}</small></div><button data-lkopen="${esc(pk)}">${st.lkp===pk?'Close':ks.length?'Change':'Link'}</button></div>${st.lkp===pk?panel(r):''}</div>`}).join('')||'<p class="empty neg">No products match.</p>'}</div>
+  ${L.length>80&&!st.lkAll?`<button class="lnk" data-lkall="1" style="margin:10px 0">Show all ${L.length}</button>`:''}`}
 function pRates(wb){const items=[],iss=[];let id=0;
   const clean=t=>String(t).replace(/\s+/g,' ').trim().replace(/\s*(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)[A-Z]*\s*'?\d{2,4}\s*$/i,'').replace(/\s*PRICE\s*-?$/i,'').trim();
   const r0=v=>Math.round(num(v));
@@ -769,12 +797,12 @@ function listen(db){
     coll('sv',d=>{for(const k in P)delete P[k];for(const x of d)P[x.id]=x.data();const m=Object.values(P).find(x=>x.k==='meta')||{};
       setStd(m.std||{});D.meta=m.meta||{};D.ov=m.ov||{};D.amap=m.amap||{};D.week=m.week||{};D.routes=m.routes||{};T.cal={off:{},on:{},...(m.cal||{})};T.targets=m.targets||{};
       D.master=part('master');D.outs=m.hasOuts?part('outs'):null;D.rcpt=part('rcpt');D.sales=part('sales');D.osnap=(Object.values(P).find(x=>x.k==='osnap')||{}).m||{}});
-    coll('rates',d=>{D.rates=rows(d)});coll('stockq',d=>{D.stock=stockFrom(d)});coll('bounce',d=>{D.bounce=d.map(x=>({id:x.id,...x.data()}))});coll('route',d=>{D.rt=d.map(x=>x.data())});
+    coll('rates',d=>{D.rates=rows(d)});coll('stockq',d=>{D.stock=stockFrom(d);D.skmap=d.find(x=>x.id==='map')?.data()||{}});coll('bounce',d=>{D.bounce=d.map(x=>({id:x.id,...x.data()}))});coll('route',d=>{D.rt=d.map(x=>x.data())});
     coll('visits',d=>{D.visits=d.map(x=>({id:x.id,...x.data()}))});coll('att',d=>{D.att=d.map(x=>({id:x.id,...x.data()}))});
     T.tasks=[];T.done={};T.people={};coll('tasks',d=>{T.tasks=d.map(x=>({id:x.id,...x.data()}))});coll('tdone',d=>{T.done=Object.fromEntries(d.map(x=>[x.id,x.data()]))});
     return}
   coll('book',d=>{const m=d.find(x=>x.id==='meta');D.meta=m?{...m.data()}:{}});
-  coll('master',d=>{D.master=rows(d)});coll('outs',d=>{D.outs=d.length?rows(d):null});coll('rcpt',d=>{D.rcpt=rows(d)});coll('sales',d=>{D.sales=rows(d)});coll('osnap',d=>{D.osnap=Object.fromEntries(d.map(x=>[x.id,x.data().m||{}]))});coll('rates',d=>{D.rates=rows(d)});coll('stockq',d=>{D.stock=stockFrom(d)});if(realA())coll('stockv',d=>{const m=d.find(x=>x.id==='meta');D.stockv=m?{meta:m.data(),m:Object.assign({},...d.filter(x=>x.id[0]==='v').map(x=>x.data().m||{}))}:null});
+  coll('master',d=>{D.master=rows(d)});coll('outs',d=>{D.outs=d.length?rows(d):null});coll('rcpt',d=>{D.rcpt=rows(d)});coll('sales',d=>{D.sales=rows(d)});coll('osnap',d=>{D.osnap=Object.fromEntries(d.map(x=>[x.id,x.data().m||{}]))});coll('rates',d=>{D.rates=rows(d)});coll('stockq',d=>{D.stock=stockFrom(d);D.skmap=d.find(x=>x.id==='map')?.data()||{}});if(realA())coll('stockv',d=>{const m=d.find(x=>x.id==='meta');D.stockv=m?{meta:m.data(),m:Object.assign({},...d.filter(x=>x.id[0]==='v').map(x=>x.data().m||{}))}:null});
   coll('assign',d=>{const o=d.find(x=>x.id==='ov'),a=d.find(x=>x.id==='area'),ro=d.find(x=>x.id==='routes'),wk=d.find(x=>x.id==='week');D.ov=o?{...(o.data().m||{})}:{};D.amap=a?{...(a.data().m||{})}:{};D.routes=ro?{...(ro.data().m||{})}:{};D.week=wk?{...(wk.data().m||{})}:{}});
   coll('bounce',d=>{D.bounce=d.map(x=>({id:x.id,...x.data()}))});coll('route',d=>{D.rt=d.map(x=>x.data())});
   coll('team',d=>{const m=d.find(x=>x.id==='map'),pz=d.find(x=>x.id==='pins');D.pins=pz?{...(pz.data().m||{})}:{};D.team=m?{...(m.data().m||{})}:{};});
@@ -1084,9 +1112,13 @@ function rcpt(){const sw0=rcptTabs();if(st.rv==='tg')return sw0+targetsView();if
   return sw+rcptReceived(months)}
 // ---------- receipt attribution ----------
 function rcptSal(k,d){const r=rcptSal0(k,d),m=(d||'').slice(0,7)||curM(),s2=mv(r.s,m);return s2===r.s?r:{s:s2,src:`${r.src}; ${tc(r.s)} left, ${tc(s2)} from ${MNAME(MOVE[r.s].m)}`}}
-function rcptSal0(k,d){const o=ovOf(k),p=B.idx.get(k),m=(d||'').slice(0,7);if(o.x)return{s:'',src:'Not a customer'};
-  const hs=histSal(k,m||curM());if(hs&&hs.m!=='0000-00')return{s:hs.s,src:`Changed from ${MNAME(hs.m)}`};if(hs&&STD_HIST[k])return{s:hs.s,src:'Saved assignment'};
-  if(STD_RCPT[k])return{s:STD_RCPT[k],src:p?.ms&&p.ms!==STD_RCPT[k]?`Receipt standing assignment (party sheet says ${tc(p.ms)})`:'Receipt standing assignment'};
+// The party sheet (Area New NEW) is the master: where it names a salesman, it wins over any mapping made in the app.
+// Months before the current one keep the salesman recorded for them (the month-by-month rule).
+function rcptSal0(k,d){const o=ovOf(k),p=B.idx.get(k),m=(d||'').slice(0,7)||curM();if(o.x)return{s:'',src:'Not a customer'};
+  if(p?.inM&&p.ms&&m>=curM())return{s:p.ms,src:'Party sheet'};
+  const hs=histSal(k,m);if(hs&&hs.m!=='0000-00')return{s:hs.s,src:`Changed from ${MNAME(hs.m)}`};if(hs&&STD_HIST[k])return{s:hs.s,src:'Saved assignment'};
+  if(p?.inM&&p.ms)return{s:p.ms,src:'Party sheet'};
+  if(STD_RCPT[k])return{s:STD_RCPT[k],src:'Receipt standing assignment'};
   if(o.s)return{s:o.s,src:p?.inM&&p.ms&&p.ms!==o.s?`Standing assignment (party sheet says ${tc(p.ms)})`:p?.inM&&p.ms?'Party sheet':'Standing assignment'};
   if(p?.inM&&p.ms)return{s:p.ms,src:'Party sheet'};
   if(o.per?.[m])return{s:o.per[m],src:`Assigned for ${MNAME(m)} only`};return{s:'',src:''}}
@@ -1215,7 +1247,7 @@ async function dlReceipts(kind){const x=me(),Q=receiptReport(st.rf,st.rt),rows=x
 function rcptPending(months){const x=me(),R=pendingReport(st.rm),rows=x?R.rows.filter(r=>r.s===x):R.rows,blocked=R.unassigned.length||R.noSales.length;
   const tot=sum(rows,r=>r.pc),po=sum(rows,r=>r.po);
   return`<div class="bar" style="margin-top:0"><div><h2>${tot} part${tot===1?'y':'ies'} with no payment in ${esc(MNAME(R.m))}</h2><p class="sm">Owing more than ₹301 and no receipt recorded ${R.cutoff?'up to '+dshow(R.cutoff):'this month'}. Balances: ${esc(R.src)}.</p></div><select id="rm" aria-label="Month">${months.map(m=>`<option value="${m}"${m===st.rm?' selected':''}>${esc(MNAME(m))}</option>`).join('')}</select></div>
-  ${blocked&&!x?`<div class="warn" style="margin:0 0 14px"><b>Assign these before downloading the report.</b> ${R.unassigned.length?`${R.unassigned.length} paying part${R.unassigned.length>1?'ies have':'y has'} no salesman: `+R.unassigned.slice(0,6).map(e=>`${esc(tc(e.n))} (${rs(e.a)})`).join(', ')+(R.unassigned.length>6?` and ${R.unassigned.length-6} more`:'')+'. ':''}${R.noSales.length?`${R.noSales.length} pending part${R.noSales.length>1?'ies have':'y has'} no salesman in the party sheet. `:''}${boss()?`<button class="lnk" data-tab="setup" data-gosub="new">Assign them</button>`:''}</div>`:''}
+  ${blocked&&!x?`<div class="warn" style="margin:0 0 14px"><b>Assign these before downloading the report.</b> ${R.unassigned.length?`${R.unassigned.length} paying part${R.unassigned.length>1?'ies have':'y has'} no salesman: `+R.unassigned.slice(0,6).map(e=>`${esc(tc(e.n))} (${rs(e.a)})`).join(', ')+(R.unassigned.length>6?` and ${R.unassigned.length-6} more`:'')+'. ':''}${R.noSales.length?`${R.noSales.length} pending part${R.noSales.length>1?'ies have':'y has'} no salesman in the party sheet. `:''}${A()?`<button class="lnk" data-tab="setup" data-gosub="new">Assign them</button>`:' The admin maps them in Setup.'}</div>`:''}
   <div class="tiles"><div class="tile tn-amber"><span>${ic('cal','amber')}Pending parties</span><b>${tot}</b><em>${cr(po)} outstanding</em></div><div class="tile tn-green"><span>${ic('down','green')}Received</span><b>${cr(sum(rows,r=>r.rec))}</b><em>${sum(rows,r=>r.payers)} paying parties</em></div>${x?'':`<div class="tile tn-${R.ok?'green':'red'}"><span>${ic(R.ok?'down':'alert',R.ok?'green':'red')}Totals check</span><b>${R.ok?'Matches':'Mismatch'}</b><em>Receipts ${rs(R.tTot)} = parties ${rs(R.pTot)} = salesmen ${rs(R.sTot)}</em></div>`}</div>
   <div class="acts" style="margin:14px 0 4px"><button class="pri" data-dl="pdf"${blocked&&!x?' disabled':''}>Download PDF</button>${x?'':`<button data-dl="xlsx"${blocked?' disabled':''}>Download Excel</button>`}</div>
   ${x?'':`<div class="bar"><h2>By salesman</h2><span class="sm">Most collected first</span></div><div class="scroll"><table><thead><tr><th>Salesman</th><th>Received</th><th>Paying parties</th><th>Pending parties</th><th>Pending outstanding</th></tr></thead><tbody>${rows.map(r=>`<tr><td><button class="lnk" data-view="${esc(r.s)}">${esc(tc(r.s))}</button></td><td class="num">${rs(r.rec)}</td><td class="num">${r.payers}</td><td class="num">${r.pc}</td><td class="num">${rs(r.po)}</td></tr>`).join('')}<tr><td><b>Total</b></td><td class="num"><b>${rs(sum(rows,r=>r.rec))}</b></td><td class="num"><b>${sum(rows,r=>r.payers)}</b></td><td class="num"><b>${tot}</b></td><td class="num"><b>${rs(po)}</b></td></tr></tbody></table></div>`}
@@ -1262,17 +1294,18 @@ function rates(){if(st.rk==='stock')return rkSeg()+stockView();return rkSeg()+ra
 const fq=(q,u)=>(Math.round((q||0)*100)/100).toLocaleString('en-IN')+(u?' '+u:'');
 function stockView(){const S=D.stock;if(!S?.rows?.length)return`<h2>Stock</h2><p class="empty neg">${boss()?'Upload the Stock Summary from Tally in Setup → Upload.':'No stock uploaded yet.'}</p>`;
   const V=realA()&&!st.view?D.stockv:null,vm=V?.m||{},showV=!!V&&V.meta?.asOf===S.meta.asOf;
+  if(st.sklink&&boss())return skLinkView();
   const dates=Object.keys(S.hist).sort(),prevD=dates.filter(d=>d<S.meta.asOf).pop(),pm=prevD?S.hist[prevD]:null;
   const cut=iso(new Date(pd(S.meta.asOf).getTime()-30*864e5)),baseD=dates.filter(d=>d<=cut).pop(),win=baseD?dates.filter(d=>d>=baseD):null;
   const still=x=>x.q>0&&(S.meta.io?!x.oq:win&&win.every(d=>(S.hist[d][K(x.n)]??null)===x.q));
-  const L0=S.rows.map(x=>({...x,d:pm?x.q-(pm[K(x.n)]??0):null,dead:still(x),val:vm[K(x.n)]?.[0]??null}));
+  const L0=S.rows.filter(x=>!skHidden(x)).map(x=>({...x,d:pm?x.q-(pm[K(x.n)]??0):null,dead:still(x),val:vm[K(x.n)]?.[0]??null}));
   const groups=[...new Set(L0.map(x=>x.g).filter(Boolean))];if(st.skg&&!groups.includes(st.skg))st.skg='';
   const q=st.q3||'',f=st.skf||'';
   const L=L0.filter(x=>(!st.skg||x.g===st.skg)&&(!q||qHit(x.n,q)||qHit(x.g2,q))&&(f||q||x.q!==0)&&(!f||(f==='in'?x.q>0:f==='out'?x.q===0:f==='neg'?x.q<0:f==='dead'?x.dead:f==='mv'?x.d:true)));
   const inN=L0.filter(x=>x.q>0).length,outN=L0.filter(x=>x.q===0).length,negN=L0.filter(x=>x.q<0).length,dead=L0.filter(x=>x.dead),mv=L0.filter(x=>x.d).length;
   const deadNote=S.meta.io?'No outward movement in the Tally period':win?'Same quantity for 30 days':`Shows after 30 days of daily uploads (first on ${dshow(dates[0])})`;
   const tile=(k,lab,n,sub,cls)=>`<button class="tile ${cls}" data-skf="${k}" aria-pressed="${f===k}"><span>${lab}</span><b>${n}</b>${sub?`<em>${sub}</em>`:''}</button>`;
-  return`<div class="bar" style="margin-top:0"><div><h2>Stock as of ${esc(dshow(S.meta.asOf))}</h2><p class="sm">From Tally's Stock Summary, uploaded ${esc(new Date(S.meta.at).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}))}. ${S.meta.asOf<today()?`<span class="red">Not today's stock.</span>`:''}</p></div></div>
+  return`<div class="bar" style="margin-top:0"><div><h2>Stock as of ${esc(dshow(S.meta.asOf))}</h2>${boss()?'<button class="mini" data-sklink="1" style="float:right">Link Tally items to products</button>':''}<p class="sm">From Tally's Stock Summary, uploaded ${esc(new Date(S.meta.at).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}))}. ${S.meta.asOf<today()?`<span class="red">Not today's stock.</span>`:''}</p></div></div>
   <div class="tiles stiles">${tile('in','In stock',inN,`of ${L0.length} items`,'tn-green')}${tile('out','Zero stock',outN,'includes old items no longer sold','')}${negN?tile('neg','Negative in Tally',negN,'check purchase entries','tn-red'):''}${boss()?tile('dead','Not moving',win||S.meta.io?dead.length:'—',(showV&&dead.length?rs(sum(dead,x=>x.val||0))+' · ':'')+deadNote,dead.length?'tn-amber':''):''}${pm?tile('mv','Changed',mv,`since ${dshow(prevD)}`,'tn-blue'):''}${showV?`<div class="tile tn-violet"><span>Stock value</span><b>${cr(V.meta.gt??V.meta.tot)}</b><em>${V.meta.gt!=null?"Tally's Grand Total · admin only":'Admin only'}</em></div>`:''}</div>
   ${showV&&V.meta.gt!=null&&Math.abs(V.meta.gt-V.meta.tot)>1?`<p class="warn" style="margin:12px 0">Item values add up to ${cr(V.meta.tot)}, but Tally's Grand Total is ${cr(V.meta.gt)}. Some stock groups were read as items, so group totals and item values may be off. Quantities are fine.</p>`:''}
   ${!f&&!q?`<p class="sm" style="margin-top:10px">Showing the ${L0.length-outN} items with stock. Search, or tap Zero stock, to see the rest.</p>`:''}
@@ -1421,7 +1454,7 @@ function partyDash0(k){const p=B.idx.get(k);if(!p)return'<p class="empty neg">Pa
   const lim=p.l?Math.min(100,p.net/p.l*100):0;
   const hx=histOf(k).filter(e=>e.m!=='0000-00'),nm=iso(new Date(pd(curM()+'-01').getFullYear(),pd(curM()+'-01').getMonth()+1,1)).slice(0,7);
   return`<button class="back" data-back="p">‹ ${st.sdash?esc(tc(st.sdash)):'All parties'}</button>
-  <div class="ph"><div><h1>${esc(tc(p.n))}</h1><p class="sm">${esc(p.ph?'Contractor, phone only':tc(p.a)||'No area')} · ${esc(tc(p.s)||'Not assigned')}${p.l?' · limit '+rs(p.l):''}</p></div>${boss()&&!st.view?`<button class="mini" data-chs="${esc(k)}">${st.chs===k?'Cancel':'Change salesman'}</button>`:''}</div>
+  <div class="ph"><div><h1>${esc(tc(p.n))}</h1><p class="sm">${esc(p.ph?'Contractor, phone only':tc(p.a)||'No area')} · ${esc(tc(p.s)||'Not assigned')}${p.l?' · limit '+rs(p.l):''}</p></div>${boss()&&!st.view?(p.inM&&p.ms?`<span class="sm" style="max-width:220px;text-align:right">Salesman comes from the party sheet. To change it, change Area New NEW and upload it.</span>`:`<button class="mini" data-chs="${esc(k)}">${st.chs===k?'Cancel':'Change salesman'}</button>`):''}</div>
   ${st.chs===k?`<section class="pane tp chs"><div class="tpad"><p class="sm" style="margin:0 0 10px">Receipts and sales before the chosen month stay with ${esc(tc(p.s)||'the old salesman')}. From that month they count for the new salesman. Your Excel party sheet is not changed: download the updated sheet from the Outstanding report when you want to copy it back.</p>
    <div class="hform" style="margin-top:0"><label>New salesman<select id="chs_s">${salesmen().filter(x=>x!==p.s).map(x=>`<option value="${esc(x)}">${esc(tc(x))}</option>`).join('')}</select></label><label>From<select id="chs_m"><option value="${curM()}">${esc(MNAME(curM()))} (this month)</option><option value="${nm}">${esc(MNAME(nm))} (next month)</option></select></label><button class="pri" data-chsave="${esc(k)}">Save change</button></div></div></section>`:''}
   ${hx.length?`<div class="hxl"><b>Salesman history:</b> ${esc(tc(p.ms)||'No salesman')} in the party sheet${hx.map(e=>` · <b>${esc(tc(e.s))}</b> from ${esc(MNAME(e.m))}${e.by?` <span class="sm">(${esc(e.by)})</span>`:''}`).join('')}${boss()&&!st.view&&(D.ov[k]?.h||[]).length?` <button class="lnk" data-chundo="${esc(k)}">Undo last change</button>`:''}</div>`:''}
@@ -2006,7 +2039,7 @@ function staleCheck(k,res){const m=D.meta;if(D.sample)return'';
 async function readFile(f,want){const wb=XLSX.read(await f.arrayBuffer(),{type:'array'}),k=want||sniff(wb);
   if(!k)return{k:null,name:f.name,err:'Not recognised. Expected a party sheet, Group Summary, Day Book, rate list or Stock Summary.'};
   if(want&&sniff(wb)&&sniff(wb)!==want)return{k:want,name:f.name,err:`This looks like a ${KNAME[sniff(wb)]} file, not a ${KNAME[want]}.`};
-  const res=PARSE[k](wb);res.block=res.block||[];if(k==='master'){const diff=res.data.map(p=>{const kk=K(p.n),h=(D.ov[kk]?.h||[]).filter(e=>e.m<=curM()).pop();return h&&h.s!==p.s?`${tc(p.n)} (sheet: ${tc(p.s)||'none'}, app: ${tc(h.s)} from ${MNAME(h.m)})`:''}).filter(Boolean);if(diff.length)res.iss.push(`${diff.length} part${diff.length>1?'ies have':'y has'} a salesman changed in the app that your sheet does not show yet. The app change is kept: ${diff.slice(0,6).join('; ')}${diff.length>6?' and more':''}. Download the updated party sheet to bring your Excel up to date.`)}res.ask=staleCheck(k,res);res.conf=conflictOf(k,res);if(res.conf&&!A())res.block.push('This file changes figures that are already saved. Only the admin can decide whether it replaces them. Ask the admin to upload it.');return{k,name:f.name,res}}
+  const res=PARSE[k](wb);res.block=res.block||[];if(k==='master'){const diff=res.data.map(p=>{const kk=K(p.n),h=(D.ov[kk]?.h||[]).filter(e=>e.m<=curM()).pop();const a=D.ov[kk]?.s;return p.s&&((h&&h.s!==p.s)||(a&&a!==p.s))?`${tc(p.n)} (sheet: ${tc(p.s)}, app: ${tc(h?.s||a)})`:''}).filter(Boolean);if(diff.length)res.iss.push(`${diff.length} part${diff.length>1?'ies have':'y has'} a different salesman in the app. The party sheet wins from ${MNAME(curM())}; earlier months stay as they were: ${diff.slice(0,6).join('; ')}${diff.length>6?' and more':''}.`)}res.ask=staleCheck(k,res);res.conf=conflictOf(k,res);if(res.conf&&!A())res.block.push('This file changes figures that are already saved. Only the admin can decide whether it replaces them. Ask the admin to upload it.');return{k,name:f.name,res}}
 function conflictOf(k,res){if(D.sample)return null;const rows=[];
   const cmp=(label,saved,fresh,key,amt,name)=>{const a=new Map(),b=new Map();for(const x of saved)a.set(key(x),(a.get(key(x))||0)+amt(x));for(const x of fresh)b.set(key(x),(b.get(key(x))||0)+amt(x));
     const nm=new Map([...saved,...fresh].map(x=>[key(x),name(x)]));for(const kk of new Set([...a.keys(),...b.keys()])){const w=a.get(kk)??null,n=b.get(kk)??null;if(w==null||n==null||Math.abs(w-n)>1)rows.push({t:label,what:nm.get(kk),was:w,now:n})}};
@@ -2027,7 +2060,7 @@ function logCheck(meta,k,res,name){const now=new Date().toISOString();meta.check
 
 // ---------- setup ----------
 const UP=[['master','Party sheet','Your Excel with PARTY LIST, VISITORS (salesman), PLACE (area) and LIMIT. Upload when parties or salesmen change.'],['outs','Outstanding','Tally Group Summary of Sundry Debtors, exported to Excel. Upload daily.'],['rcpt','Receipts','Tally Day Book (all vouchers) or Receipt Register, exported to Excel. Only Receipt vouchers are counted. Upload 1st of the month to today; it replaces that period.'],['stock','Stock Summary','Tally Stock Summary, detailed (Alt+F5) so items show, exported to Excel. Upload daily, or whenever stock moves. Salesmen see quantities only; values are admin only.'],['rates','Rate list','Monthly rate list workbook. Upload whenever prices change.']];
-function setup(){const sb=[['up','Upload'],['new','New parties'],['area','Areas'],...(ROUTES_ON?[['routes','Beat routes']]:[]),['bounce','Bounced cheques'],...(A()?[['team',SBON?'Staff':'Team'],['log',SBON?'Activity log':'Sign-in log']]:[])];if(!A()&&(st.sub==='team'||st.sub==='log'))st.sub='up';
+function setup(){const sb=[['up','Upload'],...(A()?[['new','New parties']]:[]),['area','Areas'],...(ROUTES_ON?[['routes','Beat routes']]:[]),['bounce','Bounced cheques'],...(A()?[['team',SBON?'Staff':'Team'],['log',SBON?'Activity log':'Sign-in log']]:[])];if(!A()&&(st.sub==='team'||st.sub==='log'||st.sub==='new'))st.sub='up';
   return`<div class="chips" style="margin-bottom:16px">${sb.map(([k,n])=>`<button data-sub="${k}" aria-pressed="${k===st.sub}">${n}${k==='new'&&unmatched().length?` (${unmatched().length})`:''}${k==='team'&&pendingJoin().length?` (${pendingJoin().length})`:''}</button>`).join('')}</div>`+({up:sUp,new:sNew,area:sArea,routes:sRoutes,bounce:sBounce,team:SBON?sStaff:sTeam,log:SBON?sAct:sLog})[st.sub]()}
 function sUp(){const at=k=>{const m=k==='rcpt'?(D.meta.rp||[]).slice(-1)[0]:k==='stock'?D.stock?.meta:D.meta[k];return m?.at?'Last uploaded '+new Date(m.at).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'Not uploaded yet'};
   const ready=UP.filter(([k])=>st.up[k]?.res&&!st.up[k].res.block.length&&(!st.up[k].res.ask||st.up[k].ok)&&(!st.up[k].res.conf||st.up[k].cok));
@@ -2046,10 +2079,10 @@ function unmatched(){const amt=new Map();
   return[...amt.entries()].filter(([k])=>{const p=B.idx.get(k),o=ovOf(k);return!o.x&&!o.alias&&!o.s&&!STD_RCPT[k]&&!STD_HIST[k]&&!histSal(k,curM())&&!(p&&p.s)}).map(([k,e])=>({k,...e})).sort((a,b)=>(b.o+b.r)-(a.o+a.r))}
 function near(k){const a=strip(k);if(a.length<6)return null;for(const p of D.master){const b=strip(p.n);if(K(p.n)===k)continue;if(b===a)return p.n;if(b.length>=8&&a.length>=8&&(a.startsWith(b)||b.startsWith(a)))return p.n;if(a.length>=10&&a.slice(0,4)===b.slice(0,4)&&lev(a,b)<=1)return p.n}return null}
 function sNew(){const u=unmatched(),ss=salesmen(),as=[...new Set(B.parties.map(p=>p.a).filter(Boolean))].sort();
-  return`<h2>Parties without a salesman</h2><p class="sm" style="margin:4px 0 6px">Parties in the outstanding or receipt files that are not in your party sheet, and parties in the sheet with no salesman. Until assigned, their money counts for no salesman. To move a party that already has a salesman, open the party and use Change salesman.</p>
+  return`<div class="bar" style="margin-top:0"><div><h2>Parties without a salesman${u.length?` (${u.length})`:''}</h2><p class="sm" style="margin:4px 0 6px">Every party needs a salesman. These are in the outstanding or receipt files but not in your party sheet (or have no salesman there). Pick a salesman for each and press Save all. If the party is later added to Area New NEW with a salesman, the sheet wins from that month. Only the admin can map parties.</p></div>${u.length>1?'<button class="pri" data-saveall="1">Save all</button>':''}</div>
   <datalist id="al">${as.map(a=>`<option value="${esc(a)}">`).join('')}</datalist>
   ${u.map(p=>{const n=near(p.k);return`<div class="row" style="grid-template-columns:minmax(0,1fr)"><div><h3>${esc(tc(p.n))}</h3><p class="sm">${p.o>0?rs(p.o)+' outstanding':p.o<0?rs(-p.o)+' advance':''}${p.o&&p.r?', ':''}${p.r?rs(p.r)+' received':''}</p>${D.ov[p.k]?.per?`<p class="sm" style="margin-top:4px">Assigned for ${Object.entries(D.ov[p.k].per).map(([m,x])=>esc(MNAME(m))+': '+esc(tc(x))).join(', ')} only.</p>`:''}${n?`<p class="red" style="margin-top:4px">Same party as ${esc(n)}? <button class="lnk" data-alias="${esc(p.k)}" data-to="${esc(n)}">Yes, merge</button></p>`:''}</div>
-  <div class="acts" style="justify-content:flex-start"><select data-as="${esc(p.k)}" aria-label="Salesman for ${esc(p.n)}"><option value="">Salesman</option>${ss.map(s=>`<option>${esc(s)}</option>`).join('')}</select><select data-asc="${esc(p.k)}" aria-label="Applies to"><option value="all">Every month</option><option value="from:${curM()}">From ${esc(MNAME(curM()))} on</option>${rMonths().map(m=>`<option value="${m}">Only ${esc(MNAME(m))}</option>`).join('')}</select><input data-aa="${esc(p.k)}" list="al" placeholder="Area" aria-label="Area for ${esc(p.n)}" style="width:150px"><button class="pri" data-save="${esc(p.k)}">Save</button><button data-ex="${esc(p.k)}">Not a customer</button></div></div>`}).join('')||'<p class="empty pos">Every party has a salesman.</p>'}
+  <div class="acts" style="justify-content:flex-start"><select data-as="${esc(p.k)}" aria-label="Salesman for ${esc(p.n)}"><option value="">Salesman</option>${ss.map(s=>`<option>${esc(s)}</option>`).join('')}</select><select data-asc="${esc(p.k)}" aria-label="Applies to"><option value="all">Every month</option><option value="from:${curM()}">From ${esc(MNAME(curM()))} on</option>${rMonths().map(m=>`<option value="${m}">Only ${esc(MNAME(m))}</option>`).join('')}</select><input data-aa="${esc(p.k)}" list="al" placeholder="Area" aria-label="Area for ${esc(p.n)}" style="width:150px"><button class="pri" data-save="${esc(p.k)}">Save</button></div></div>`}).join('')||'<p class="empty pos">Every party has a salesman.</p>'}
   ${Object.values(D.ov).some(o=>o.x)?`<p class="sm" style="margin-top:14px">Hidden as not customers: ${Object.entries(D.ov).filter(([,o])=>o.x).map(([k])=>esc(k)).join(', ')}</p>`:''}`}
 function sArea(){const cnt=new Map();for(const p of D.master){const a=K(p.a);cnt.set(a,(cnt.get(a)||0)+1)}for(const o of Object.values(D.ov))if(o.a)cnt.set(K(o.a),(cnt.get(K(o.a))||0)+(0));
   const all=[...cnt.keys()].sort(),fin=a=>B.amap(a),good=all.filter(a=>!NOTAREA.has(a)&&!D.amap[a]);
@@ -2265,8 +2298,9 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button,li[
   else if(d.hg!=null){document.getElementById('hg'+d.hg)?.scrollIntoView({behavior:'smooth',block:'start'})}
   else if(d.hall!=null){st.hall=d.hall==='1';show()}
   else if(d.pub){const u=st.up[d.pub];if(!u?.res||u.busy||u.res.block.length||(u.res.ask&&!u.ok)||(u.res.conf&&!u.cok))return;if(u.res.conf)u.res.iss=[`Admin replaced ${u.res.conf.rows.length} saved figures.`,...u.res.iss];u.res.file=u.name;u.busy='Saving…';show();try{await publish(d.pub,u.res,(i,n)=>{u.busy=`Saving ${i+1} of ${n}…`;b.textContent=u.busy});st.up[d.pub]=null;show();say('Saved for the team')}catch(err){u.busy='';u.err='Saving failed. Only the admin and managers shared as Editor can upload. '+(err.message||err);show()}}
-  else if(d.alias){const ov={...D.ov,[d.alias]:{alias:d.to}};await saveMap('assign/ov',ov,()=>D.ov=ov);say('Merged')}
-  else if(d.save){const s=document.querySelector(`[data-as="${CSS.escape(d.save)}"]`).value,a=K(document.querySelector(`[data-aa="${CSS.escape(d.save)}"]`).value),sc=document.querySelector(`[data-asc="${CSS.escape(d.save)}"]`).value;if(!s){say('Pick a salesman.');return}const cur=D.ov[d.save]||{},nv=sc==='all'?{...cur,s,a:a||cur.a||''}:sc.startsWith('from:')?{...cur,a:a||cur.a||'',h:[...(cur.h||[]).filter(e=>e.m!==sc.slice(5)),{m:sc.slice(5),s,by:sess?.n||'',at:new Date().toISOString()}].sort((x,y)=>x.m<y.m?-1:1)}:{...cur,a:a||cur.a||'',per:{...(cur.per||{}),[sc]:s}};const ov={...D.ov,[d.save]:nv};await saveMap('assign/ov',ov,()=>D.ov=ov);say(sc==='all'?'Assigned to '+tc(s):sc.startsWith('from:')?'Assigned to '+tc(s)+' from '+MNAME(sc.slice(5)):'Assigned to '+tc(s)+' for '+MNAME(sc))}
+  else if(d.alias){if(!A()){say('Only the admin can map parties.');return}const ov={...D.ov,[d.alias]:{alias:d.to}};await saveMap('assign/ov',ov,()=>D.ov=ov);say('Merged')}
+  else if(d.saveall){if(!A()){say('Only the admin can map parties.');return}let ov={...D.ov},n=0;for(const el of document.querySelectorAll('[data-as]')){const k=el.dataset.as,s0=el.value;if(!s0)continue;const a=K(document.querySelector(`[data-aa="${CSS.escape(k)}"]`).value),sc=document.querySelector(`[data-asc="${CSS.escape(k)}"]`).value,cur=ov[k]||{};ov[k]=sc==='all'?{...cur,s:s0,a:a||cur.a||''}:sc.startsWith('from:')?{...cur,a:a||cur.a||'',h:[...(cur.h||[]).filter(e=>e.m!==sc.slice(5)),{m:sc.slice(5),s:s0,by:sess?.n||'',at:new Date().toISOString()}].sort((x,y)=>x.m<y.m?-1:1)}:{...cur,a:a||cur.a||'',per:{...(cur.per||{}),[sc]:s0}};n++}if(!n){say('Pick a salesman for at least one party.');return}await saveMap('assign/ov',ov,()=>D.ov=ov);say(n+' part'+(n>1?'ies':'y')+' assigned')}
+  else if(d.save){if(!A()){say('Only the admin can map parties.');return}const s=document.querySelector(`[data-as="${CSS.escape(d.save)}"]`).value,a=K(document.querySelector(`[data-aa="${CSS.escape(d.save)}"]`).value),sc=document.querySelector(`[data-asc="${CSS.escape(d.save)}"]`).value;if(!s){say('Pick a salesman.');return}const cur=D.ov[d.save]||{},nv=sc==='all'?{...cur,s,a:a||cur.a||''}:sc.startsWith('from:')?{...cur,a:a||cur.a||'',h:[...(cur.h||[]).filter(e=>e.m!==sc.slice(5)),{m:sc.slice(5),s,by:sess?.n||'',at:new Date().toISOString()}].sort((x,y)=>x.m<y.m?-1:1)}:{...cur,a:a||cur.a||'',per:{...(cur.per||{}),[sc]:s}};const ov={...D.ov,[d.save]:nv};await saveMap('assign/ov',ov,()=>D.ov=ov);say(sc==='all'?'Assigned to '+tc(s):sc.startsWith('from:')?'Assigned to '+tc(s)+' from '+MNAME(sc.slice(5)):'Assigned to '+tc(s)+' for '+MNAME(sc))}
   else if(d.setpin){const p=document.querySelector(`[data-pin="${CSS.escape(d.setpin)}"]`).value.trim();if(!/^\d{4}$/.test(p)){say('Use exactly 4 digits.');return}const m={...D.pins,[d.setpin]:await hash(d.setpin+':'+p)};try{if(!st.local)await st.db.doc('team/pins').set({m});D.pins=m;show();say('PIN saved')}catch(err){say('Could not save the PIN.')}}
   else if(d.signout)signOut();
   else if(d.svgo){buildViews().then(()=>say('Salesman copies updated')).catch(e=>{st.svErr=e.message;st.svBusy=0;show();say('Could not update salesman copies')})}
@@ -2275,6 +2309,13 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button,li[
   else if(d.rk){st.rk=d.rk;show()}
   else if(d.skf!=null&&b.matches('[data-skf]')){st.skf=st.skf===d.skf?'':d.skf;st.skAll=0;show()}
   else if(d.skg!=null&&b.matches('[data-skg]')){st.skg=d.skg;show()}
+  else if(d.sklink!=null&&b.matches('[data-sklink]')){st.sklink=d.sklink==='1';st.lkp='';show();scrollTo(0,0)}
+  else if(d.lco){st.lco=d.lco;st.lkp='';show()}
+  else if(d.lkall){st.lkAll=1;show()}
+  else if(d.lkopen!=null&&b.matches('[data-lkopen]')){st.lkp=st.lkp===d.lkopen?'':d.lkopen;st.q5=null;show()}
+  else if(d.lksave){const ks=[...document.querySelectorAll('[data-lk]:checked')].map(i=>i.dataset.lk),m={...(D.skmap?.m||{})};for(const[pk,v]of Object.entries(m))if(pk!==d.lksave)m[pk]=v.filter(k=>!ks.includes(k));if(ks.length)m[d.lksave]=ks;else delete m[d.lksave];try{await skSave(m);st.lkp='';show();say(ks.length?`Linked ${ks.length} Tally item${ks.length>1?'s':''}`:'Links removed')}catch(err){say('Could not save: '+(err.message||err))}}
+  else if(d.hideadd){const w=K($('hidew').value);if(!w){say('Type a brand name.');return}if(!hideWords().includes(w))await skSave(null,[...hideWords(),w]);say(tc(w)+' hidden')}
+  else if(d.hidedel){await skSave(null,hideWords().filter(x=>x!==d.hidedel));say(tc(d.hidedel)+' shown again')}
   else if(d.gall){st.gAll=1;show()}
   else if(d.rcall){st.rcAll=1;show()}
   else if(d.skall){st.skAll=1;show()}
@@ -2291,7 +2332,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button,li[
   else if(d.stsave){const q=a=>document.querySelector(`[data-${a}="${CSS.escape(d.stsave)}"]`).value.trim(),r=q('eir'),x={action:'edit',id:d.stsave,name:q('ein'),role:r,salesman:r!=='admin'?q('eis').toUpperCase():''};
     if(!x.name)say('Enter a name.');else if(r==='salesman'&&!x.salesman)say('Enter the salesman name used in Tally.');else{if(d.stsave===st.uid)sess.n=x.name;stDo(b,x,'Saved.')}}
   else if(d.lu){lg={u:d.lu,p:'',err:''};show()}else if(d.lback){lg={u:null,p:'',err:''};show()}else if(d.key)pinKey(d.key);
-  else if(d.ex){const ov={...D.ov,[d.ex]:{x:1}};await saveMap('assign/ov',ov,()=>D.ov=ov);say('Hidden')}
+  else if(d.ex){if(!A()){say('Only the admin can map parties.');return}const ov={...D.ov,[d.ex]:{x:1}};await saveMap('assign/ov',ov,()=>D.ov=ov);say('Hidden')}
   else if(d.merge||d.mgo){const a=d.merge||d.mgo,to=d.merge?d.to:K(document.querySelector(`[data-mi="${CSS.escape(a)}"]`).value);if(!to||to===a){say('Type the area to merge into.');return}const m={...D.amap,[a]:to};await saveMap('assign/area',m,()=>D.amap=m);say('Merged into '+to)}
   else if(d.unmerge){const m={...D.amap};delete m[d.unmerge];await saveMap('assign/area',m,()=>D.amap=m)}
 });
@@ -2300,6 +2341,7 @@ document.addEventListener('change',async e=>{const t=e.target,d=t.dataset;
   if(t.id==='who'){setView(t.value)}else if(t.id==='os'){st.os=t.value;show()}else if(t.id==='rm'){st.rm=t.value;st.rday='';show()}else if(t.id==='es'){st.es=t.value;show()}else if(t.id==='vm'){st.vm=t.value;show()}else if(t.id==='rf'||t.id==='rt'){if(t.value){st[t.id]=t.value;show()}}else if(t.id==='rs'){st.rs=t.value;show()}
   else if(d.tr!==undefined||d.ts!==undefined){const id=d.tr??d.ts,m={...D.team},cur=tm(id)||{};if(d.tr!==undefined){if(!t.value)delete m[id];else m[id]={r:t.value,s:t.value==='salesman'?(cur.s||''):''}}else m[id]={r:'salesman',s:t.value};await saveMap('team/map',m,()=>D.team=m);say('Saved')}
   else if(d.ff){fstate()[d.ff]=t.value;show()}
+  else if(d.lnew){st.lnew=t.checked;show()}
   else if(d.askok){const u=st.up[d.askok];if(u)u.ok=t.checked;show()}
   else if(d.confok){const u=st.up[d.confok];if(u)u.cok=t.checked;show()}
   else if(t.id==='fmulti'&&t.files.length){st.upx=[];if(!window.XLSX){say('The Excel reader did not load. Check the connection and reload.');return}
@@ -2313,7 +2355,7 @@ document.addEventListener('keydown',capsChk);document.addEventListener('keyup',c
 document.addEventListener('input',e=>{const t=e.target;if(t.id==='stl')t.dataset.t=1;else if(t.id==='stn'){const l=$('stl');if(l&&!l.dataset.t)l.value=(t.value.trim().split(/\s+/)[0]||'').toLowerCase().replace(/[^a-z0-9._-]/g,'')}else if(t.id==='str')stswSet(t.value)});
 document.addEventListener('change',e=>{const t=e.target;if(t.id==='wkm'){st.wkm=t.value;show();return}if(t.id==='str')stswSet(t.value);else if(t.id==='acp'){AC.days=t.value;AC.rows=null;show()}else if(t.id==='acw'){AC.who=t.value;show()}else if(t.id==='acsv'){AC.sv=t.checked;show()}});
 let acT;document.addEventListener('input',e=>{const t=e.target;if(t.id!=='acq')return;AC.q=t.value;clearTimeout(acT);acT=setTimeout(()=>{const p=t.selectionStart;show();const n=$('acq');if(n){n.focus();n.setSelectionRange(p,p)}},250)});
-let qt;document.addEventListener('input',e=>{const t=e.target;if(t.id==='q'||t.id==='q2'||t.id==='q3'||t.id==='hq'){st[t.id==='q'?'q':t.id==='q2'?'q2':t.id==='q3'?'q3':'hq']=t.value;if(t.id==='q')st.qOpen=1;clearTimeout(qt);qt=setTimeout(()=>{const pos=t.selectionStart;show();const n=$(t.id);if(n){n.focus();n.setSelectionRange(pos,pos)}},250)}});
+let qt;document.addEventListener('input',e=>{const t=e.target;if(['q','q2','q3','q4','q5','hq'].includes(t.id)){st[t.id]=t.value;if(t.id==='q')st.qOpen=1;clearTimeout(qt);qt=setTimeout(()=>{const pos=t.selectionStart;show();const n=$(t.id);if(n){n.focus();n.setSelectionRange(pos,pos)}},250)}});
 st.admin=true;boot();
 }
 </script></body></html>
