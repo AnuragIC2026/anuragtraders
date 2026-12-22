@@ -1658,7 +1658,7 @@ function rcptReceived(months){const s=me(),m=st.rm,l=D.rcpt.filter(r=>r.d?.start
   const modes=new Map();for(const r of l){const k=modeOf(r.ac);modes.set(k,(modes.get(k)||0)+r.a)}const ML=[...modes].sort((a,b)=>b[1]-a[1]),cash=modes.get('Cash')||0;
   const dl=l.filter(r=>r.d===dsel),dI=days.indexOf(dsel);
   const rows=ss.map(x=>{const L=l.filter(r=>r.s===x);return{x,m:sum(L,r=>r.a),d:sum(L.filter(r=>r.d===dsel),r=>r.a),c:sum(L.filter(r=>modeOf(r.ac)==='Cash'),r=>r.a),n:new Set(L.map(r=>K(r.p))).size,t:tg[x]?.r||0}}).filter(r=>r.m>0||r.t>0);
-  const rp=(D.meta.rp||[]).filter(p=>p.from.slice(0,7)<=m&&p.to.slice(0,7)>=m).map(p=>dshow(p.from)+' to '+dshow(p.to)).join(', ');
+  const rp=(D.meta.rp||[]).filter(p=>p.from.slice(0,7)<=m&&p.to.slice(0,7)>=m).map(p=>{const me_=iso(new Date(+m.slice(0,4),+m.slice(5,7),0)),f=p.from>m+'-01'?p.from:m+'-01',t=p.to<me_?p.to:me_;return dshow(f)+' to '+dshowY(t)}).join(', ');
   return`<div class="ph"><div><h1>${esc(mLong(m))} collections</h1><p class="sm">Covers ${esc(rp)||'—'}. Credited to the salesman who holds the party.</p></div><select id="rm" aria-label="Month">${months.map(mm=>`<option value="${mm}"${mm===m?' selected':''}>${esc(mLong(mm))}</option>`).join('')}</select></div>
   <section class="kpis" aria-label="Key figures">
    <div class="kp hero"><span class="kl">${ic('down','green')}Received in ${esc(mOnly(m))}</span><b class="kv">${cr(tot)}</b><p class="kc">${rt>0?`<span class="dl ${tot>=.7*rt*gone/Math.max(1,wd.length)?'gd':'bd'}">${pctOf(tot,rt)}%</span> <span>of the ${cr(rt)} target · ${gone} of ${wd.length} working days</span>`:`<span>${l.length} receipts from ${new Set(l.map(r=>K(r.p))).size} parties</span>`}</p></div>
