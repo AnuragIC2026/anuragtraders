@@ -118,7 +118,7 @@ main{padding:24px 28px 48px;max-width:1240px}
 .lout{margin:0 0 16px;border:1px solid color-mix(in srgb,var(--amber-ic) 30%,var(--line));border-radius:14px;background:var(--amber-bg);padding:4px 14px}.lout summary{display:flex;gap:10px;align-items:center;cursor:pointer;padding:10px 0;font-size:14px}.lout .row{background:var(--card)}
 .nph{margin:18px 0 8px;font-size:15px;display:flex;align-items:center;gap:8px}
 /* month to date tiles in the blue box: green good, yellow ok, red low */
-.mtd{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 4px}.mtd.mtd3{grid-template-columns:repeat(3,minmax(0,1fr))}@media(max-width:620px){.mtd.mtd3{grid-template-columns:1fr 1fr}.mtd3 .mt:nth-child(3){grid-column:1/-1}}.mt{border-radius:14px;padding:12px 14px;min-width:0}.mt .ml{display:block;font-size:12.5px;font-weight:700;opacity:.9}.mt b{display:block;font-size:24px;font-weight:800;line-height:1.15;margin:2px 0}.mt small{display:block;font-size:11.5px;line-height:1.35}.mt small i{font-style:normal;font-weight:800}
+.mtd{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 4px}button.mtb{font:inherit;text-align:left;border:0;cursor:pointer;width:100%;display:block;-webkit-tap-highlight-color:transparent}button.mtb:active{transform:scale(.99)}button.mtb:focus-visible{outline:3px solid #fff;outline-offset:2px}.mtgo{display:inline-flex;gap:4px;align-items:center;margin-top:8px;font-size:12.5px;font-weight:800;text-decoration:underline;text-underline-offset:3px}.mtd.mtd3{grid-template-columns:repeat(3,minmax(0,1fr))}@media(max-width:620px){.mtd.mtd3{grid-template-columns:1fr 1fr}.mtd3 .mt:nth-child(3){grid-column:1/-1}}.mt{border-radius:14px;padding:12px 14px;min-width:0}.mt .ml{display:block;font-size:12.5px;font-weight:700;opacity:.9}.mt b{display:block;font-size:24px;font-weight:800;line-height:1.15;margin:2px 0}.mt small{display:block;font-size:11.5px;line-height:1.35}.mt small i{font-style:normal;font-weight:800}
 .mt.m-g{background:#bbf7d0;color:#14532d}.mt.m-y{background:#fef08a;color:#713f12}.mt.m-r{background:#fecaca;color:#7f1d1d}.mt.m-n{background:rgba(255,255,255,.16);color:#fff}
 .plink{all:unset;cursor:pointer;color:inherit;font:inherit;display:inline-flex;align-items:baseline;gap:6px;text-decoration:underline;text-decoration-color:color-mix(in srgb,currentColor 30%,transparent);text-underline-offset:3px}.plink span{opacity:.5;font-weight:700}.plink:focus-visible{outline:2px solid var(--brand);outline-offset:2px;border-radius:4px}
 .grp{display:flex;justify-content:space-between;gap:10px;padding:18px 4px 8px;font-size:13px;font-weight:600;color:var(--mute)}
@@ -188,7 +188,7 @@ main{max-width:1180px}
 .ic{width:30px;height:30px;border-radius:9px;display:inline-grid;place-items:center;flex:none}.ic svg{width:17px;height:17px}
 .ic.blue{background:var(--blue-bg);color:var(--blue-ic)}.ic.green{background:var(--green-bg);color:var(--green-ic)}.ic.amber{background:var(--amber-bg);color:var(--amber-ic)}.ic.red{background:var(--red-bg);color:var(--red-ic)}.ic.violet{background:var(--violet-bg);color:var(--violet-ic)}.ic.teal{background:var(--teal-bg);color:var(--teal-ic)}
 .tile>span{display:flex;align-items:center;gap:10px}
-.tiles.k4 .tile.tn-blue{background:color-mix(in srgb,var(--blue-bg) 55%,transparent)}.tiles.k4 .tile.tn-green{background:color-mix(in srgb,var(--green-bg) 55%,transparent)}.tiles.k4 .tile.tn-violet{background:color-mix(in srgb,var(--violet-bg) 55%,transparent)}.tiles.k4 .tile.tn-amber{background:color-mix(in srgb,var(--amber-bg) 55%,transparent)}
+.tiles.k4 .tile.tn-blue{background:color-mix(in srgb,var(--blue-bg) 55%,transparent)}.tiles.k4 .tile.tn-green{background:color-mix(in srgb,var(--green-bg) 55%,transparent)}.tiles.k4 .tile.tn-violet{background:color-mix(in srgb,var(--violet-bg) 55%,transparent)}.tiles.k4 .tile.tn-amber{background:color-mix(in srgb,var(--amber-bg) 55%,transparent)}.tile.tn-red{background:color-mix(in srgb,var(--red-bg) 55%,transparent)}
 .tn-blue .ic,.tn-green .ic,.tn-violet .ic,.tn-amber .ic{background:var(--card)}
 .att3 .card.tn-amber{background:color-mix(in srgb,var(--amber-bg) 50%,var(--card));border-color:color-mix(in srgb,var(--amber-ic) 18%,var(--line))}
 .att3 .card.tn-red{background:color-mix(in srgb,var(--red-bg) 50%,var(--card));border-color:color-mix(in srgb,var(--red-ic) 18%,var(--line))}
@@ -1265,12 +1265,26 @@ function mtdBox(x){const H=hist(),R_=H.R,m=R_.slice(0,7),[pf,pt]=mwin(R_,12),f0=
     return`<div class="mt m-${c}"><span class="ml">${lab}</span><b>${cr(v)}</b><small>${word?`<i>${word}${r_!=null?' · '+Math.round(r_*100)+'%':''}</i> `:''}${note}</small></div>`};
   const mn=new Date(f0+'T00:00').toLocaleDateString('en-IN',{month:'long'}),SL=stkList(x),KT=tgt('k');
   const stk=()=>{if(!SL.length&&!(KT>0))return'';const v=stkPaid(x,f0,R_),bench=KT*frac,r_=KT>0&&bench>0?v/bench:null,c=r_==null?'n':r_>=0.9?'g':r_>=0.6?'y':'r',word={g:'Good',y:'OK',r:'Low',n:''}[c];
-    return`<div class="mt m-${c}"><span class="ml">Stuck money in ${mn}</span><b>${cr(v)}</b><small>${word?`<i>${word} · ${Math.round(r_*100)}%</i> `:''}${KT>0?`Target ${cr(KT)} · by today ${cr(bench)}`:'No target set'} · ${SL.length} part${SL.length===1?'y':'ies'} owe ${cr(sum(SL,p=>Math.max(0,p.net)))}</small></div>`};
+    return`<button class="mt mtb m-${c}" data-stkd="1" aria-label="Stuck money details"><span class="ml">Stuck money in ${mn}</span><b>${cr(v)}</b><small>${word?`<i>${word} · ${Math.round(r_*100)}%</i> `:''}${KT>0?`Target ${cr(KT)} · by today ${cr(bench)}`:'No target set'} · ${SL.length} part${SL.length===1?'y':'ies'} owe ${cr(sum(SL,p=>Math.max(0,p.net)))}</small><span class="mtgo">See details<span aria-hidden="true">›</span></span></button>`};
   const k3=stk();return`<div class="mtd${k3?' mtd3':''}">${one('Collected in '+mn,'r',x?H.rs:H.r)}${one('Sales in '+mn,'s',x?H.ss:H.s)}${k3}</div>`}
+function detBack(){const y=st.detY||0;st.det=null;show();requestAnimationFrame(()=>scrollTo(0,y))}
+function stkDetail(x){const t=today(),m=t.slice(0,7),f0=m+'-01',H=hist(),R_=H.R<t?H.R:t,L=stkList(x).sort((a,b)=>b.net-a.net),tg=T.targets[m]||{},ss=x?[x]:salesmen();
+  const KT=sum(ss,s=>+tg[s]?.k||0),wd=workDays(m),gone=wd.filter(d=>d<=R_).length,left=wd.length-gone,v=stkPaid(x,f0,t),bench=KT*(wd.length?gone/wd.length:0),pc=KT>0?Math.round(v/KT*100):null;
+  const c=!(KT>0)?'n':bench>0&&v/bench>=0.9?'g':bench>0&&v/bench>=0.6?'y':'r',mn=mOnly(m),owe=sum(L,p=>Math.max(0,p.net));
+  const pays=D.rcpt.filter(r=>r.d>=f0&&r.d<=t&&isStk(B.res(r.p))&&(!x||B.idx.get(B.res(r.p))?.s===x)).sort((a,b)=>a.d<b.d?1:-1);
+  const pm=p=>sumIn(H.r.get(p.k),f0,t);
+  return`<button class="back" data-stkback="1">‹ Back to Today</button>
+  <div class="ph"><div><h1>Stuck money, ${esc(mn)}</h1><p class="sm">${x?esc(tc(x))+' · ':''}Parties we are closing. Cash only, no credit. Collect their old dues.</p></div></div>
+  <div class="tiles"><div class="tile tn-${c==='g'?'green':c==='y'?'amber':c==='r'?'red':'blue'}"><span>Collected in ${esc(mn)}</span><b>${cr(v)}</b><em>${KT>0?`${pc}% of ${cr(KT)} target · by today ${cr(bench)}`:'No target set'}</em></div>
+   <div class="tile tn-violet"><span>Still to collect</span><b>${KT>0?cr(Math.max(0,KT-v)):'—'}</b><em>${KT>0?esc(needLine(v,KT,left)):'Set a target in Setup, Targets'}</em></div>
+   <div class="tile tn-blue"><span>Stuck parties</span><b>${L.length}</b><em>They owe ${cr(owe)}</em></div></div>
+  ${x?'':`<section class="sec t-blue"><header class="sh">${ic('user','blue')}<div class="sht"><h2>By salesman</h2><p>Collected from stuck parties in ${esc(mn)}</p></div></header><div class="sbody"><div class="scroll"><table><thead><tr><th>Salesman</th><th>Parties</th><th>They owe</th><th>Collected</th><th>Target</th><th>Done</th></tr></thead><tbody>${ss.map(s=>{const l=stkList(s),k=+tg[s]?.k||0,g=stkPaid(s,f0,t);return(l.length||k)?`<tr><td><button class="lnk" data-view="${esc(s)}">${esc(tc(s))}</button></td><td class="num">${l.length}</td><td class="num">${cr(sum(l,p=>Math.max(0,p.net)))}</td><td class="num">${cr(g)}</td><td class="num">${k?cr(k):'—'}</td><td class="num">${k?Math.round(g/k*100)+'%':'—'}</td></tr>`:''}).join('')}</tbody></table></div></div></section>`}
+  ${sect('red','alert','Stuck parties','Biggest dues first',L.length,L.map(p=>{const a=pm(p),lp=lastIn(H.r.get(p.k),t);return lrow(p,p.net,`${x?'':esc(tc(p.s)||'No salesman')+' · '}${a>0?`<span class="pill g">Paid ${cr(a)} this month</span>`:lp?`Last paid ${esc(dshowY(lp[0]))}`:'No payment on record'}`,1)}).join('')||'<p class="empty">No party is marked stuck.</p>')}
+  ${sect('green','wallet',`Payments in ${esc(mn)}`,'From stuck parties, newest first',pays.length,pays.map(r=>{const p=B.idx.get(B.res(r.p));return`<div class="row"><div><h3>${p?plink(p):esc(tc(r.p))}</h3><p class="sm">${esc(dshowY(r.d))}${x?'':' · '+esc(tc(p?.s)||'')}</p></div><b class="num nw" style="color:var(--green-ic)">${rs(r.a)}</b></div>`}).join('')||'<p class="empty">No payment from stuck parties yet this month.</p>')}`}
 function pBack(){const f=st.pfrom;st.pfrom=null;st.pdash=null;st.tab=f.tab;show();requestAnimationFrame(()=>scrollTo(0,f.y||0))}
-addEventListener('popstate',()=>{if(st.pfrom&&st.pdash)pBack()});
+addEventListener('popstate',()=>{if(st.pfrom&&st.pdash)pBack();else if(st.det)detBack()});
 function todayScr(){
-  const x=me();if(!x&&boss())return teamDay();const nd=noData();if(nd)return nd;
+  const x=me();if(st.det==='stk')return stkDetail(x);if(!x&&boss())return teamDay();const nd=noData();if(nd)return nd;
   const q=plan(),my=mine(),t=today(),att=D.att.find(a=>a.s===x&&a.d===t),nx=q.pick[0]||(!ROUTES_ON?gapList(x)[0]:null),gaps=gapList(x).length;
   return`<section class="hero"><div class="hh"><div><p class="sm">${new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'})}</p><h1>Hello, ${esc(cap(x))}</h1></div>${att?`<span class="done">✓ In at ${tm_(att)}</span>`:''}</div>
   ${mtdBox(x)}
@@ -1281,7 +1295,7 @@ function todayScr(){
   ${withBox(x)}
   ${todayTasks(x)}
   ${todayLists(x)}
-  ${(()=>{const L=stkList(x).filter(p=>p.net>0).sort((a,b)=>b.net-a.net),H=hist(),f0=t.slice(0,7)+'-01';if(!L.length)return'';return sect('red','wallet','Stuck money','Cash only, no credit. Collect the old dues.',L.length,L.slice(0,st.stkAll?500:5).map(p=>{const pm=sumIn(H.r.get(p.k),f0,t),lp=lastIn(H.r.get(p.k),t);return lrow(p,p.net,pm>0?`<span class="pill g">Paid ${cr(pm)} this month</span>`:lp?`Last paid ${esc(dshowY(lp[0]))}`:'No payment on record',1)}).join(''),L.length>5&&!st.stkAll?sfoot('data-stkallv="1"',`Show all ${L.length} parties`):'')})()}
+  ${(()=>{const L=stkList(x).filter(p=>p.net>0).sort((a,b)=>b.net-a.net),H=hist(),f0=t.slice(0,7)+'-01';if(!L.length)return'';return sect('red','wallet','Stuck money','Cash only, no credit. Collect the old dues.',L.length,L.slice(0,st.stkAll?500:5).map(p=>{const pm=sumIn(H.r.get(p.k),f0,t),lp=lastIn(H.r.get(p.k),t);return lrow(p,p.net,pm>0?`<span class="pill g">Paid ${cr(pm)} this month</span>`:lp?`Last paid ${esc(dshowY(lp[0]))}`:'No payment on record',1)}).join(''),sfoot('data-stkd="1"',L.length>5?`See all ${L.length} parties and payments`:'See details and payments'))})()}
   ${!ROUTES_ON?'':q.rt&&!st.rtOpen?`<div class="rtsel">${ic('pin','blue')}<div><small>Today's route</small><b>${esc(q.rt.n)}</b></div><button data-rtopen="1">Change route</button></div>`:`<div class="bar"><h2>Which route today?</h2>${q.rt?'<button data-rtopen="0">Close</button>':''}</div>
   <div class="chips routes">${q.routes.map(r=>`<button data-route="${esc(r.id)}" aria-pressed="${!!q.rt&&q.rt.id===r.id}">${esc(r.n)}<span class="cnt">${my.filter(p=>r.a.map(K).includes(K(p.a))).length}</span></button>`).join('')}</div>`}
   ${ROUTES_ON?'':(()=>{const G=gapList(x).filter(notStk),L=G.slice(0,st.gAll?500:15);return sect('teal','pin','Not visited for 7 days','Biggest dues first',G.length,L.map(prow).join('')||'<p class="empty pos">Every party with dues was visited this week.</p>',G.length>15&&!st.gAll?sfoot('data-gall="1"',`Show all ${G.length} parties`):'')})()}
@@ -2546,7 +2560,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&st.qOpen){st.qOpen=
 document.addEventListener('click',async e=>{const b=e.target.closest('button,li[data-pdash]');if(!b||b.closest('#vo'))return;const d=b.dataset;
   if(d.navx){st.navOpen={...(st.navOpen||{}),[d.navx]:!(st.navOpen?.[d.navx]??d.navx===st.tab)};show()}
   else if(d.navsub){st.tab=d.navsub;st.pdash=st.sdash=null;st.pfrom=null;if(d.navsub==='outs')st.ovw=d.v;else if(d.navsub==='setup')st.sub=d.v;else st.rv=d.v;st.navOpen={...(st.navOpen||{}),[d.navsub]:true};show();scrollTo(0,0)}
-  else if(d.tab){st.tab=d.tab;st.pdash=st.sdash=null;st.pfrom=null;if(d.gosub)st.sub=d.gosub;if(d.govt)st.vt=d.govt;show();scrollTo(0,0)}else if(d.sub){st.sub=d.sub;if(SBON&&d.sub==='log')AC.rows=null;if(SBON&&d.sub==='team')st.staff=null;show()}else if(d.cat!==undefined){st.cat=d.cat;show()}
+  else if(d.tab){st.tab=d.tab;st.pdash=st.sdash=null;st.pfrom=null;st.det=null;if(d.gosub)st.sub=d.gosub;if(d.govt)st.vt=d.govt;show();scrollTo(0,0)}else if(d.sub){st.sub=d.sub;if(SBON&&d.sub==='log')AC.rows=null;if(SBON&&d.sub==='team')st.staff=null;show()}else if(d.cat!==undefined){st.cat=d.cat;show()}
   else if(d.view!==undefined){setView('s:'+d.view)}else if(d.viewback){setView('')}
   else if('visit'in d)openV(d.visit);
   else if('bounce'in d)openB(d.bounce);
@@ -2579,6 +2593,8 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button,li[
   else if(d.tgcopy){if(T.tgSmp){T.tgSmp=0}const m=st.tgm||today().slice(0,7);T.targets[m]={...JSON.parse(JSON.stringify(T.targets[d.tgcopy]||{})),...(T.targets[m]||{})};show();tgSave(m);say('Copied. Change any amount you need.')}
   else if(d.tgwa){const P=tgProgress(st.tgm||today().slice(0,7)),txt=d.tgwa==='team'?waTeam(P):waTarget(P,d.tgwa);try{await navigator.clipboard.writeText(txt);say('Copied. Paste it in WhatsApp.')}catch(e){const ta=document.querySelector('.tgp textarea');if(ta){ta.value=txt;ta.closest('details').open=true;ta.select()}say('Copy was blocked here. The text is in the box below.')}}
   else if(d.sdash){st.tab='outs';st.ovw='list';st.sdash=d.sdash;st.pdash=null;st.f=null;st.q='';st.pAll=0;show();scrollTo(0,0)}
+  else if(d.stkd){st.detY=scrollY;st.det='stk';st.tab='today';st.pdash=st.sdash=null;try{history.pushState({sd:1},'')}catch(e){}show();scrollTo(0,0)}
+  else if(d.stkback){try{if(history.state?.sd){history.back();return}}catch(e){}detBack()}
   else if(d.pdash){if(st.tab!=='outs'){st.pfrom={tab:st.tab,y:scrollY};try{history.pushState({pd:1},'')}catch(e){}}st.tab='outs';st.ovw='list';st.pdash=d.pdash;show();scrollTo(0,0)}
   else if(d.back){if(d.back==='p'&&st.pfrom){pBack();return}if(d.back==='p')st.pdash=null;else{st.sdash=null;st.f=null}show();scrollTo(0,0)}
   else if(d.fl){const f=fstate();f.fl=f.fl.includes(d.fl)?f.fl.filter(x=>x!==d.fl):[...f.fl,d.fl];show()}
