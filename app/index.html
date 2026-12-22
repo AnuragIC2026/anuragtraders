@@ -94,6 +94,7 @@ main{padding:24px 28px 48px;max-width:1240px}
 .sht{flex:1;min-width:0}.sht h2{margin:0;font-size:16.5px;font-weight:700;line-height:1.25;color:var(--ink)}.sht p{margin:2px 0 0;font-size:12.5px;color:var(--mute);line-height:1.35}
 .scnt{flex:none;min-width:34px;height:30px;padding:0 10px;border-radius:999px;display:grid;place-items:center;font-weight:700;font-size:14px;background:var(--card)}
 .sec .row{background:none;border:0;border-top:1px solid var(--line);border-radius:0!important;padding:12px 14px}.sec .sbody>.row:first-child{border-top:0}
+.sec .tlist{margin:0;padding:4px 6px}.sec .tlist .tk{border-radius:10px}
 .sec .sbody>.empty{margin:0;border:0;border-radius:0}
 .sfoot{display:flex;width:100%;justify-content:center;align-items:center;gap:6px;min-height:48px;border:0;border-top:1px solid var(--line);border-radius:0;background:none;font-weight:700;font-size:14.5px;color:var(--brandtx,#004c86);cursor:pointer}.sfoot span{font-size:20px;line-height:1}
 .sec.t-amber .sh{background:var(--amber-bg)}.sec.t-amber .scnt{color:var(--amber-ic)}.sec.t-amber{border-color:color-mix(in srgb,var(--amber-ic) 22%,var(--line))}
@@ -1137,6 +1138,9 @@ const lrow=(p,amt,note)=>`<div class="row"><div><h3>${esc(tc(p.n))}</h3><p class
 // one Today section: tinted header (icon, title, one-line hint, count) + rows + a full-width "See all" footer
 const sect=(tone,icon,title,hint,n,body,foot)=>`<section class="sec t-${tone}"><header class="sh">${ic(icon,tone)}<div class="sht"><h2>${title}</h2>${hint?`<p>${hint}</p>`:''}</div>${n!==''?`<span class="scnt">${n}</span>`:''}</header><div class="sbody">${body}</div>${foot||''}</section>`;
 const sfoot=(attrs,txt)=>`<button class="sfoot" ${attrs}>${txt}<span aria-hidden="true">›</span></button>`;
+function todayTasks(x){const t=today(),L=tasksOn(x,t),O=overdue(x,t);if(!L.length&&!O.length)return'';const dn=L.filter(z=>isDone(z,t)).length,left=L.length-dn+O.length;
+  const rows=O.map(z=>tRow(z,z.od).replace('<span>',`<span><em class="red">From ${esc(dshow(z.od))}, not done</em> · `)).join('')+L.map(z=>tRow(z,t)).join('');
+  return sect('violet','cal',"Today's tasks",left?`${left} to do. Tick each one when done. Not done today = it moves to tomorrow.`:'All done for today.',left?`${dn}/${L.length+O.length}`:'✓',`<ul class="tlist">${rows}</ul>`,sfoot('data-tab="tasks"','Open all tasks'))}
 function todayLists(x){const t=today(),months=[...new Set(D.rcpt.map(r=>r.d?.slice(0,7)).filter(Boolean))].sort().reverse(),m=months[0];let o='';
   if(m){const P=pendingReport(m).pending.filter(p=>p.s===x).sort((a,b)=>b.bal-a.bal);
     o+=sect('amber','wallet',`Not paid in ${esc(MNAME(m).split(' ')[0])}`,'Biggest 5 with no payment this month',P.length,P.slice(0,5).map(p=>{const H=hist(),lp=lastIn(H.r.get(p.k),H.R);return lrow(p,p.bal,lp?`Last paid ${esc(dshow(lp[0]))}`:'No payment on record')}).join('')||'<p class="empty pos">Every party owing more than ₹301 has paid this month.</p>',P.length>5?sfoot('data-navsub="rcpt" data-v="pend"',`See all ${P.length} parties`):'')}
@@ -1153,8 +1157,8 @@ function todayScr(){
   ${nx?`<div class="next"><p class="nl">Next stop</p><div class="nx"><div><b>${esc(tc(nx.n))}</b><span>${esc(tc(nx.a)||'No area')} · ${rs(nx.net)}</span><span class="nw2">${esc(why(nx).replace(/<[^>]+>/g,''))}</span></div><button class="pri" data-visit="${esc(nx.n)}">Record visit</button></div></div>`:''}
   <div class="stats"><div><b>${cr(sum(my,p=>Math.max(0,p.net)))}</b><span>my parties owe</span></div><div><b>${q.due.length}</b><span>promised for today</span></div><div><b>${q.done.length}</b><span>visits today</span></div><div><b>${gaps}</b><span>not visited 7+ days</span></div></div></section>
   <button class="anyv" data-visit="">${ic('pin','blue')}<span>Record visit for any party</span></button>
+  ${todayTasks(x)}
   ${todayLists(x)}
-  ${(()=>{const L=tasksOn(x,t),O=overdue(x,t),dn=L.filter(z=>isDone(z,t)).length;return L.length||O.length?`<button class="tcard" data-tab="tasks"><span class="ic violet" aria-hidden="true">${'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+ICO.tasks+'</svg>'}</span><span><b>Tasks today: ${dn} of ${L.length} done</b><small>${O.length?`<em class="red">${O.length} pending from earlier</em>`:esc(L.filter(z=>!isDone(z,t)).slice(0,2).map(z=>z.t).join(', ')||'All done')}</small></span><span class="chev">›</span></button>`:''})()}
   ${!ROUTES_ON?'':q.rt&&!st.rtOpen?`<div class="rtsel">${ic('pin','blue')}<div><small>Today's route</small><b>${esc(q.rt.n)}</b></div><button data-rtopen="1">Change route</button></div>`:`<div class="bar"><h2>Which route today?</h2>${q.rt?'<button data-rtopen="0">Close</button>':''}</div>
   <div class="chips routes">${q.routes.map(r=>`<button data-route="${esc(r.id)}" aria-pressed="${!!q.rt&&q.rt.id===r.id}">${esc(r.n)}<span class="cnt">${my.filter(p=>r.a.map(K).includes(K(p.a))).length}</span></button>`).join('')}</div>`}
   ${ROUTES_ON?'':(()=>{const G=gapList(x),L=G.slice(0,st.gAll?500:15);return sect('teal','pin','Not visited for 7 days','Biggest dues first',G.length,L.map(prow).join('')||'<p class="empty pos">Every party with dues was visited this week.</p>',G.length>15&&!st.gAll?sfoot('data-gall="1"',`Show all ${G.length} parties`):'')})()}
@@ -1693,7 +1697,13 @@ const dKey=(t,d)=>t.id+'_'+d,isDone=(t,d)=>!!T.done[dKey(t,d)];
 function people(){const ss=salesmen().length?salesmen():KNOWN,st_=Object.keys(T.people).filter(k=>T.people[k].staff);return[...ss.map(k=>({k,n:cap(k),r:'Salesman'})),...st_.map(k=>({k,n:T.people[k].n||cap(k),r:T.people[k].role||'Staff'}))]}
 const pName=k=>people().find(p=>p.k===k)?.n||cap(k);
 function tasksOn(who,d){return T.tasks.filter(t=>t.who===who&&occurs(t,d))}
-function overdue(who,d){return T.tasks.filter(t=>t.who===who&&t.rep==='once'&&t.d<d&&!isDone(t,t.d)).sort((a,b)=>a.d<b.d?-1:1)}
+// not done on its day = moves to the next day, every day, until someone ticks it.
+// one-off task: its own date. repeating task: only its latest missed day, and only until the task comes round again (then that day's copy takes over)
+function lastHit(t,d){let k=addD(d,-1);for(let i=0;i<400;i++){if(k<t.d)return null;if(occurs(t,k))return k;k=addD(k,-1)}return null}
+function overdue(who,d){const out=[];for(const t of T.tasks){if(t.who!==who)continue;
+  if(t.rep==='once'){if(t.d<d&&!isDone(t,t.d))out.push({...t,d:t.d,od:t.d});continue}
+  if(occurs(t,d))continue;const k=lastHit(t,d);if(k&&!isDone(t,k)&&!(t.stop&&k>t.stop))out.push({...t,od:k})}
+  return out.sort((a,b)=>a.od<b.od?-1:1)}
 function ruleText(t){if(t.rep==='once')return'Once, '+dshow(t.d);if(t.rep==='daily')return'Every working day';if(t.rep==='weekly')return'Every '+(t.wd||[]).map(i=>WD[i]).join(', ');return`Every month on the ${t.md}${[,'st','nd','rd'][t.md%10]&&![11,12,13].includes(t.md)?[,'st','nd','rd'][t.md%10]:'th'}`}
 function sampleTasks(){const t=today(),ss=KNOWN,mk=(i,o)=>({id:'smp'+i,smp:1,by:'Admin',at:t,...o});return[
   mk(1,{t:'Collect pending cheques on your route',who:ss[4],rep:'daily',d:t}),mk(2,{t:'Send stock request for Crompton fans',who:ss[1],rep:'weekly',wd:[1,4],d:t}),
@@ -1701,7 +1711,7 @@ function sampleTasks(){const t=today(),ss=KNOWN,mk=(i,o)=>({id:'smp'+i,smp:1,by:
   mk(5,{t:'Month-end outstanding follow up calls',who:ss[6],rep:'monthly',md:28,d:t}),mk(6,{t:'Visit two new shops in Khanapara',who:ss[4],rep:'once',d:t})]}
 const waNum=k=>{let p=String(T.people[k]?.ph||'').replace(/\D/g,'');if(p.length===10)p='91'+p;if(p.length===11&&p[0]==='0')p='91'+p.slice(1);return p.length>=11?p:''};
 function waText(who,d){const L=tasksOn(who,d),O=d===today()?overdue(who,d):[];const when=pd(d).toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'});
-  return[`Hi ${pName(who).split(' ')[0]},`,'',`Your tasks for ${when}:`,...L.map((t,i)=>`${i+1}. ${t.t}${t.note?' ('+t.note+')':''}`),...(O.length?['','Still pending from earlier:',...O.map(t=>`- ${t.t} (from ${dshow(t.d)})`)]:[]),'','Please reply here when each one is done.','Anurag Traders'].join('\n')}
+  return[`Hi ${pName(who).split(' ')[0]},`,'',`Your tasks for ${when}:`,...L.map((t,i)=>`${i+1}. ${t.t}${t.note?' ('+t.note+')':''}`),...(O.length?['','Still pending from earlier:',...O.map(t=>`- ${t.t} (from ${dshow(t.od)})`)]:[]),'','Please reply here when each one is done.','Anurag Traders'].join('\n')}
 const waLink=(who,d)=>`https://wa.me/${waNum(who)}?text=${encodeURIComponent(waText(who,d))}`;
 
 function tasksScr(){const x=me(),bs=boss()&&!st.view;return bs?tasksAdmin():tasksMine(x)}
@@ -1709,7 +1719,7 @@ function tRow(t,d,can=true){const dn=isDone(t,d);return`<li class="tk${dn?' dn':
 function tasksMine(x){if(!x)return'<h2>Tasks</h2><p class="empty">Pick a salesman to view.</p>';const t=today(),L=tasksOn(x,t),O=overdue(x,t),dn=L.filter(z=>isDone(z,t)).length,off=offName(t);
   const nxt=[];let k=t;for(let i=0;i<6&&nxt.length<5;i++){k=nextWork(k);const l=tasksOn(x,k);if(l.length)nxt.push([k,l])}
   return`<div class="ph"><div><h1>My tasks</h1><p class="sm">${pd(t).toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'})}${off?' · '+esc(off)+', day off':''}</p></div>${L.length?`<span class="prog"><b>${dn} of ${L.length}</b> done</span>`:''}</div>
-  ${O.length?`<section class="pane tp"><header><h2>Pending from earlier</h2><span class="pill r">${O.length}</span></header><ul class="tlist">${O.map(z=>tRow(z,z.d).replace('<span>',`<span><em class="red">Due ${dshow(z.d)}</em> · `)).join('')}</ul></section>`:''}
+  ${O.length?`<section class="pane tp"><header><h2>Pending from earlier</h2><span class="pill r">${O.length}</span></header><ul class="tlist">${O.map(z=>tRow(z,z.od).replace('<span>',`<span><em class="red">Due ${dshow(z.od)}</em> · `)).join('')}</ul></section>`:''}
   <section class="pane tp"><header><h2>Today</h2></header>${L.length?`<ul class="tlist">${L.map(z=>tRow(z,t)).join('')}</ul>`:`<p class="empty">${off?'Day off. No tasks today.':'No tasks for today.'}</p>`}</section>
   ${nxt.length?`<section class="pane tp"><header><h2>Coming up</h2></header>${nxt.map(([d,l])=>`<p class="tdh">${pd(d).toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'})}</p><ul class="tlist">${l.map(z=>tRow(z,d,false)).join('')}</ul>`).join('')}</section>`:''}`}
 function tasksAdmin(){const sub=st.tsub||'day',segs=[['day','Day plan'],['all','All tasks'],['cal','Working days'],['ppl','People and WhatsApp']];
@@ -1723,7 +1733,7 @@ function tDay(){const d=st.tday||today(),off=offName(d),P=people(),t0=today();
   return`<div class="dnav"><button data-tday="${addD(d,-1)}" aria-label="Previous day">‹</button><input type="date" id="tdate" value="${d}" aria-label="Date"><button data-tday="${addD(d,1)}" aria-label="Next day">›</button>${d!==t0?`<button class="lnk" data-tday="${t0}">Today</button>`:''}<span class="sm">${tot?`${dn} of ${tot} done`:''}</span></div>
   ${off?`<div class="offb"><b>${pd(d).toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'short'})} is a day off (${esc(off)}).</b> Tasks that repeat are skipped. One-off tasks still show.<button data-twork="${d}">Make it a working day</button></div>`:(T.cal.on?.[d]!=null&&(pd(d).getDay()===0||NH[d.slice(5)])?`<div class="offb on"><b>Working day by exception.</b><button data-toff="${d}">Make it a day off again</button></div>`:'')}
   <div class="tgrid">${has.map(({p,L,O})=>{const n=waNum(p.k);return`<section class="pane tp"><header><div class="tpw"><span class="av">${esc(p.n[0])}</span><div><h2>${esc(p.n)}</h2><span class="sm">${esc(p.r)}${L.length?` · ${L.filter(z=>isDone(z,d)).length} of ${L.length} done`:''}</span></div></div><button class="lnk" data-tnew="${esc(p.k)}">Add</button></header>
-    ${O.length?`<p class="tdh red">Pending from earlier</p><ul class="tlist">${O.map(z=>tRow(z,z.d).replace('<span>',`<span>Due ${dshow(z.d)} · `)).join('')}</ul>`:''}
+    ${O.length?`<p class="tdh red">Pending from earlier</p><ul class="tlist">${O.map(z=>tRow(z,z.od).replace('<span>',`<span>Due ${dshow(z.od)} · `)).join('')}</ul>`:''}
     ${L.length?`${O.length?'<p class="tdh">For this day</p>':''}<ul class="tlist">${L.map(z=>tRow(z,d)).join('')}</ul>`:''}
     <footer class="waf"><a class="wa" href="${esc(waLink(p.k,d))}" target="_blank" rel="noopener">${WA_SVG}Send on WhatsApp</a><button data-tcopy="${esc(p.k)}" data-td="${d}">Copy text</button>${n?`<span class="sm">+${n.slice(0,2)} ${n.slice(2)}</span>`:`<button class="lnk" data-tsub="ppl">Add WhatsApp number</button>`}</footer></section>`}).join('')}</div>
   ${!has.length?`<p class="empty">No tasks for this day. Use New task to add one.</p>`:''}
