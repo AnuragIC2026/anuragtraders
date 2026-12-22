@@ -520,7 +520,12 @@ const cr=n=>{const a=Math.abs(n),g=n<0?'-':'';return a>=1e7?g+'₹'+(a/1e7).toFi
 const tc=x=>/^[A-Z]{2,3}$/.test(String(x??''))?x[0]+x.slice(1).toLowerCase():String(x??'').replace(/[A-Z]{4,}/g,m=>m[0]+m.slice(1).toLowerCase()).replace(/(\S)\s(AND|THE|OF)\b/g,(m,a,b)=>a+' '+b.toLowerCase()).replace(/\b(SIX|NEW|OLD|ONE|TWO|TEN|SRI|SAI|OM)\b/g,m=>m[0]+m.slice(1).toLowerCase());
 const cap=s=>String(s||'').toLowerCase().replace(/\b\w/g,c=>c.toUpperCase());
 const days=(a,b)=>Math.round((pd(b)-pd(a))/864e5);
-const ser=v=>{if(typeof v==='number'&&v>20000&&v<80000)return iso(new Date(1899,11,30+Math.floor(v)));if(typeof v==='string'){let m=v.trim().match(/^(\d{1,2})[.\-/](\d{1,2})[.\-/](\d{2,4})$/);if(m){let y=+m[3];if(y<100)y+=2000;return iso(new Date(y,m[2]-1,+m[1]))}}return null};
+const ser=v=>{if(typeof v==='number'&&v>20000&&v<80000)return iso(new Date(1899,11,30+Math.floor(v)));if(typeof v==='string'){let m=v.trim().match(/^(\d{1,2})[.\-/](\d{1,2})[.\-/](\d{2,4})$/);if(m){let y=+m[3];if(y<100)y+=2000;return iso(new Date(y,m[2]-1,+m[1]))}
+  // Tally sometimes writes dates as text: 1-Apr-26, 01 Apr 2026, 1-April-2026, Apr 1, 2026
+  const MN=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'],t=v.trim().toUpperCase();
+  m=t.match(/^(\d{1,2})[\s.\-/]+([A-Z]{3})[A-Z]*[\s.\-/,]+(\d{2,4})$/);if(m&&MN.includes(m[2])){let y=+m[3];if(y<100)y+=2000;return iso(new Date(y,MN.indexOf(m[2]),+m[1]))}
+  m=t.match(/^([A-Z]{3})[A-Z]*[\s.\-]+(\d{1,2}),?[\s.\-]+(\d{2,4})$/);if(m&&MN.includes(m[1])){let y=+m[3];if(y<100)y+=2000;return iso(new Date(y,MN.indexOf(m[1]),+m[2]))}}
+  if(v instanceof Date&&!isNaN(v))return iso(v);return null};
 const MON={JAN:0,FEB:1,MAR:2,APR:3,MAY:4,JUN:5,JUL:6,AUG:7,SEP:8,OCT:9,NOV:10,DEC:11};
 const tdate=s=>{const m=String(s).trim().match(/^(\d{1,2})-([A-Za-z]{3})[a-z]*-(\d{2,4})$/);if(!m)return null;let y=+m[3];if(y<100)y+=2000;return iso(new Date(y,MON[m[2].toUpperCase()],+m[1]))};
 const period=rows=>{for(const r of rows.slice(0,10))for(const c of r)if(typeof c==='string'&&/\bto\b/.test(c)){const[a,b]=c.split(/\s+to\s+/);const f=tdate(a),t=tdate(b);if(f&&t)return{from:f,to:t,label:c.trim()}}return null};
@@ -616,8 +621,10 @@ function pOuts(wb){const r=rowsOf(wb,wb.SheetNames[0]),per=period(r);let start=r
   return{data:out,asOf:per?.to||null,grp,gt,excl,dup,iss,block,sum:`${out.length} parties, OUTS ${rs(dr)}${per?`, as of ${dshow(per.to)}`:''}`}}
 function pRcpt(wb){const r=rowsOf(wb,wb.SheetNames[0]),per=period(r);const hi=r.findIndex(x=>x.some(c=>K(c)==='VCH TYPE'));if(hi<0)throw new Error('This does not look like a Day Book or Receipt Register (no Vch Type column).');
   const h=r[hi].map(K),cD=h.indexOf('DATE'),cP=h.indexOf('PARTICULARS'),cT=h.indexOf('VCH TYPE'),cN=h.indexOf('VCH NO.'),cDr=h.indexOf('DEBIT'),cCr=h.indexOf('CREDIT');
-  const L=[],SV=[],other={};let cur=null,ftot=null;
+  const L=[],SV=[],other={},badD=[];let cur=null,ftot=null;
   r.slice(hi+1).forEach((x,ix)=>{if(K(x[0])==='TOTAL:'){ftot=num(x[cCr]);return}
+    // Tally prints the date only on the first voucher of each day; a date cell that is filled but unreadable must not borrow the day before
+    if(x[cT]&&x[cD]!=null&&String(x[cD]).trim()&&!ser(x[cD])&&badD.length<20)badD.push(String(x[cD]).trim()+' (row '+(hi+ix+2)+')');
     if(x[cT]){const vt=String(x[cT]).trim();cur={d:ser(x[cD])||cur?.d,no:String(x[cN]??''),vt,lines:[],acct:[],dl:[],dr:0};if(/RECEIPT|RCPT/i.test(vt))L.push(cur);else if(/CREDIT NOTE|RETURN/i.test(vt)&&!/PURCHASE/i.test(vt)){cur.cn=1;SV.push(cur)}else if(/SALE|INVOICE/i.test(vt)&&!/ORDER|QUOTATION|PURCHASE/i.test(vt))SV.push(cur);else{other[vt]=(other[vt]||0)+1;cur=null}}
     if(!cur||!x[cP])return;if(num(x[cCr]))cur.lines.push({p:String(x[cP]).trim(),a:num(x[cCr]),rw:hi+ix+2});if(num(x[cDr])){cur.acct.push(String(x[cP]).trim());cur.dl.push({p:String(x[cP]).trim(),a:num(x[cDr])});cur.dr+=num(x[cDr])}});
   const sales=[];for(const v of SV){const l=v.cn?v.lines[0]:v.dl[0];if(l&&v.d)sales.push({d:v.d,no:v.no,p:l.p,a:v.cn?-l.a:l.a})}
@@ -631,7 +638,11 @@ function pRcpt(wb){const r=rowsOf(wb,wb.SheetNames[0]),per=period(r);const hi=r.
   if(unb.length)iss.push(`${unb.length} voucher${unb.length>1?'s':''} where party credits do not equal the bank or cash debit (no. ${unb.slice(0,5).map(v=>v.no).join(', ')}). Check these in Tally.`);else iss.push(`Every voucher balances: party credits equal the bank or cash debits.`);
   if(!full&&ftot!=null&&Math.abs(ftot-t)>1)iss.push(`Tally's Total row shows ${rs(ftot)}, but the lines add up to ${rs(t)}. Vouchers with several parties are only half counted in Tally's total, so the line sum is used.`);
   const ds=[...out,...sales].map(o=>o.d).filter(Boolean).sort();
-  return{data:out,sales,hasR:out.length>0,hasS:sales.length>0,chk:{v:L.length,unb:unb.length,unbNos:unb.slice(0,10).map(v=>v.no),ftot,t},per:per||{from:ds[0],to:ds[ds.length-1],label:''},iss,sum:`${out.length?`${L.length} receipt vouchers, ${rs(t)} received`:'No receipts'}${sales.length?`, ${rs(sum(sales,x=>x.a))} net sales`:''}${per?`, ${dshow(per.from)} to ${dshow(per.to)}`:''}`}}
+  {const byD={};for(const o of out)byD[o.d]=(byD[o.d]||0)+1;const days=Object.keys(byD).length,avg=out.length/Math.max(1,days),top=Object.entries(byD).sort((a,b)=>b[1]-a[1])[0];
+   if(top&&days>20&&top[1]>100&&top[1]>avg*6)iss.push(`Check: ${top[1]} receipt lines fall on ${dshowY(top[0])}, far more than a normal day (about ${Math.round(avg)}). A month may be missing its dates in the file.`)}
+  if(badD.length)throw new Error(`Some dates in this file could not be read, for example ${badD.slice(0,3).join(', ')}. Nothing was saved. Send this file to the person who looks after the app.`);
+  return{data:out,sales,hasR:out.length>0,hasS:sales.length>0,chk:{v:L.length,unb:unb.length,unbNos:unb.slice(0,10).map(v=>v.no),ftot,t},per:per||{from:ds[0],to:ds[ds.length-1],label:''},iss,sum:`${out.length?`${L.length} receipt vouchers, ${rs(t)} received`:'No receipts'}${sales.length?`, ${rs(sum(sales,x=>x.a))} net sales`:''}${per?`, ${dshowY(per.from)} to ${dshowY(per.to)}`:''}`}}
+function dshowY(d){return d?new Date(d+'T00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}):''}
 // ---------- Tally Stock Summary ----------
 // Reads the closing quantity (and rate / value when present) of every stock item. Groups are told apart from items by
 // indentation when the export keeps it, otherwise by totals: a group row equals the sum of the rows under it.
