@@ -107,6 +107,14 @@ main{padding:24px 28px 48px;max-width:1240px}
 .bkbar{border:1px solid color-mix(in srgb,var(--amber-ic) 30%,var(--line))}.bkbar .ic{background:var(--card)}.bkbar .pri{margin-left:auto}.big2{min-height:48px;padding:0 22px;font-size:15px}
 .withb{margin:12px 0 0;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--card)}.withb.on{background:var(--teal-bg);border-color:color-mix(in srgb,var(--teal-ic) 30%,var(--line))}.withb{display:flex;gap:12px;align-items:center}.withb label{flex:1;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin:0}.withb label span{font-size:14px;color:var(--ink)}.withb select{min-height:42px;max-width:100%}
 .vwl{display:flex!important;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;font-weight:600}.vwl[hidden]{display:none!important}.vwl input{width:22px;height:22px}
+/* check-in: bright and pulsing until tapped, so salesmen don't forget */
+.hero .big.cin,.big.cin{position:relative;display:flex;align-items:center;justify-content:center;gap:12px;background:#fbbf24!important;color:#422006!important;border:0!important;font-weight:800;font-size:17px;min-height:60px;animation:cinpulse 1.6s ease-in-out infinite}
+.hero .big.cin small,.big.cin small{display:block;font-size:12px;font-weight:600;opacity:.85;margin-top:2px}.big.cin span:last-child{text-align:left;line-height:1.2}
+.cin-dot{width:12px;height:12px;border-radius:50%;background:#dc2626;flex:none;box-shadow:0 0 0 0 rgba(220,38,38,.6);animation:cindot 1.6s ease-out infinite}
+@keyframes cinpulse{0%,100%{box-shadow:0 0 0 0 rgba(251,191,36,.75);transform:scale(1)}50%{box-shadow:0 0 0 10px rgba(251,191,36,0);transform:scale(1.02)}}
+@keyframes cindot{0%{box-shadow:0 0 0 0 rgba(220,38,38,.6)}70%{box-shadow:0 0 0 9px rgba(220,38,38,0)}100%{box-shadow:0 0 0 0 rgba(220,38,38,0)}}
+@media (prefers-reduced-motion:reduce){.big.cin,.cin-dot{animation:none}}
+.tdue{position:absolute;top:6px;right:calc(50% - 18px);width:9px;height:9px;border-radius:50%;background:#dc2626;border:2px solid var(--card)}#nav button[data-tab]{position:relative}
 .grp{display:flex;justify-content:space-between;gap:10px;padding:18px 4px 8px;font-size:13px;font-weight:600;color:var(--mute)}
 .bars .row{grid-template-columns:7.5em minmax(0,1fr) auto}
 .meter{height:10px;background:var(--k0);border-radius:0 5px 5px 0}
@@ -1129,7 +1137,7 @@ function show(){
   const mo=D.meta.outs;const upAt=mo?new Date(mo.at).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'';$('asof').innerHTML=mo?`Data as of <b>${esc(dshow(mo.asOf)||'—')}</b><span class="upl"> · uploaded ${esc(upAt)}</span>`:'No data uploaded yet';$('fresh').title=mo?`Outstanding as of ${dshow(mo.asOf)}, uploaded ${upAt}`:'';
   const old=mo&&mo.asOf&&days(mo.asOf,today())>1;$('fresh').classList.toggle('old',!!old||!mo);const SM='Sample data: invented parties and amounts so you can see the app working. Upload your files in Setup to replace them.';if(D.sample)banner(SM);else if($('bant').textContent===SM)banner(st.local?'Demo mode: data stays on this device only and is not shared with other phones.':'');if(!D.sample&&old&&!$('bant').textContent.startsWith('Demo mode'))banner(`Old data: dues are from ${dshow(mo.asOf)} (${days(mo.asOf,today())} days ago).`);
   $('nav').innerHTML=tabs().map(([k,n])=>{const sub=navSubs(k),open=sub.length&&(st.navOpen?.[k]??k===st.tab);
-    return`<div class="nrow${sub.length?' hasx':''}"><button data-tab="${k}"${k===st.tab?' aria-current="page"':''}${A()&&!st.view&&(k==='today'||k==='visits')?' class="dsk"':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k]||''}</svg><span>${n}</span></button>${sub.length?`<button class="nx" data-navx="${k}" aria-expanded="${!!open}" aria-label="${open?'Hide':'Show'} ${esc(n.replace(/<[^>]+>/g,''))} sections"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>`:''}</div>${open?`<div class="nsub">${sub.map(([v,l,on])=>`<button data-navsub="${k}" data-v="${v}"${on?' aria-current="true"':''}>${l}</button>`).join('')}</div>`:''}`}).join('');
+    return`<div class="nrow${sub.length?' hasx':''}"><button data-tab="${k}"${k===st.tab?' aria-current="page"':''}${A()&&!st.view&&(k==='today'||k==='visits')?' class="dsk"':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k]||''}</svg><span>${n}</span>${k==='today'&&ciDue()?'<i class="tdue" aria-label="not checked in"></i>':''}</button>${sub.length?`<button class="nx" data-navx="${k}" aria-expanded="${!!open}" aria-label="${open?'Hide':'Show'} ${esc(n.replace(/<[^>]+>/g,''))} sections"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>`:''}</div>${open?`<div class="nsub">${sub.map(([v,l,on])=>`<button data-navsub="${k}" data-v="${v}"${on?' aria-current="true"':''}>${l}</button>`).join('')}</div>`:''}`}).join('');
   $('main').innerHTML=viewBar()+({dash,today:todayScr,visits,outs,rcpt,rates,setup,notes,tasks:tasksScr})[st.tab]();setFav(st.tab);navSave();sortable($('main'));sortWatch();
 }
 function noData(){return!D.master.length?`<div class="card" style="margin-top:16px"><h3>No data yet</h3><p class="sm">${boss()?'Open Setup and upload the party sheet and the outstanding file.':'The office has not uploaded the party list yet.'}</p></div>`:''}
@@ -1176,7 +1184,7 @@ function todayScr(){
   const x=me();if(!x&&boss())return teamDay();const nd=noData();if(nd)return nd;
   const q=plan(),my=mine(),t=today(),att=D.att.find(a=>a.s===x&&a.d===t),nx=q.pick[0]||(!ROUTES_ON?gapList(x)[0]:null),gaps=gapList(x).length;
   return`<section class="hero"><div class="hh"><div><p class="sm">${new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'})}</p><h1>Hello, ${esc(cap(x))}</h1></div>${att?`<span class="done">✓ In at ${tm_(att)}</span>`:''}</div>
-  ${att?'':`<button class="big" data-in="1">Check in for today</button>`}
+  ${att?'':`<button class="big cin" data-in="1"><span class="cin-dot" aria-hidden="true"></span><span>Check in for today<small>Tap when you start work</small></span></button>`}
   ${nx?`<div class="next"><p class="nl">Next stop</p><div class="nx"><div><b>${esc(tc(nx.n))}</b><span>${esc(tc(nx.a)||'No area')} · ${rs(nx.net)}</span><span class="nw2">${esc(why(nx).replace(/<[^>]+>/g,''))}</span></div><button class="pri" data-visit="${esc(nx.n)}">Record visit</button></div></div>`:''}
   <div class="stats"><div><b>${cr(sum(my,p=>Math.max(0,p.net)))}</b><span>my parties owe</span></div><div><b>${q.due.length}</b><span>promised for today</span></div><div><b>${q.done.length}</b><span>visits today</span></div><div><b>${gaps}</b><span>not visited 7+ days</span></div></div></section>
   <button class="anyv" data-visit="">${ic('pin','blue')}<span>Record visit for any party</span></button>
@@ -1383,6 +1391,7 @@ function viewOpts(){const pr=(st.prof||[]).filter(x=>x.active!==false),sal=new M
   const o=(v,t)=>`<option value="${esc(v)}"${v===sel?' selected':''}>${esc(t)}</option>`;
   return o('','Admin (you)')+`<optgroup label="Salesmen">${[...sal.values()].sort((a,b)=>a.n.localeCompare(b.n)).map(x=>o('s:'+x.v,x.n+(x.login?'':' (no login yet)'))).join('')}</optgroup>`+(mgr.length?`<optgroup label="Managers">${mgr.map(x=>o('m:'+x.v,x.n)).join('')}</optgroup>`:'')}
 // sections under a menu item (left menu on a computer only): Outstanding and Receipts
+const ciDue=()=>{const x=me();return!!x&&!D.sample&&!st.view&&!D.att.find(a=>a.s===x&&a.d===today())};
 function navSubs(k){const t=st.tab===k;
   if(k==='outs'&&A()&&!st.view)return[['list','Parties',t&&st.ovw!=='rep'],['rep','Printable report',t&&st.ovw==='rep']];
   if(k==='setup')return setupSubs().map(([s_,n])=>[s_,n+subBadge(s_),t&&(st.sub||'up')===s_]);
