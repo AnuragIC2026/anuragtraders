@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-ZSvI/zWVq1tk/9gl2q44BINRgZh1DQuxggmTs+xuZxE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://jvbbjdocflfpeylpjmyg.supabase.co wss://jvbbjdocflfpeylpjmyg.supabase.co; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-q/AVgdcW6yRQbViTl+tz0Q5HEGpnrUmqE3N7S5szMh8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://jvbbjdocflfpeylpjmyg.supabase.co wss://jvbbjdocflfpeylpjmyg.supabase.co; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
 <meta name="referrer" content="no-referrer">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#004c86">
@@ -122,6 +122,7 @@ main{padding:24px 28px 48px;max-width:1240px}
 .lout{margin:0 0 16px;border:1px solid color-mix(in srgb,var(--amber-ic) 30%,var(--line));border-radius:14px;background:var(--amber-bg);padding:4px 14px}.lout summary{display:flex;gap:10px;align-items:center;cursor:pointer;padding:10px 0;font-size:14px}.lout .row{background:var(--card)}
 .nph{margin:18px 0 8px;font-size:15px;display:flex;align-items:center;gap:8px}
 /* month to date tiles in the blue box: green good, yellow ok, red low */
+.dhero{padding:4px 16px 14px;margin:0 0 16px}.dhero .mtd{margin-top:10px}
 .mtd{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 4px}button.mtb{font:inherit;text-align:left;border:0;cursor:pointer;width:100%;display:block;-webkit-tap-highlight-color:transparent}button.mtb:active{transform:scale(.99)}button.mtb:focus-visible{outline:3px solid #fff;outline-offset:2px}.mtgo{display:inline-flex;gap:4px;align-items:center;margin-top:8px;font-size:12.5px;font-weight:800;text-decoration:underline;text-underline-offset:3px}.mtd.mtd3{grid-template-columns:repeat(3,minmax(0,1fr))}@media(max-width:620px){.mtd.mtd3{grid-template-columns:1fr 1fr}.mtd3 .mt:nth-child(3){grid-column:1/-1}}.mt{border-radius:14px;padding:12px 14px;min-width:0}.mt .ml{display:block;font-size:12.5px;font-weight:700;opacity:.9}.mt b{display:block;font-size:24px;font-weight:800;line-height:1.15;margin:2px 0}.mt small{display:block;font-size:11.5px;line-height:1.35}.mt small i{font-style:normal;font-weight:800}
 .mt.m-g{background:#bbf7d0;color:#14532d}.mt.m-y{background:#fef08a;color:#713f12}.mt.m-r{background:#fecaca;color:#7f1d1d}.mt.m-n{background:rgba(255,255,255,.16);color:#fff}
 .plink{all:unset;cursor:pointer;color:inherit;font:inherit;display:inline-flex;align-items:baseline;gap:6px;text-decoration:underline;text-decoration-color:color-mix(in srgb,currentColor 30%,transparent);text-underline-offset:3px}.plink span{opacity:.5;font-weight:700}.plink:focus-visible{outline:2px solid var(--brand);outline-offset:2px;border-radius:4px}
@@ -1272,14 +1273,14 @@ function mtdBox(x){const H=hist(),R_=H.R,m=R_.slice(0,7),[pf,pt]=mwin(R_,12),f0=
   const stk=()=>{if(!SL.length&&!(KT>0))return'';const v=stkPaid(x,f0,R_),bench=KT*frac,r_=KT>0&&bench>0?v/bench:null,c=r_==null?'n':r_>=0.9?'g':r_>=0.6?'y':'r',word={g:'Good',y:'OK',r:'Low',n:''}[c];
     return`<button class="mt mtb m-${c}" data-stkd="1" aria-label="Stuck money details"><span class="ml">Stuck money in ${mn}</span><b>${cr(v)}</b><small>${word?`<i>${word} · ${Math.round(r_*100)}%</i> `:''}${KT>0?`Target ${cr(KT)} · by today ${cr(bench)}`:'No target set'} · ${SL.length} part${SL.length===1?'y':'ies'} owe ${cr(sum(SL,p=>Math.max(0,p.net)))}</small><span class="mtgo">See details<span aria-hidden="true">›</span></span></button>`};
   const k3=stk();return`<div class="mtd${k3?' mtd3':''}">${one('Collected in '+mn,'r',x?H.rs:H.r)}${one('Sales in '+mn,'s',x?H.ss:H.s)}${k3}</div>`}
-function tBack(){const y=st.tback?.y||0;st.tback=null;st.tab='today';show();requestAnimationFrame(()=>scrollTo(0,y))}
-function detBack(){const y=st.detY||0;st.det=null;show();requestAnimationFrame(()=>scrollTo(0,y))}
+function tBack(){const y=st.tback?.y||0,tb=st.tback?.tab||'today';st.tback=null;st.tab=tb;show();requestAnimationFrame(()=>scrollTo(0,y))}
+function detBack(){const y=st.detY||0;st.det=null;st.tab=st.detTab||'today';show();requestAnimationFrame(()=>scrollTo(0,y))}
 function stkDetail(x){const t=today(),m=t.slice(0,7),f0=m+'-01',H=hist(),R_=H.R<t?H.R:t,L=stkList(x).sort((a,b)=>b.net-a.net),tg=T.targets[m]||{},ss=x?[x]:salesmen();
   const KT=sum(ss,s=>+tg[s]?.k||0),wd=workDays(m),gone=wd.filter(d=>d<=R_).length,left=wd.length-gone,v=stkPaid(x,f0,t),bench=KT*(wd.length?gone/wd.length:0),pc=KT>0?Math.round(v/KT*100):null;
   const c=!(KT>0)?'n':bench>0&&v/bench>=0.9?'g':bench>0&&v/bench>=0.6?'y':'r',mn=mOnly(m),owe=sum(L,p=>Math.max(0,p.net));
   const pays=D.rcpt.filter(r=>r.d>=f0&&r.d<=t&&isStk(B.res(r.p))&&(!x||B.idx.get(B.res(r.p))?.s===x)).sort((a,b)=>a.d<b.d?1:-1);
   const pm=p=>sumIn(H.r.get(p.k),f0,t);
-  return`<button class="back" data-stkback="1">‹ Back to Today</button>
+  return`<button class="back" data-stkback="1">‹ Back to ${st.detTab==='dash'?'Home':'Today'}</button>
   <div class="ph"><div><h1>Stuck money, ${esc(mn)}</h1><p class="sm">${x?esc(tc(x))+' · ':''}Parties we are closing. Cash only, no credit. Collect their old dues.</p></div></div>
   <div class="tiles"><div class="tile tn-${c==='g'?'green':c==='y'?'amber':c==='r'?'red':'blue'}"><span>Collected in ${esc(mn)}</span><b>${cr(v)}</b><em>${KT>0?`${pc}% of ${cr(KT)} target · by today ${cr(bench)}`:'No target set'}</em></div>
    <div class="tile tn-violet"><span>Still to collect</span><b>${KT>0?cr(Math.max(0,KT-v)):'—'}</b><em>${KT>0?esc(needLine(v,KT,left)):'Set a target in Setup, Targets'}</em></div>
@@ -1292,7 +1293,7 @@ function salDetail(x){const t=today(),m=t.slice(0,7),f0=m+'-01',H=hist(),R_=H.R<
   const v=sum(bills,r=>r.a),inv=bills.filter(r=>r.a>0),cn=bills.filter(r=>r.a<0),ST=sum(ss,s=>+tg[s]?.s||0),wd=workDays(m),gone=wd.filter(d=>d<=R_).length,left=wd.length-gone,bench=ST*(wd.length?gone/wd.length:0);
   const [pf,pt]=mwin(R_,12),ly=x?sumIn(H.ss.get(x),pf,pt):[...H.s.values()].reduce((a,l)=>a+sumIn(l,pf,pt),0),c=ST>0?(bench>0&&v/bench>=0.9?'g':bench>0&&v/bench>=0.6?'y':'r'):'n';
   const byP=new Map();for(const r of bills){const e=byP.get(r.k)||{k:r.k,n:r.p,a:0,c:0};e.a+=r.a;e.c++;byP.set(r.k,e)}const top=[...byP.values()].sort((a,b)=>b.a-a.a),cap=st.salAll?1e4:50;
-  return`<button class="back" data-stkback="1">‹ Back to Today</button>
+  return`<button class="back" data-stkback="1">‹ Back to ${st.detTab==='dash'?'Home':'Today'}</button>
   <div class="ph"><div><h1>Sales, ${esc(mn)}</h1><p class="sm">${x?esc(tc(x))+' · ':''}Bills from 1 ${esc(mn)} to ${esc(dshow(R_))}, from the sales uploads.</p></div></div>
   <div class="tiles"><div class="tile tn-${c==='g'?'green':c==='y'?'amber':c==='r'?'red':'blue'}"><span>Sales in ${esc(mn)}</span><b>${cr(v)}</b><em>${ST>0?`${Math.round(v/ST*100)}% of ${cr(ST)} target · by today ${cr(bench)}`:ly>0?`Same days last year: ${cr(ly)}`:'No target set'}</em></div>
    <div class="tile tn-violet"><span>Still to sell</span><b>${ST>0?cr(Math.max(0,ST-v)):'—'}</b><em>${ST>0?esc(needLine(v,ST,left)):'Set a target in Setup, Targets'}</em></div>
@@ -1355,7 +1356,7 @@ function outsList(){const s=me(),ps=mine(),q=K(st.q);
   ${s?'':`<div class="bars" style="margin-top:12px">${by.map(([n,v])=>`<div class="row"><b>${esc(tc(n))}</b><div class="meter" style="width:${v/mx*100}%"></div><span class="num nw">${rs(v)}</span></div>`).join('')}</div>`}
   <div class="bar"><input id="q" type="search" placeholder="Search party or area" value="${esc(st.q)}" style="flex:1;max-width:420px" aria-label="Search party or area">${s?'':`<select id="os" aria-label="Salesman"><option value="">All salesmen</option>${salesmen().map(x=>`<option${x===st.os?' selected':''}>${esc(x)}</option>`).join('')}</select>`}</div>
   ${list.slice(0,300).map(p=>`<div class="row"><div><h3>${esc(tc(p.n))}${p.l&&p.net>p.l?'<span class="tag r">Over limit</span>':''}${p.adv>0&&!p.net?`<span class="tag g">Advance ${rs(p.adv)}</span>`:''}</h3><p class="sm">${esc(tc(p.a)||'No area')}${s?'':', '+esc(tc(p.s)||'Not assigned')}${p.l?', limit '+rs(p.l):''}</p></div><b class="num nw">${rs(Math.abs(p.net))}</b></div>`).join('')||'<p class="empty neg">No parties match.</p>'}${list.length>300?`<p class="sm">Showing 300 of ${list.length}. Search to narrow.</p>`:''}`}
-function rcpt(){const sw0=(st.tback?'<button class="back" data-tbk="1">‹ Back to Today</button>':'')+rcptTabs();if(st.rv==='tg')return sw0+targetsView();if(st.rv==='prom')return sw0+promisesView();if(st.rv==='exp')return sw0+expectedView();if(!D.rcpt.length)return sw0+`<h2>Receipts</h2><p class="empty neg">${boss()?'Upload a Receipt Register in Setup.':'No receipts uploaded yet.'}</p>`;
+function rcpt(){const sw0=(st.tback?`<button class="back" data-tbk="1">‹ Back to ${st.tback.tab==='dash'?'Home':'Today'}</button>`:'')+rcptTabs();if(st.rv==='tg')return sw0+targetsView();if(st.rv==='prom')return sw0+promisesView();if(st.rv==='exp')return sw0+expectedView();if(!D.rcpt.length)return sw0+`<h2>Receipts</h2><p class="empty neg">${boss()?'Upload a Receipt Register in Setup.':'No receipts uploaded yet.'}</p>`;
   const months=[...new Set(D.rcpt.map(r=>r.d?.slice(0,7)).filter(Boolean))].sort().reverse();if(!st.rm||!months.includes(st.rm))st.rm=months[0];
   const sw=sw0;
   if(st.rv==='pend')return sw+rcptPending(months);if(st.rv==='rep')return sw+rcptReportView(months);
@@ -2528,6 +2529,7 @@ function dash(){const nd=noData();if(nd)return bkBar()+`<h2>Dashboard</h2>`+nd;c
    chk:`<div><h3>Check-in times, last 7 days</h3><div class="scroll"><table><thead><tr><th>Salesman</th>${wk.map(d=>`<th>${pd(d).toLocaleDateString('en-IN',{weekday:'short',day:'numeric'})}</th>`).join('')}</tr></thead><tbody>${ss.map(x=>`<tr><td>${esc(tc(x))}</td>${wk.map(d=>{const a=D.att.find(y=>y.s===x&&y.d===d);return`<td class="num">${a?esc(tm_(a)):'<span class="z">—</span>'}</td>`}).join('')}</tr>`).join('')}</tbody></table></div></div>`};
   const ins=`<section class="pane ins"><header><h2>Insights</h2><div class="seg sm2" role="tablist">${tabs.map(([k,n])=>`<button role="tab" data-ins="${k}" aria-selected="${k===it}" aria-pressed="${k===it}">${n}</button>`).join('')}</div></header>${panel[it]}</section>`;
   return bkBar()+`<div class="ph"><div><h1>Overview</h1><p class="sm">${new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'})}${D.meta.outs?` · outstanding as of ${esc(dshow(D.meta.outs.asOf))}`:''}</p></div></div>
+  <section class="hero dhero" aria-label="This month, whole team">${mtdBox(null)}</section>
   ${kpi}<div class="dgrid">${team}${attn}</div>${ins}`}
 
 // ---------- visit dialog ----------
@@ -2612,11 +2614,11 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button,li[
   else if(d.tgcopy){if(T.tgSmp){T.tgSmp=0}const m=st.tgm||today().slice(0,7);T.targets[m]={...JSON.parse(JSON.stringify(T.targets[d.tgcopy]||{})),...(T.targets[m]||{})};show();tgSave(m);say('Copied. Change any amount you need.')}
   else if(d.tgwa){const P=tgProgress(st.tgm||today().slice(0,7)),txt=d.tgwa==='team'?waTeam(P):waTarget(P,d.tgwa);try{await navigator.clipboard.writeText(txt);say('Copied. Paste it in WhatsApp.')}catch(e){const ta=document.querySelector('.tgp textarea');if(ta){ta.value=txt;ta.closest('details').open=true;ta.select()}say('Copy was blocked here. The text is in the box below.')}}
   else if(d.sdash){st.tab='outs';st.ovw='list';st.sdash=d.sdash;st.pdash=null;st.f=null;st.q='';st.pAll=0;show();scrollTo(0,0)}
-  else if(d.sald){st.detY=scrollY;st.det='sal';st.salAll=0;st.tab='today';st.pdash=st.sdash=null;try{history.pushState({sd:1},'')}catch(e){}show();scrollTo(0,0)}
+  else if(d.sald){st.detY=scrollY;st.detTab=st.tab;st.det='sal';st.salAll=0;st.tab='today';st.pdash=st.sdash=null;try{history.pushState({sd:1},'')}catch(e){}show();scrollTo(0,0)}
   else if(d.salall){st.salAll=1;show()}
-  else if(d.rcgo){st.tback={y:scrollY};st.tab='rcpt';st.rv='rec';st.rm=today().slice(0,7);st.pdash=st.sdash=null;try{history.pushState({tb:1},'')}catch(e){}show();scrollTo(0,0)}
+  else if(d.rcgo){st.tback={y:scrollY,tab:st.tab};st.tab='rcpt';st.rv='rec';st.rm=today().slice(0,7);st.pdash=st.sdash=null;try{history.pushState({tb:1},'')}catch(e){}show();scrollTo(0,0)}
   else if(d.tbk){try{if(history.state?.tb){history.back();return}}catch(e){}tBack()}
-  else if(d.stkd){st.detY=scrollY;st.det='stk';st.tab='today';st.pdash=st.sdash=null;try{history.pushState({sd:1},'')}catch(e){}show();scrollTo(0,0)}
+  else if(d.stkd){st.detY=scrollY;st.detTab=st.tab;st.det='stk';st.tab='today';st.pdash=st.sdash=null;try{history.pushState({sd:1},'')}catch(e){}show();scrollTo(0,0)}
   else if(d.stkback){try{if(history.state?.sd){history.back();return}}catch(e){}detBack()}
   else if(d.pdash){if(st.tab!=='outs'){st.pfrom={tab:st.tab,y:scrollY};try{history.pushState({pd:1},'')}catch(e){}}st.tab='outs';st.ovw='list';st.pdash=d.pdash;show();scrollTo(0,0)}
   else if(d.back){if(d.back==='p'&&st.pfrom){pBack();return}if(d.back==='p')st.pdash=null;else{st.sdash=null;st.f=null}show();scrollTo(0,0)}
