@@ -1385,6 +1385,7 @@ function viewOpts(){const pr=(st.prof||[]).filter(x=>x.active!==false),sal=new M
 // sections under a menu item (left menu on a computer only): Outstanding and Receipts
 function navSubs(k){const t=st.tab===k;
   if(k==='outs'&&A()&&!st.view)return[['list','Parties',t&&st.ovw!=='rep'],['rep','Printable report',t&&st.ovw==='rep']];
+  if(k==='setup')return setupSubs().map(([s_,n])=>[s_,n+subBadge(s_),t&&(st.sub||'up')===s_]);
   if(k==='rcpt')return[['tg','Targets',t&&st.rv==='tg'],['rec','Received',t&&(!st.rv||st.rv==='rec')],['exp','Expected',t&&st.rv==='exp'],['prom','Promises',t&&st.rv==='prom'],['rep','Receipt report',t&&st.rv==='rep'],['pend','No payment this month',t&&st.rv==='pend']];
   return[]}
 function setView(v){if(v.startsWith('m:')){st.viewM=v.slice(2);st.viewMS=(st.prof||[]).find(x=>x.role==='manager'&&x.name===st.viewM)?.salesman||'';st.view='';st.tab=st.viewMS?'today':'setup';st.sub='up'}else if(v.startsWith('s:')){st.view=v.slice(2);st.viewM='';st.viewMS='';st.tab='today'}else{st.view='';st.viewM='';st.viewMS='';st.tab='dash'}st.pdash=null;st.sdash=null;show()}
@@ -2230,8 +2231,11 @@ function sBackup(){const b=st.bk,a=bkAge();
   <div class="tiles"><div class="tile tn-${a===null||a>=BK_DAYS?'amber':'green'}"><span>${ic('shield',a===null||a>=BK_DAYS?'amber':'green')}Last backup</span><b>${b?.at?esc(dshow(iso(new Date(b.at))))+(a?`, ${a} day${a>1?'s':''} ago`:', today'):'Never'}</b><em>${b?.at?`${b.rows||'—'} records · ${b.kb||'—'} KB · by ${esc(b.by||'')}`:'Take the first one now'}</em></div></div>
   <button class="pri big2" data-backup="1" style="margin:16px 0">Download backup now</button>
   <ol class="nlist"><li>The file goes to your Downloads folder.</li><li>Copy it to Google Drive or a pen drive. Keep the last 4 to 5 files.</li><li>The app reminds you here and on the Dashboard when 7 days have passed.</li><li>To bring data back from a file, send it to the person who looks after the app. Restoring is not a button, so nobody can overwrite live data by mistake.</li></ol>`}
-function setup(){const sb=[['up','Upload'],...(A()?[['new','New parties']]:[]),['area','Areas'],...(ROUTES_ON?[['routes','Beat routes']]:[]),['bounce','Bounced cheques'],...(A()?[['team',SBON?'Staff':'Team'],['log',SBON?'Activity log':'Sign-in log']]:[]),...(realA()&&SBON&&!st.view?[['backup','Backup']]:[])];if(st.sub==='backup'&&!(realA()&&SBON))st.sub='up';if(!A()&&(st.sub==='team'||st.sub==='log'||st.sub==='new'))st.sub='up';
-  return`<div class="chips" style="margin-bottom:16px">${sb.map(([k,n])=>`<button data-sub="${k}" aria-pressed="${k===st.sub}">${n}${k==='new'&&unmatched().length?` (${unmatched().length})`:''}${k==='team'&&pendingJoin().length?` (${pendingJoin().length})`:''}${k==='backup'&&bkDue()?' (due)':''}</button>`).join('')}</div>`+({up:sUp,new:sNew,area:sArea,routes:sRoutes,bounce:sBounce,team:SBON?sStaff:sTeam,log:SBON?sAct:sLog,backup:sBackup})[st.sub]()}
+// Setup's parts, shared by its chips and the left-menu drop-down
+function setupSubs(){return[['up','Upload data'],...(A()?[['new','New parties']]:[]),['area','Areas'],...(ROUTES_ON?[['routes','Beat routes']]:[]),['bounce','Bounced cheques'],...(A()?[['team',SBON?'Staff':'Team'],['log',SBON?'Activity log':'Sign-in log']]:[]),...(realA()&&SBON&&!st.view?[['backup','Backup']]:[])]}
+const subBadge=k=>`${k==='new'&&unmatched().length?` (${unmatched().length})`:''}${k==='team'&&pendingJoin().length?` (${pendingJoin().length})`:''}${k==='backup'&&bkDue()?' (due)':''}`;
+function setup(){const sb=setupSubs();if(st.sub==='backup'&&!(realA()&&SBON))st.sub='up';if(!A()&&(st.sub==='team'||st.sub==='log'||st.sub==='new'))st.sub='up';
+  return`<div class="chips" style="margin-bottom:16px">${sb.map(([k,n])=>`<button data-sub="${k}" aria-pressed="${k===st.sub}">${n}${subBadge(k)}</button>`).join('')}</div>`+({up:sUp,new:sNew,area:sArea,routes:sRoutes,bounce:sBounce,team:SBON?sStaff:sTeam,log:SBON?sAct:sLog,backup:sBackup})[st.sub]()}
 function sUp(){const at=k=>{const m=k==='rcpt'?(D.meta.rp||[]).slice(-1)[0]:k==='stock'?D.stock?.meta:D.meta[k];return m?.at?'Last uploaded '+new Date(m.at).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'Not uploaded yet'};
   const ready=UP.filter(([k])=>st.up[k]?.res&&!st.up[k].res.block.length&&(!st.up[k].res.ask||st.up[k].ok)&&(!st.up[k].res.conf||st.up[k].cok));
   return`<h2>Upload files</h2><p class="sm" style="margin:4px 0 14px">Admin and manager can upload. Files are read on this phone or computer. Only the figures the app needs are saved. Nothing is sent to Tally.</p>
@@ -2419,7 +2423,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&st.qOpen){st.qOpen=
   else if(e.target.classList?.contains('sg')&&(e.key==='ArrowDown'||e.key==='ArrowUp')){e.preventDefault();const L=[...document.querySelectorAll('#sugg .sg')],i=L.indexOf(e.target),n=L[i+(e.key==='ArrowDown'?1:-1)];(n||(e.key==='ArrowUp'?$('q'):null))?.focus()}});
 document.addEventListener('click',async e=>{const b=e.target.closest('button,li[data-pdash]');if(!b||b.closest('#vo'))return;const d=b.dataset;
   if(d.navx){st.navOpen={...(st.navOpen||{}),[d.navx]:!(st.navOpen?.[d.navx]??d.navx===st.tab)};show()}
-  else if(d.navsub){st.tab=d.navsub;st.pdash=st.sdash=null;if(d.navsub==='outs')st.ovw=d.v;else st.rv=d.v;st.navOpen={...(st.navOpen||{}),[d.navsub]:true};show();scrollTo(0,0)}
+  else if(d.navsub){st.tab=d.navsub;st.pdash=st.sdash=null;if(d.navsub==='outs')st.ovw=d.v;else if(d.navsub==='setup')st.sub=d.v;else st.rv=d.v;st.navOpen={...(st.navOpen||{}),[d.navsub]:true};show();scrollTo(0,0)}
   else if(d.tab){st.tab=d.tab;st.pdash=st.sdash=null;if(d.gosub)st.sub=d.gosub;if(d.govt)st.vt=d.govt;show();scrollTo(0,0)}else if(d.sub){st.sub=d.sub;if(SBON&&d.sub==='log')AC.rows=null;if(SBON&&d.sub==='team')st.staff=null;show()}else if(d.cat!==undefined){st.cat=d.cat;show()}
   else if(d.view!==undefined){setView('s:'+d.view)}else if(d.viewback){setView('')}
   else if('visit'in d)openV(d.visit);
