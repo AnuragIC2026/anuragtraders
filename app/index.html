@@ -117,6 +117,9 @@ main{padding:24px 28px 48px;max-width:1240px}
 .tdue{position:absolute;top:6px;right:calc(50% - 18px);width:9px;height:9px;border-radius:50%;background:#dc2626;border:2px solid var(--card)}#nav button[data-tab]{position:relative}
 .lout{margin:0 0 16px;border:1px solid color-mix(in srgb,var(--amber-ic) 30%,var(--line));border-radius:14px;background:var(--amber-bg);padding:4px 14px}.lout summary{display:flex;gap:10px;align-items:center;cursor:pointer;padding:10px 0;font-size:14px}.lout .row{background:var(--card)}
 .nph{margin:18px 0 8px;font-size:15px;display:flex;align-items:center;gap:8px}
+/* month to date tiles in the blue box: green good, yellow ok, red low */
+.mtd{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 4px}.mt{border-radius:14px;padding:12px 14px;min-width:0}.mt .ml{display:block;font-size:12.5px;font-weight:700;opacity:.9}.mt b{display:block;font-size:24px;font-weight:800;line-height:1.15;margin:2px 0}.mt small{display:block;font-size:11.5px;line-height:1.35}.mt small i{font-style:normal;font-weight:800}
+.mt.m-g{background:#bbf7d0;color:#14532d}.mt.m-y{background:#fef08a;color:#713f12}.mt.m-r{background:#fecaca;color:#7f1d1d}.mt.m-n{background:rgba(255,255,255,.16);color:#fff}
 .grp{display:flex;justify-content:space-between;gap:10px;padding:18px 4px 8px;font-size:13px;font-weight:600;color:var(--mute)}
 .bars .row{grid-template-columns:7.5em minmax(0,1fr) auto}
 .meter{height:10px;background:var(--k0);border-radius:0 5px 5px 0}
@@ -1215,10 +1218,21 @@ function todayLists(x){const t=today(),months=[...new Set(D.rcpt.map(r=>r.d?.sli
   const N=noPay3(x),cap_=st.n3All?1e4:10;
   if(N.from){o+=sect('red','clock',N.full?'Not paid for 3+ months':`Not paid since ${esc(dshow(N.from))}`,N.full?'Biggest dues first':`Receipts in the app start ${esc(dshow(N.from))}. Upload older Day Books for 3 months.`,N.L.length,N.L.slice(0,cap_).map(p=>lrow(p,p.net,p.lp?`<span class="pill r">Last paid ${esc(dshow(p.lp))}, ${days(p.lp,t)} days ago</span>`:`<span class="pill r">No payment since ${esc(dshow(N.from))}</span>`)).join('')||'<p class="empty pos">Every party with dues has paid recently.</p>',N.L.length>cap_?sfoot('data-n3all="1"',`Show all ${N.L.length} parties`):'')}
   return o}
+// month to date in the blue box: collected and sales, coloured against the target pace (or the same days last month when no target is set)
+function mtdBox(x){const H=hist(),R_=H.R,m=R_.slice(0,7),[pf,pt]=mwin(R_,1),f0=m+'-01';
+  const add=(mp,from,to)=>{let t_=0;const lists=x?[mp.get(x)||[]]:[...mp.values()];for(const l of lists)for(const[d,a]of l)if(d>=from&&d<=to)t_+=a;return t_};
+  const wd=workDays(m),done=wd.filter(d=>d<=R_).length,frac=wd.length?done/wd.length:0,tg=T.targets[m]||{},tgt=k=>x?(+tg[x]?.[k]||0):Object.values(tg).reduce((a,g)=>a+(+g?.[k]||0),0);
+  const one=(lab,kind,mpCur)=>{const v=add(mpCur,f0,R_),T_=tgt(kind),prev=add(mpCur,pf,pt);let bench=0,note='';
+    if(T_>0){bench=T_*frac;note=`Target ${cr(T_)} · by today ${cr(bench)}`}else if(prev>0){bench=prev;note=`Same days last month ${cr(prev)}`}else note='Nothing to compare yet';
+    const r_=bench>0?v/bench:null,c=r_==null?'n':r_>=0.9?'g':r_>=0.6?'y':'r',word={g:'Good',y:'OK',r:'Low',n:''}[c];
+    return`<div class="mt m-${c}"><span class="ml">${lab}</span><b>${cr(v)}</b><small>${word?`<i>${word}${r_!=null?' · '+Math.round(r_*100)+'%':''}</i> `:''}${note}</small></div>`};
+  const mn=new Date(f0+'T00:00').toLocaleDateString('en-IN',{month:'long'});
+  return`<div class="mtd">${one('Collected in '+mn,'r',x?H.rs:H.r)}${one('Sales in '+mn,'s',x?H.ss:H.s)}</div>`}
 function todayScr(){
   const x=me();if(!x&&boss())return teamDay();const nd=noData();if(nd)return nd;
   const q=plan(),my=mine(),t=today(),att=D.att.find(a=>a.s===x&&a.d===t),nx=q.pick[0]||(!ROUTES_ON?gapList(x)[0]:null),gaps=gapList(x).length;
   return`<section class="hero"><div class="hh"><div><p class="sm">${new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'})}</p><h1>Hello, ${esc(cap(x))}</h1></div>${att?`<span class="done">✓ In at ${tm_(att)}</span>`:''}</div>
+  ${mtdBox(x)}
   ${att?'':`<button class="big cin" data-in="1"><span class="cin-dot" aria-hidden="true"></span><span>Check in for today<small>Tap when you start work</small></span></button>`}
   ${nx?`<div class="next"><p class="nl">Next stop</p><div class="nx"><div><b>${esc(tc(nx.n))}</b><span>${esc(tc(nx.a)||'No area')} · ${rs(nx.net)}</span><span class="nw2">${esc(why(nx).replace(/<[^>]+>/g,''))}</span></div><button class="pri" data-visit="${esc(nx.n)}">Record visit</button></div></div>`:''}
   <div class="stats"><div><b>${cr(sum(my,p=>Math.max(0,p.net)))}</b><span>my parties owe</span></div><div><b>${q.due.length}</b><span>promised for today</span></div><div><b>${q.done.length}</b><span>visits today</span></div><div><b>${gaps}</b><span>not visited 7+ days</span></div></div></section>
@@ -1236,7 +1250,7 @@ function todayScr(){
 function teamTable(){const t=today(),ss=salesmen(),m=t.slice(0,7);
   return`<div class="scroll"><table><thead><tr><th>Salesman</th><th>Route today</th><th>Check-in</th><th>Visits today</th><th>This month</th><th>Not visited 7+ d</th><th>Promises due</th><th>Parties owe</th></tr></thead><tbody>${ss.map(x=>{const a=D.att.find(y=>y.s===x&&y.d===t);return`<tr><td><button class="lnk" data-view="${esc(x)}">${esc(tc(x))}</button></td><td>${esc(routeName(x))||'<span class="sm">Not picked</span>'}</td><td>${a?tm_(a):'<span class="red">Not in</span>'}</td><td class="num">${D.visits.filter(v=>v.s===x&&v.d===t).length}</td><td class="num">${D.visits.filter(v=>v.s===x&&v.d.startsWith(m)).length}</td><td class="num">${gapList(x).length}</td><td class="num">${promises().filter(v=>v.s===x&&v.on<=t).length}</td><td class="num">${cr(sum(B.parties.filter(p=>p.s===x),p=>Math.max(0,p.net)))}</td></tr>`}).join('')}</tbody></table></div>`}
 function teamDay(){const nd=noData();if(nd)return`<h2>Team today</h2>`+nd;
-  return`<h2>Team today</h2><p class="sm" style="margin:4px 0 14px">Tap a name to open that salesman's own view.</p>${teamTable()}`}
+  return`<section class="hero"><div class="hh"><div><p class="sm">${new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'})}</p><h1>Team today</h1></div></div>${mtdBox(null)}</section><p class="sm" style="margin:14px 0">Tap a name to open that salesman's own view.</p>${teamTable()}`}
 function visits(){const x=me(),t=today(),vt=st.vt||'promise',ob=openBounce().filter(b=>!x||b.s===x).length,gl=gapList(x).length;
   const tabs=[['promise','Promises'],['gap',`Not visited 7+ days (${gl})`],['month','Monthly report'],['log','Visit log'],['bounce',`Bounced cheques${ob?` (${ob})`:''}`]];
   return`<div class="bar" style="margin-top:0"><h2>Visits${x&&boss()?' · '+esc(tc(x)):''}</h2><span class="acts"><button data-bounce="">Report bounced cheque</button><button class="pri" data-visit="">Record visit</button></span></div>
