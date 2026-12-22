@@ -564,6 +564,7 @@ let sess=null;try{sess=JSON.parse(sessionStorage.getItem('at_sess')||'null')}cat
 // The live app on GitHub Pages signs in and saves to Supabase. Add ?demo=1 for the device-only demo.
 const SB={url:'https://jvbbjdocflfpeylpjmyg.supabase.co',key:'sb_publishable_t2Pv2dCv6s8nM4ZIFhWGsQ_0hK_tvlJ',lib:LIB.supabase,dom:'staff.anuragtraders.com'};
 const SBON=false&&(/\.github\.io$/.test(location.hostname)||location.hostname==='app.anuragtraders.com'||/[?&]sb=1\b/.test(location.search))&&!/[?&]demo=1\b/.test(location.search);
+if(SBON&&'serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
 let sbc=null;if(SBON)sess=null;
 const lsGet=k=>{try{return localStorage.getItem(k)||''}catch(e){return''}},lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const devName=()=>/Android/i.test(navigator.userAgent)?'Android phone':/iPhone|iPad/i.test(navigator.userAgent)?'iPhone':'Computer';

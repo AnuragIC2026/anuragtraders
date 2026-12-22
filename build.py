@@ -74,7 +74,10 @@ def make(live):
             "upgrade-insecure-requests",
         ])
         head = (f'<meta http-equiv="Content-Security-Policy" content="{csp}">\n'
-                '<meta name="referrer" content="no-referrer">')
+                '<meta name="referrer" content="no-referrer">\n'
+                '<link rel="manifest" href="/manifest.webmanifest">\n'
+                '<meta name="theme-color" content="#004c86">\n'
+                '<link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png">')
     else:
         head = ""
     out = out.replace("<!--@@HEAD@@-->", head)
