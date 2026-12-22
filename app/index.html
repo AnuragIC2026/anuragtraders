@@ -884,6 +884,7 @@ async function sbStart(u){let p=null;try{p=(await sbc.from('profiles').select('n
   if(p.role!=='salesman')st.db.get('sv','~index').then(async x=>{if(x){st.svAt=x.at;st.svN=x.n;show()}
     // something changed since the salesman copies were made (for example a fix made straight in the database): remake them
     if(p.role==='admin')st.db.get('cfg','backup').then(b=>{st.bk=b||{at:null};show()}).catch(()=>{});
+    st.db.get('pdir','all').then(d=>{if(!d)svLater()}).catch(()=>{});
     if(p.role==='admin'&&x?.at){const{data}=await sbc.from('docs').select('id').in('coll',[...SV_FEED]).gt('updated_at',x.at).limit(1);if(data?.length)svLater()}}).catch(()=>{});
 }
 async function sbSignIn(){const id=lg.u,pw=lg.p;lg.busy=1;show();let u=null,err='',must=false;
