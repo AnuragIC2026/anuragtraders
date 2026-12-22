@@ -1218,18 +1218,18 @@ function todayTasks(x){const t=today(),L=tasksOn(x,t),O=overdue(x,t);if(!L.lengt
   const rows=O.map(z=>tRow(z,z.od).replace('<span>',`<span><em class="red">From ${esc(dshow(z.od))}, not done</em> · `)).join('')+L.map(z=>tRow(z,t)).join('');
   return sect('violet','cal',"Today's tasks",left?`${left} to do. Tick each one when done. Not done today = it moves to tomorrow.`:'All done for today.',left?`${dn}/${L.length+O.length}`:'✓',`<ul class="tlist">${rows}</ul>`,sfoot('data-tab="tasks"','Open all tasks'))}
 function todayLists(x){const t=today(),months=[...new Set(D.rcpt.map(r=>r.d?.slice(0,7)).filter(Boolean))].sort().reverse(),m=months[0];let o='';
-  if(m){const P=pendingReport(m).pending.filter(p=>p.s===x).sort((a,b)=>b.bal-a.bal);
+  if(m){const P=pendingReport(m).pending.filter(p=>p.s===x&&notStk(p)).sort((a,b)=>b.bal-a.bal);
     o+=sect('amber','wallet',`Not paid in ${esc(MNAME(m).split(' ')[0])}`,'Biggest 5 with no payment this month',P.length,P.slice(0,5).map(p=>{const H=hist(),lp=lastIn(H.r.get(p.k),H.R);return lrow(p,p.bal,lp?`Last paid ${esc(dshow(lp[0]))}`:'No payment on record')}).join('')||'<p class="empty pos">Every party owing more than ₹301 has paid this month.</p>',P.length>5?sfoot('data-navsub="rcpt" data-v="pend"',`See all ${P.length} parties`):'')}
-  const O=B.parties.filter(p=>p.s===x&&p.net>0).sort((a,b)=>b.net-a.net);
+  const O=B.parties.filter(p=>p.s===x&&p.net>0&&notStk(p)).sort((a,b)=>b.net-a.net);
   o+=sect('blue','up','Highest outstanding','Your 5 biggest dues',O.length,O.slice(0,5).map(p=>lrow(p,p.net,p.l&&p.net>p.l?`<span class="pill r">${rs(p.net-p.l)} over limit</span>`:p.l?`Limit ${rs(p.l)}`:'No credit limit set')).join('')||'<p class="empty pos">None of your parties owe money.</p>',O.length>5?sfoot('data-tab="outs"',`See all ${O.length} parties`):'');
-  const N=noPay3(x),cap_=st.n3All?1e4:10;
-  if(N.from){o+=sect('red','clock',N.full?'Not paid for 3+ months':`Not paid since ${esc(dshow(N.from))}`,N.full?'Biggest dues first':`Receipts in the app start ${esc(dshow(N.from))}. Upload older Day Books for 3 months.`,N.L.length,N.L.slice(0,cap_).map(p=>lrow(p,p.net,p.lp?`<span class="pill r">Last paid ${esc(dshow(p.lp))}, ${days(p.lp,t)} days ago</span>`:`<span class="pill r">No payment since ${esc(dshow(N.from))}</span>`)).join('')||'<p class="empty pos">Every party with dues has paid recently.</p>',N.L.length>cap_?sfoot('data-n3all="1"',`Show all ${N.L.length} parties`):'')}
+  const N0=noPay3(x),N={...N0,L:N0.L.filter(notStk)},cap_=st.n3All?1e4:10;
+  if(N.from){o+=sect('red','clock',N.full?'Not paid for 3+ months':`Not paid since ${esc(dshow(N.from))}`,N.full?'Biggest dues first':`Receipts in the app start ${esc(dshow(N.from))}. Upload older Day Books for 3 months.`,N.L.length,N.L.slice(0,cap_).map(p=>lrow(p,p.net,p.lp?`<span class="pill r">Last paid ${esc(dshow(p.lp))}, ${days(p.lp,t)} days ago</span>`:`<span class="pill r">No payment since ${esc(dshowY(N.from))}</span>`)).join('')||'<p class="empty pos">Every party with dues has paid recently.</p>',N.L.length>cap_?sfoot('data-n3all="1"',`Show all ${N.L.length} parties`):'')}
   return o}
 // ---------- stuck money: parties we are closing (cash only, no credit) ----------
 // A candidate owes STK_MIN or more and has no sales bill in the 12 whole months before this month, nor this month.
 // The list shows only when the sales uploads cover every day of those 12 months. Only the admin marks a party stuck.
 const STK_MIN=1000;
-const isStk=k=>!!D.ov[k]?.stk;
+const isStk=k=>!!D.ov[k]?.stk,notStk=p=>!isStk(p.k||B.res(p.n));
 const stkTag=p=>isStk(p.k||B.res(p.n))?'<span class="tag r stk">Stuck: cash only</span>':'';
 const mAdd=(m,n)=>{const x=pd(m+'-01');return iso(new Date(x.getFullYear(),x.getMonth()+n,1)).slice(0,7)};
 function covers(per,from,to){let at=from;for(const q of(per||[]).filter(q=>q.from&&q.to).sort((a,b)=>a.from<b.from?-1:1)){if(q.to<at)continue;if(q.from>at)return false;at=addD(q.to,1);if(at>to)return true}return at>to}
@@ -1283,7 +1283,7 @@ function todayScr(){
   ${(()=>{const L=stkList(x).filter(p=>p.net>0).sort((a,b)=>b.net-a.net),H=hist(),f0=t.slice(0,7)+'-01';if(!L.length)return'';return sect('red','wallet','Stuck money','Cash only, no credit. Collect the old dues.',L.length,L.slice(0,st.stkAll?500:5).map(p=>{const pm=sumIn(H.r.get(p.k),f0,t),lp=lastIn(H.r.get(p.k),t);return lrow(p,p.net,pm>0?`<span class="pill g">Paid ${cr(pm)} this month</span>`:lp?`Last paid ${esc(dshowY(lp[0]))}`:'No payment on record',1)}).join(''),L.length>5&&!st.stkAll?sfoot('data-stkallv="1"',`Show all ${L.length} parties`):'')})()}
   ${!ROUTES_ON?'':q.rt&&!st.rtOpen?`<div class="rtsel">${ic('pin','blue')}<div><small>Today's route</small><b>${esc(q.rt.n)}</b></div><button data-rtopen="1">Change route</button></div>`:`<div class="bar"><h2>Which route today?</h2>${q.rt?'<button data-rtopen="0">Close</button>':''}</div>
   <div class="chips routes">${q.routes.map(r=>`<button data-route="${esc(r.id)}" aria-pressed="${!!q.rt&&q.rt.id===r.id}">${esc(r.n)}<span class="cnt">${my.filter(p=>r.a.map(K).includes(K(p.a))).length}</span></button>`).join('')}</div>`}
-  ${ROUTES_ON?'':(()=>{const G=gapList(x),L=G.slice(0,st.gAll?500:15);return sect('teal','pin','Not visited for 7 days','Biggest dues first',G.length,L.map(prow).join('')||'<p class="empty pos">Every party with dues was visited this week.</p>',G.length>15&&!st.gAll?sfoot('data-gall="1"',`Show all ${G.length} parties`):'')})()}
+  ${ROUTES_ON?'':(()=>{const G=gapList(x).filter(notStk),L=G.slice(0,st.gAll?500:15);return sect('teal','pin','Not visited for 7 days','Biggest dues first',G.length,L.map(prow).join('')||'<p class="empty pos">Every party with dues was visited this week.</p>',G.length>15&&!st.gAll?sfoot('data-gall="1"',`Show all ${G.length} parties`):'')})()}
   ${q.due.length?sect('violet','cal','Payment promised today','Go and collect',q.due.length,q.due.map(prow).join('')):''}
   ${q.bnc.length?sect('red','alert','Cheque bounced','Collect the money again',q.bnc.length,q.bnc.map(prow).join('')):''}
   ${!ROUTES_ON?'':q.rt?`<div class="grp"><span>${esc(q.rt.n)} · ${esc((q.rt.week?q.rt.names:q.rt.a.map(a=>tc(a)||'No area')).join(', '))}${q.rt.note?' · '+esc(q.rt.note):''}</span><span class="nw">${q.route.length} parties</span></div>`+(q.route.map(prow).join('')||'<p class="empty pos">Every party on this route is visited today.</p>'):'<p class="empty">Pick the route for today. Its parties will show here.</p>'}
