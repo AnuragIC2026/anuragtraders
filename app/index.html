@@ -271,6 +271,8 @@ td.rt{max-width:180px;overflow:hidden;text-overflow:ellipsis;color:var(--mute)}
 .tst{display:block;font-style:normal;font-size:12px;margin-top:4px;font-weight:600}.tst.r{color:var(--red-ic)}.tst.g{color:var(--green-ic)}.tst.m{color:var(--amber-ic)}
 .tvb{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.tvb button{min-height:38px;padding:0 14px;border-radius:10px;font-weight:600;font-size:13px}.tok{background:var(--green-bg);color:var(--green-ic);border:1px solid color-mix(in srgb,var(--green-ic) 35%,transparent)}.tbk{background:var(--red-bg);color:var(--red-ic);border:1px solid color-mix(in srgb,var(--red-ic) 30%,transparent)}.lnk.tbk{background:none;border:0;min-height:0;padding:0;margin-top:4px;font-size:12px}
 .tk b.tpn{display:inline;text-decoration:none!important;font-size:12px;color:var(--ink)}
+.tmul>label{display:block;margin-bottom:6px}#tts{display:grid;gap:8px}.trw{display:flex;align-items:center;gap:8px}.trw .tti{flex:1;min-width:0}.tno{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:12.5px;font-weight:700;background:var(--violet-bg);color:var(--violet-ic)}
+.trm{flex:none;width:40px;height:40px;border-radius:10px;font-size:20px;line-height:1;padding:0}.tadd{margin-top:10px;width:100%;min-height:44px;border:1.5px dashed color-mix(in srgb,var(--brand) 45%,var(--line));background:none;color:var(--brandtx);font-weight:700;border-radius:12px}
 .tk.dn b{text-decoration:line-through;color:var(--mute);font-weight:500}
 .ck{flex:none;width:26px;height:26px;min-height:26px;padding:0;border-radius:8px;border:1.5px solid var(--faint);background:var(--card);display:grid;place-items:center;margin-top:1px}
 .ck svg{width:16px;height:16px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;opacity:0}.ck[aria-pressed=true]{background:var(--green);border-color:var(--green)}.ck[aria-pressed=true] svg{opacity:1}.ck:disabled{opacity:.5}
@@ -1768,7 +1770,7 @@ function tDialog(id,who,dd){let t=id?T.tasks.find(x=>x.id===id):null;const P=peo
   if(!$('tdlg'))document.body.insertAdjacentHTML('beforeend','<dialog id="tdlg" aria-labelledby="tdh"></dialog>');
   const rep=t?.rep||'once',wd=t?.wd||[pd(d0).getDay()||1];
   $('tdlg').innerHTML=`<form id="tform"><h2 id="tdh">${t?'Edit task':'New task'}</h2>
-   <label for="tt">Task<input id="tt" required maxlength="140" value="${esc(t?.t||'')}" placeholder="What needs to be done"></label>
+   ${t?`<label for="tt">Task<input id="tt" class="tti" required maxlength="140" value="${esc(t.t||'')}" placeholder="What needs to be done"></label>`:`<div class="tmul"><label for="tt">Tasks <span class="sm">(same person, same date)</span></label><div id="tts"><div class="trw"><span class="tno">1</span><input id="tt" class="tti" required maxlength="140" placeholder="What needs to be done" enterkeyhint="next"></div></div><button type="button" id="tadd" class="tadd">+ Add one more task</button></div>`}
    <label for="tw">For<select id="tw" required>${P.map(p=>`<option value="${esc(p.k)}"${(t?.who||who||'')===p.k?' selected':''}>${esc(p.n)} (${esc(p.r)})</option>`).join('')}</select></label>
    <fieldset class="rp"><legend>How often</legend>${[['once','Once'],['daily','Every working day'],['weekly','Weekly'],['monthly','Monthly']].map(([k,n])=>`<label><input type="radio" name="trep" value="${k}"${rep===k?' checked':''}> ${n}</label>`).join('')}</fieldset>
    <div id="twk" class="wkd"${rep==='weekly'?'':' hidden'}>${[1,2,3,4,5,6,0].map(i=>`<label><input type="checkbox" name="twd" value="${i}"${wd.includes(i)?' checked':''}> ${WD[i]}</label>`).join('')}</div>
@@ -1776,13 +1778,20 @@ function tDialog(id,who,dd){let t=id?T.tasks.find(x=>x.id===id):null;const P=peo
    <label for="td"><span id="tdl">${rep==='once'?'Date':'Starts from'}</span><input id="td" type="date" required value="${t?.d||d0}"></label>
    <p id="toffw" class="sm red" hidden></p>
    <label for="tn">Note (optional)<input id="tn" maxlength="120" value="${esc(t?.note||'')}" placeholder="Party name, amount or other detail"></label>
-   <div class="acts" style="justify-content:space-between">${t?`<button type="button" class="lnk red" data-tdelete="${esc(t.id)}">Delete task</button>`:'<span></span>'}<span class="acts"><button type="button" data-tclose="1">Cancel</button>${t?'':'<button type="submit" value="again">Save, add another</button>'}<button class="pri" type="submit">Save</button></span></div></form>`;
+   <div class="acts" style="justify-content:space-between">${t?`<button type="button" class="lnk red" data-tdelete="${esc(t.id)}">Delete task</button>`:'<span></span>'}<span class="acts"><button type="button" data-tclose="1">Cancel</button><button class="pri" type="submit" id="tsave">Save</button></span></div></form>`;
   const f=$('tform'),sync=()=>{const r=f.trep.value;$('twk').hidden=r!=='weekly';$('tmdl').hidden=r!=='monthly';$('tdl').textContent=r==='once'?'Date':'Starts from';const o=r==='once'&&$('td').value?offName($('td').value):'';$('toffw').hidden=!o;$('toffw').textContent=o?`${o}: that is a day off. The task will still show on that day.`:''};
   f.addEventListener('change',sync);sync();
-  f.onsubmit=async e=>{e.preventDefault();const r=f.trep.value,o={t:$('tt').value.trim(),who:$('tw').value,rep:r,d:$('td').value,note:$('tn').value.trim()};
+  if(!t){const box=$('tts'),num=()=>{const R=[...box.querySelectorAll('.trw')];R.forEach((r,i)=>r.querySelector('.tno').textContent=i+1);const n=[...box.querySelectorAll('.tti')].filter(x=>x.value.trim()).length;$('tsave').textContent=n>1?`Save ${n} tasks`:'Save'};
+    const add=()=>{const r=document.createElement('div');r.className='trw';r.innerHTML='<span class="tno"></span><input class="tti" maxlength="140" placeholder="Next task" enterkeyhint="next"><button type="button" class="trm" aria-label="Remove this task">×</button>';box.appendChild(r);num();r.querySelector('input').focus()};
+    $('tadd').onclick=add;box.addEventListener('input',num);
+    box.addEventListener('click',e=>{const b=e.target.closest('.trm');if(b){b.parentElement.remove();num()}});
+    box.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList.contains('tti')){e.preventDefault();const I=[...box.querySelectorAll('.tti')];if(e.target===I[I.length-1]){if(e.target.value.trim())add()}else I[I.indexOf(e.target)+1].focus()}})}
+  f.onsubmit=async e=>{e.preventDefault();const r=f.trep.value,names=[...f.querySelectorAll('.tti')].map(x=>x.value.trim()).filter(Boolean),o={t:names[0]||'',who:$('tw').value,rep:r,d:$('td').value,note:$('tn').value.trim()};
     if(!o.t||!o.d)return;if(r==='weekly'){o.wd=[...f.querySelectorAll('[name=twd]:checked')].map(x=>+x.value);if(!o.wd.length){say('Pick at least one day of the week.');return}}if(r==='monthly')o.md=Math.max(1,Math.min(31,+$('tmd').value||1));
-    const nid=t?.id||'t'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),rec={...o,by:sess?.n||'',at:t?.at||new Date().toISOString()};
-    try{T.tasks=T.tasks.filter(x=>!x.smp);await tput('tasks/'+nid,rec);if(st.local){T.tasks=T.tasks.filter(x=>x.id!==nid);T.tasks.push({id:nid,...rec});saveTasks()}const again=e.submitter?.value==='again';$('tdlg').close();show();say(t?'Task updated':again?`Task added. Add the next one for ${pName(o.who).split(' ')[0]}.`:'Task added');if(again)tDialog(null,o.who,o.d)}catch(err){say('Could not save. Try again.')}};
+    const list=t?[o.t]:names,btn=$('tsave');btn.disabled=true;
+    try{T.tasks=T.tasks.filter(x=>!x.smp);let i=0;for(const nm of list){const nid=t?.id||'t'+Date.now().toString(36)+(i++)+Math.random().toString(36).slice(2,6),rec={...o,t:nm,by:sess?.n||'',at:t?.at||new Date().toISOString()};
+      await tput('tasks/'+nid,rec);if(st.local){T.tasks=T.tasks.filter(x=>x.id!==nid);T.tasks.push({id:nid,...rec})}}if(st.local)saveTasks();
+      $('tdlg').close();show();say(t?'Task updated':list.length>1?`${list.length} tasks added for ${pName(o.who).split(' ')[0]}`:'Task added')}catch(err){btn.disabled=false;say('Could not save. Try again.')}};
   $('tdlg').showModal()}
 async function tToggle(id,d){const t=T.tasks.find(x=>x.id===id);if(!t)return;const k=dKey(t,d),old=T.done[k],was=isDone(t,d);
   if(was&&old?.ok&&!(boss()&&!st.view)){say('Already checked by '+String(old.ok.by||'admin').split(' ')[0]+'. Ask them to send it back.');return}
