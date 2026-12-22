@@ -2166,7 +2166,7 @@ async function dlBackup(){if(!realA())throw new Error('Only the admin can take a
   const colls=[...new Set(cs.map(r=>r.coll))].filter(c=>!BK_SKIP.has(c)).sort();
   for(const n of colls)for(let f=0;;f+=500){const{data,error}=await sbc.from('docs').select('coll,id,data,owner,updated_at,updated_by').eq('coll',n).order('id').range(f,f+499);if(error)throw new Error(error.message);out.push(...data);if(data.length<500)break}
   const at=new Date().toISOString(),body=JSON.stringify({app:'Anurag Traders',kind:'backup',version:1,at,by:sess.n,rows:out.length,colls,docs:out});
-  saveBlob(new Blob([body],{type:'application/json'}),`Anurag Traders backup ${today()}.json`);
+  saveBlob(new Blob([body],{type:'application/json'}),`AT backup ${today().split('-').reverse().join('-')}.json`);
   st.bk={at,by:sess.n,rows:out.length,kb:Math.round(body.length/1024)};await st.db.doc('cfg/backup').set(st.bk).catch(()=>{});return st.bk}
 function sBackup(){const b=st.bk,a=bkAge();
   return`<h2>Backup</h2><p class="sm" style="margin:4px 0 14px">One file with everything stored in the app: uploads, visits, promises, bounced cheques, tasks, party mappings, stock links and settings. Staff passwords are not in it. Keep it safe: it has all your business figures.</p>
