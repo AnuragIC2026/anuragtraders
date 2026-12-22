@@ -105,6 +105,8 @@ main{padding:24px 28px 48px;max-width:1240px}
 .sec.t-green .sh{background:var(--green-bg)}.sec.t-green .scnt{color:var(--green-ic)}.sec.t-green{border-color:color-mix(in srgb,var(--green-ic) 22%,var(--line))}
 .sec+.anyv,.anyv+.sec{margin-top:22px}
 .bkbar{border:1px solid color-mix(in srgb,var(--amber-ic) 30%,var(--line))}.bkbar .ic{background:var(--card)}.bkbar .pri{margin-left:auto}.big2{min-height:48px;padding:0 22px;font-size:15px}
+.withb{margin:12px 0 0;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--card)}.withb.on{background:var(--teal-bg);border-color:color-mix(in srgb,var(--teal-ic) 30%,var(--line))}.withb{display:flex;gap:12px;align-items:center}.withb label{flex:1;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin:0}.withb label span{font-size:14px;color:var(--ink)}.withb select{min-height:42px;max-width:100%}
+.vwl{display:flex!important;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;font-weight:600}.vwl[hidden]{display:none!important}.vwl input{width:22px;height:22px}
 .grp{display:flex;justify-content:space-between;gap:10px;padding:18px 4px 8px;font-size:13px;font-weight:600;color:var(--mute)}
 .bars .row{grid-template-columns:7.5em minmax(0,1fr) auto}
 .meter{height:10px;background:var(--k0);border-radius:0 5px 5px 0}
@@ -483,6 +485,7 @@ input[type=file]{width:100%;font-size:14px;padding:8px}
 <label for="vq">Party<input id="vq" list="vl" autocomplete="off" placeholder="Type to search"><datalist id="vl"></datalist></label>
 <div><p class="sm" style="margin-bottom:6px">What happened</p><div class="out" id="vo"></div></div>
 <div id="vx" style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><label for="va"><span id="val">Amount (₹)</span><input id="va" type="number" min="1" inputmode="numeric"></label><label for="vd" id="vdl">Promised date<input id="vd" type="date"></label></div>
+<label class="vwl" id="vwl" hidden><input type="checkbox" id="vwith"> <span id="vwt"></span></label>
 <label for="vn">Note (optional)<textarea id="vn" rows="2"></textarea></label>
 <p class="sm" id="vh"></p>
 <div class="acts" style="justify-content:flex-end"><button type="button" id="vc">Cancel</button><button class="pri">Save visit</button></div>
@@ -568,6 +571,18 @@ function book(){
 }
 let B=book();
 const mine=()=>{const s=me();return s?B.parties.filter(p=>p.s===s):B.parties};
+// ---- travelling with another salesman: picked by the salesman for today; then he can record visits for that salesman's parties
+const withOf=x=>{const t=today();return(D.rt||[]).find(r=>r.s===x&&r.d===t)?.w||''};
+// the list comes through the staff service: salesmen cannot read everyone's parties at once, and each pick is logged
+st.pdirR={};function dirLoad(w){if(!SBON||D.sample)return;
+  if(!st.pnames&&!st.pnL){st.pnL=1;sbFn({action:'dir'}).then(r=>{st.pnames=r.names||[];show()}).catch(()=>{st.pnL=0})}
+  if(w&&!st.pdirR[w]&&st.pdL!==w){st.pdL=w;sbFn({action:'dir',s:w}).then(r=>{st.pdirR[w]=r.rows||[];st.pdL='';show()}).catch(()=>{st.pdL=''})}}
+const dirOf=s=>(st.pdirR[s]||[]).map(([n,a,net])=>({n,a,net,s,k:K(n),dir:1}));
+function withBox(x){if(!x)return'';const w=withOf(x);dirLoad(w);const ss=(st.pnames||[]).filter(s=>s!==x);if(!ss.length&&!w)return'';
+  return`<div class="withb${w?' on':''}">${ic('user',w?'teal':'blue')}<label for="withs"><span>${w?`With <b>${esc(tc(w))}</b> today. You can record visits for his parties too.`:'Working with another salesman today?'}</span><select id="withs" data-with="1" aria-label="Salesman you are with today"><option value="">${w?'Stop, only my parties':'Pick salesman'}</option>${ss.map(s=>`<option value="${esc(s)}"${s===w?' selected':''}>${esc(tc(s))}</option>`).join('')}</select></label></div>`}
+// how a visit shows who went: party of another salesman, entered by someone else, or with someone
+function vWho(v,x){const t=[];if(v.vb&&v.vb!==x)t.push('by '+tc(v.vb));if(x&&v.vb===x&&v.s!==x)t.push(tc(v.s)+"'s party");if(v.w&&v.w!==x)t.push('with '+tc(v.w));else if(v.w===x)t.push('with '+tc(v.vb||v.s));return t.length?` <span class="tag t">${esc(t.join(' · '))}</span>`:''}
+const myV=(v,x)=>!x||v.s===x||v.vb===x||v.w===x;
 const salesmen=()=>[...new Set([...D.master.map(p=>p.s),...Object.values(D.ov).map(o=>o.s),...Object.values(STD_OUT).map(x=>x[0])].filter(Boolean).map(x=>mv(x,curM())))].sort();
 const lastVisit=k=>{let t=null;for(const v of D.visits)if(K(v.p)===k&&(!t||v.d>t))t=v.d;return t};
 function promises(){const by=new Map();for(const v of [...D.visits].sort((a,b)=>a.t<b.t?-1:1))by.set(K(v.p),v);return [...by.values()].filter(v=>v.o==='Promised payment'&&v.on)}
@@ -932,6 +947,8 @@ async function buildViews(){if(!SBON||!boss()||!st.db?.bulk||D.sample)return;if(
     const os={};for(const[d,m]of Object.entries(D.osnap||{})){const f={};for(const[k,v]of Object.entries(m))if(ks.has(k))f[k]=v;os[d]=f}P.push(['osnap',{k:'osnap',m:os}]);
     for(const[id,data]of P){const full=s+'~'+id;ids.push(full);out.push({id:full,data:{...data,o:s},owner:s})}}
   await st.db.bulk('sv',out);
+  // small list of every salesman's parties (name, area, dues) so a salesman travelling with another can record visits for his parties
+  try{const by={};for(const p of B.parties){if(!p.s)continue;(by[p.s]=by[p.s]||[]).push([p.n,p.a||'',Math.round(p.net||0)])}await st.db.doc('pdir/all').set({at:new Date().toISOString(),by})}catch(e){console.warn('pdir',e)}
   const old=(await st.db.get('sv','~index'))?.ids||[];await st.db.bulkDel('sv',old.filter(x=>!ids.includes(x)));
   const at=new Date().toISOString();await st.db.bulk('sv',[{id:'~index',data:{ids,at,n:own.size},owner:null}]);
   st.svAt=at;st.svN=own.size;st.svErr='';st.svBusy=0;show()}
@@ -988,7 +1005,7 @@ function sStaff(){if(!st.staff&&!st.stBusy){st.stBusy=1;st.stErr='';sbFn({action
 // ---------- activity log (admin) ----------
 const AC={days:'7',who:'',type:'',q:'',sv:false,rows:null,busy:0,err:''};
 const ACK={signin:['Signed in','in'],signout:['Signed out','in'],signin_failed:['Failed sign-in','bad'],signin_blocked:['Sign-in blocked (locked)','bad'],signin_refused:['Sign-in refused (switched off)','bad'],
-  password_change_failed:['Wrong current password','bad'],password_changed:['Password changed','staff'],password_reset:['Temporary password set','staff'],staff_added:['Staff added','staff'],staff_edited:['Staff changed','staff'],
+  password_change_failed:['Wrong current password','bad'],password_changed:['Password changed','staff'],cover:["Opened another salesman's parties",'staff'],password_reset:['Temporary password set','staff'],staff_added:['Staff added','staff'],staff_edited:['Staff changed','staff'],
   staff_switched_off:['Login switched off','staff'],staff_switched_on:['Login switched on','staff'],setup:['First admin created','staff'],download:['Downloaded','dl']};
 const ACC={master:'Party sheet',outs:'Outstanding (Group Summary)',rcpt:'Receipts (Day Book)',sales:'Sales (Day Book)',osnap:'Outstanding snapshot',book:'Upload record',assign:'Assignments, areas or routes',cfg:'Targets or working days',
   tasks:'Task',tdone:'Task tick',visits:'Visit',att:'Check-in',bounce:'Bounced cheque',route:"Day's route",people:'WhatsApp numbers',rates:'Rate list',stockq:'Stock',stockv:'Stock values',sv:'Salesman copies (automatic)',team:'Team settings',cost:'Costs'};
@@ -1132,7 +1149,7 @@ function plan(){const x=me(),t=today(),pr=new Map(promises().map(v=>[K(v.p),v]))
   const bnc=my.filter(p=>bo.has(p.k)&&!vt.has(p.k)&&!due.some(q=>q.k===p.k)).map(deco);
   const taken=new Set([...due,...bnc].map(p=>p.k));
   const route=rt?my.filter(p=>!p.ph&&areas.has(K(p.a))&&!taken.has(p.k)&&!vt.has(p.k)).map(deco).sort((a,b)=>(((b.gap??99)>=7)-((a.gap??99)>=7))||b.net-a.net):[];
-  return{due,bnc,route,rt,routes:rs_,done:D.visits.filter(v=>v.d===t&&(!x||v.s===x)),pick:[...due,...bnc,...route]}}
+  return{due,bnc,route,rt,routes:rs_,done:D.visits.filter(v=>v.d===t&&myV(v,x)),pick:[...due,...bnc,...route]}}
 function why(p){const t=today();if(p.b)return`<span class="pill r">Cheque bounced ${rs(p.b.amt||0)}</span>`;if(p.v&&p.v.on<=t)return`<span class="pill a">Promised ${rs(p.v.amt||0)} for ${dshow(p.v.on)}</span>`;if(p.l&&p.net>p.l)return`<span class="pill r">${rs(p.net-p.l)} over credit limit</span>`;return p.lv?(days(p.lv,t)>=7?`<span class="pill t">Not visited for ${days(p.lv,t)} days</span>`:`Last visit ${dshow(p.lv)}`):'<span class="pill t">Never visited</span>'}
 const prow=p=>`<div class="row"><div><h3>${esc(tc(p.n))}</h3><p class="sm">${why(p)}${p.vc?` · ${p.vc} visit${p.vc>1?'s':''} this month`:''}</p></div><div class="acts" style="justify-content:flex-end">${p.net>0?`<b class="num nw">${rs(p.net)}</b>`:p.adv>0?`<span class="tag g">Advance ${rs(p.adv)}</span>`:'<span class="sm">No dues</span>'}<button data-visit="${esc(p.n)}">Visit</button></div></div>`;
 const tm_=v=>esc(new Date(v.t).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'}));
@@ -1162,6 +1179,7 @@ function todayScr(){
   ${nx?`<div class="next"><p class="nl">Next stop</p><div class="nx"><div><b>${esc(tc(nx.n))}</b><span>${esc(tc(nx.a)||'No area')} · ${rs(nx.net)}</span><span class="nw2">${esc(why(nx).replace(/<[^>]+>/g,''))}</span></div><button class="pri" data-visit="${esc(nx.n)}">Record visit</button></div></div>`:''}
   <div class="stats"><div><b>${cr(sum(my,p=>Math.max(0,p.net)))}</b><span>my parties owe</span></div><div><b>${q.due.length}</b><span>promised for today</span></div><div><b>${q.done.length}</b><span>visits today</span></div><div><b>${gaps}</b><span>not visited 7+ days</span></div></div></section>
   <button class="anyv" data-visit="">${ic('pin','blue')}<span>Record visit for any party</span></button>
+  ${withBox(x)}
   ${todayTasks(x)}
   ${todayLists(x)}
   ${!ROUTES_ON?'':q.rt&&!st.rtOpen?`<div class="rtsel">${ic('pin','blue')}<div><small>Today's route</small><b>${esc(q.rt.n)}</b></div><button data-rtopen="1">Change route</button></div>`:`<div class="bar"><h2>Which route today?</h2>${q.rt?'<button data-rtopen="0">Close</button>':''}</div>
@@ -1170,7 +1188,7 @@ function todayScr(){
   ${q.due.length?sect('violet','cal','Payment promised today','Go and collect',q.due.length,q.due.map(prow).join('')):''}
   ${q.bnc.length?sect('red','alert','Cheque bounced','Collect the money again',q.bnc.length,q.bnc.map(prow).join('')):''}
   ${!ROUTES_ON?'':q.rt?`<div class="grp"><span>${esc(q.rt.n)} · ${esc((q.rt.week?q.rt.names:q.rt.a.map(a=>tc(a)||'No area')).join(', '))}${q.rt.note?' · '+esc(q.rt.note):''}</span><span class="nw">${q.route.length} parties</span></div>`+(q.route.map(prow).join('')||'<p class="empty pos">Every party on this route is visited today.</p>'):'<p class="empty">Pick the route for today. Its parties will show here.</p>'}
-  ${q.done.length?sect('green','user','Visits done today','',q.done.length,q.done.map(v=>`<div class="row"><div><h3>${esc(tc(v.p))}</h3><p class="sm">${esc(v.o)}${v.amt?' '+rs(v.amt):''}</p></div><span class="sm">${tm_(v)}</span></div>`).join('')):''}`}
+  ${q.done.length?sect('green','user','Visits done today','',q.done.length,q.done.map(v=>`<div class="row"><div><h3>${esc(tc(v.p))}${vWho(v,x)}</h3><p class="sm">${esc(v.o)}${v.amt?' '+rs(v.amt):''}</p></div><span class="sm">${tm_(v)}</span></div>`).join('')):''}`}
 function teamTable(){const t=today(),ss=salesmen(),m=t.slice(0,7);
   return`<div class="scroll"><table><thead><tr><th>Salesman</th><th>Route today</th><th>Check-in</th><th>Visits today</th><th>This month</th><th>Not visited 7+ d</th><th>Promises due</th><th>Parties owe</th></tr></thead><tbody>${ss.map(x=>{const a=D.att.find(y=>y.s===x&&y.d===t);return`<tr><td><button class="lnk" data-view="${esc(x)}">${esc(tc(x))}</button></td><td>${esc(routeName(x))||'<span class="sm">Not picked</span>'}</td><td>${a?tm_(a):'<span class="red">Not in</span>'}</td><td class="num">${D.visits.filter(v=>v.s===x&&v.d===t).length}</td><td class="num">${D.visits.filter(v=>v.s===x&&v.d.startsWith(m)).length}</td><td class="num">${gapList(x).length}</td><td class="num">${promises().filter(v=>v.s===x&&v.on<=t).length}</td><td class="num">${cr(sum(B.parties.filter(p=>p.s===x),p=>Math.max(0,p.net)))}</td></tr>`}).join('')}</tbody></table></div>`}
 function teamDay(){const nd=noData();if(nd)return`<h2>Team today</h2>`+nd;
@@ -1191,8 +1209,8 @@ function vMonth(x,t){const ms=[...new Set([t.slice(0,7),...D.visits.map(v=>v.d.s
   const rows=mineP.map(p=>{const pv=l.filter(v=>K(v.p)===p.k);return{p,n:pv.length,paid:sum(pv.filter(v=>v.o===OUT[0]),v=>v.amt||0),prom:sum(pv.filter(v=>v.o===OUT[1]),v=>v.amt||0),lv:lastVisit(p.k)}}).sort((a,b)=>b.n-a.n||b.p.net-a.p.net);
   return sel+`<div class="tiles"><div class="tile tn-violet"><span>Visits</span><b>${s3.n}</b><em>${wd} working days, ${wd?(s3.n/wd).toFixed(1):0} a day</em></div><div class="tile tn-blue"><span>Parties visited</span><b>${rows.filter(r=>r.n).length} of ${rows.length}</b><em>${rows.filter(r=>!r.n).length} not visited this month</em></div><div class="tile tn-green"><span>Collected on visits</span><b>${cr(s3.paid)}</b><em>${cr(s3.prom)} promised</em></div></div>
   <div class="scroll" style="margin-top:14px"><table><thead><tr><th>Party</th><th>Visits</th><th>Collected</th><th>Promised</th><th>Last visit</th><th>Owes</th></tr></thead><tbody>${rows.map(r=>`<tr><td><b>${esc(tc(r.p.n))}</b><br><span class="sm">${esc(tc(r.p.a)||'No area')}</span></td><td class="num">${r.n?r.n:'<span class="pill t">0</span>'}</td><td class="num">${r.paid?cr(r.paid):'—'}</td><td class="num">${r.prom?cr(r.prom):'—'}</td><td class="num">${r.lv?dshow(r.lv):'Never'}</td><td class="num">${cr(r.p.net)}</td></tr>`).join('')}</tbody></table></div>`}
-function vLog(x,t){const l=D.visits.filter(v=>!x||v.s===x).sort((a,b)=>a.t<b.t?1:-1).slice(0,200);
-  return l.map(v=>`<div class="row"><div><h3>${esc(tc(v.p))}</h3><p>${esc(v.o)}${v.amt?' '+rs(v.amt):''}${v.on?' for '+dshow(v.on):''}</p>${v.note?`<p class="sm">${esc(v.note)}</p>`:''}</div><p class="sm nw">${v.d===t?'Today':dshow(v.d)}, ${tm_(v)}${x?'':'<br>'+esc(tc(v.s))}</p></div>`).join('')||'<p class="empty neg">No visits recorded yet.</p>'}
+function vLog(x,t){const l=D.visits.filter(v=>myV(v,x)).sort((a,b)=>a.t<b.t?1:-1).slice(0,200);
+  return l.map(v=>`<div class="row"><div><h3>${esc(tc(v.p))}${vWho(v,x)}</h3><p>${esc(v.o)}${v.amt?' '+rs(v.amt):''}${v.on?' for '+dshow(v.on):''}</p>${v.note?`<p class="sm">${esc(v.note)}</p>`:''}</div><p class="sm nw">${v.d===t?'Today':dshow(v.d)}, ${tm_(v)}${x?'':'<br>'+esc(tc(v.s))}</p></div>`).join('')||'<p class="empty neg">No visits recorded yet.</p>'}
 function vBounce(x){const l=D.bounce.filter(b=>!x||b.s===x).sort((a,b)=>(a.st==='cleared')-(b.st==='cleared')||(a.t<b.t?1:-1));
   return`<p class="sm" style="margin-bottom:10px">Report a bounced cheque as soon as the bank returns it. The party stays at the top of the list until it is cleared.</p>`+(l.map(b=>`<div class="row"><div><h3>${esc(tc(b.p))} ${b.st==='cleared'?'<span class="tag g">Cleared</span>':'<span class="tag r">Open</span>'}</h3><p class="sm">Cheque ${esc(b.no)}${b.bank?', '+esc(b.bank):''}${b.cd?', dated '+dshow(b.cd):''} · reported by ${esc(b.by)} on ${dshow(b.d)}${x?'':' · '+esc(tc(b.s))}${b.note?'. '+esc(b.note):''}${b.st==='cleared'?` · cleared ${dshow(b.cl)} by ${esc(b.clBy||'')}`:''}</p></div><div class="acts" style="justify-content:flex-end"><b class="num nw">${rs(b.amt||0)}</b>${b.st!=='cleared'&&boss()?`<button data-clr="${esc(b.id)}">Mark cleared</button>`:''}</div></div>`).join('')||'<p class="empty pos">No bounced cheques reported.</p>')}
 function outs(){const nd=noData();if(nd)return`<h2>Outstanding</h2>`+nd;const sw=A()&&!st.view&&!st.pdash&&!st.sdash?`<div class="seg" role="group" aria-label="Outstanding view" style="margin-bottom:16px"><button data-ov="list" aria-pressed="${st.ovw!=='rep'}">Parties</button><button data-ov="rep" aria-pressed="${st.ovw==='rep'}">Outstanding report</button></div>`:'';if(sw&&st.ovw==='rep')return sw+outsReportView();if(st.pdash)return sw+partyDash(st.pdash);if(st.sdash)return sw+salesDash(st.sdash);const x=me();return sw+(x?salesDash(x):outsHome())}
@@ -2358,8 +2376,10 @@ function dash(){const nd=noData();if(nd)return bkBar()+`<h2>Dashboard</h2>`+nd;c
 function kind(){const o=st.vo,pr=o==='Promised payment',co=o==='Collected payment';$('vo').innerHTML=OUT.map(x=>`<button type="button" data-o="${x}" aria-pressed="${x===o}">${x}</button>`).join('');
   $('vx').style.display=pr||co?'grid':'none';$('vdl').style.display=pr?'grid':'none';$('val').textContent=pr?'Amount promised (₹)':'Amount collected (₹)';$('va').required=pr||co;$('vd').required=pr;
   $('vh').textContent=co?'This is a note for the office. Dues go down after the office enters the payment in Tally.':pr?'You will be reminded on the promised date.':''}
-function openV(n){const ps=mine();$('vl').innerHTML=ps.map(p=>`<option value="${esc(p.n)}">`).join('');$('vq').value=n||'';st.vo=OUT[0];$('va').value='';$('vn').value='';$('vd').min=today();const d=new Date();d.setDate(d.getDate()+3);$('vd').value=iso(d);
-  const p=B.idx.get(K(n));if(p&&p.net>0)$('va').value=Math.round(p.net);kind();$('dlg').showModal()}
+function openV(n){const ps=mine(),x=me(),w=x?withOf(x):'',own=new Set(ps.map(p=>p.k)),wp=w?dirOf(w).filter(p=>!own.has(p.k)):[];
+  $('vl').innerHTML=ps.map(p=>`<option value="${esc(p.n)}">`).join('')+wp.map(p=>`<option value="${esc(p.n)}">${esc(tc(w))}'s party${p.a?' · '+esc(tc(p.a)):''}</option>`).join('');
+  $('vwl').hidden=!w;$('vwith').checked=false;$('vwt').textContent=w?`${tc(w)} was with me at this party`:'';$('vq').value=n||'';st.vo=OUT[0];$('va').value='';$('vn').value='';$('vd').min=today();const d=new Date();d.setDate(d.getDate()+3);$('vd').value=iso(d);
+  const p=B.idx.get(K(n))||wp.find(z=>z.k===K(n||''));if(p&&p.net>0)$('va').value=Math.round(p.net);kind();$('dlg').showModal()}
 function openB(n){const ps=me()?mine():B.parties.filter(p=>p.s);$('bl').innerHTML=ps.map(p=>`<option value="${esc(p.n)}">`).join('');$('bq').value=n||'';['ba','bn','bd','bb','bnt'].forEach(i=>$(i).value='');$('bdlg').showModal()}
 $('bc').onclick=()=>$('bdlg').close();
 $('bf').onsubmit=async e=>{e.preventDefault();const p=B.idx.get(K($('bq').value));if(!p){say('Pick a party from the list.');return}
@@ -2368,9 +2388,10 @@ $('bf').onsubmit=async e=>{e.preventDefault();const p=B.idx.get(K($('bq').value)
   try{await put('bounce/'+id,rec);if(st.local||D.sample)D.bounce.push({id,...rec});$('bdlg').close();show();say('Bounced cheque saved')}catch(err){say('Could not save. Try again.')}};
 let tt;const say=m=>{$('toast').textContent=m;clearTimeout(tt);tt=setTimeout(()=>$('toast').textContent='',3500)};
 $('vo').addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(b){st.vo=b.dataset.o;kind()}});$('vc').onclick=()=>$('dlg').close();
-$('vf').onsubmit=async e=>{e.preventDefault();const n=$('vq').value.trim(),p=B.idx.get(K(n));if(!p){say('Pick a party from the list.');return}
-  const s=me()||p.s;if(!s){say('This party has no salesman. Assign it in Setup first.');return}
-  const now=new Date(),v={p:p.n,s,by:st.uid||'',t:now.toISOString(),d:iso(now),o:st.vo,note:$('vn').value.trim().slice(0,300)};
+$('vf').onsubmit=async e=>{e.preventDefault();const n=$('vq').value.trim(),x=me(),w=x?withOf(x):'',p=B.idx.get(K(n))||(w?dirOf(w).find(z=>z.k===K(n)):null);if(!p){say('Pick a party from the list.');return}
+  // the visit belongs to the party's salesman (his targets, his follow-up); vb = who went, w = who came along
+  const s=x&&p.s&&p.s!==x?p.s:(x||p.s);if(!s){say('This party has no salesman. Assign it in Setup first.');return}
+  const now=new Date(),v={p:p.n,s,by:st.uid||'',t:now.toISOString(),d:iso(now),o:st.vo,note:$('vn').value.trim().slice(0,300)};if(x&&s!==x)v.vb=x;if(w&&$('vwith').checked)v.w=w;
   if(st.vo==='Promised payment'||st.vo==='Collected payment')v.amt=+$('va').value||0;if(st.vo==='Promised payment')v.on=$('vd').value;
   const id=iso(now).replace(/-/g,'')+'_'+Math.random().toString(36).slice(2,9);
   try{await put('visits/'+id,v);if(st.local||D.sample)D.visits.push({id,...v});$('dlg').close();show();say('Visit saved')}catch(err){say('Could not save. Check your connection and try again.')}};
@@ -2494,6 +2515,8 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button,li[
 });
 document.addEventListener('submit',e=>{if(e.target.id==='lf'){e.preventDefault();signIn()}});
 document.addEventListener('change',async e=>{const t=e.target,d=t.dataset;
+  if(d.with!==undefined){const x=me(),day=today(),cur=(D.rt||[]).find(r=>r.s===x&&r.d===day),{id:_i,...c0}=cur||{},rec={...c0,s:x,d:day,w:t.value};if(!rec.w)delete rec.w;
+    try{await put('route/'+x+'_'+day,rec);D.rt=[...(D.rt||[]).filter(r=>!(r.s===x&&r.d===day)),rec];show();say(t.value?`You can now record visits for ${tc(t.value)}'s parties today.`:'Back to only your parties.')}catch(err){say('Could not save. Try again.')}return}
   if(t.id==='who'){setView(t.value)}else if(t.id==='os'){st.os=t.value;show()}else if(t.id==='rm'){st.rm=t.value;st.rday='';show()}else if(t.id==='es'){st.es=t.value;show()}else if(t.id==='vm'){st.vm=t.value;show()}else if(t.id==='rf'||t.id==='rt'){if(t.value){st[t.id]=t.value;show()}}else if(t.id==='rs'){st.rs=t.value;show()}
   else if(d.tr!==undefined||d.ts!==undefined){const id=d.tr??d.ts,m={...D.team},cur=tm(id)||{};if(d.tr!==undefined){if(!t.value)delete m[id];else m[id]={r:t.value,s:t.value==='salesman'?(cur.s||''):''}}else m[id]={r:'salesman',s:t.value};await saveMap('team/map',m,()=>D.team=m);say('Saved')}
   else if(d.ff){fstate()[d.ff]=t.value;show()}

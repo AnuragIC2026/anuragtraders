@@ -177,6 +177,18 @@ export async function handle(req, sb, signer) {
     return error ? out({ error: "Could not change the password." }, 500) : out({ ok: true });
   }
 
+  // a salesman working with another salesman today: names of all salesmen, or one salesman's parties (name, area, dues).
+  // The full list is not readable by salesmen directly; each pick is written to the activity log.
+  if (act === "dir") {
+    const { data: row } = await sb.from("docs").select("data").eq("coll", "pdir").eq("id", "all").maybeSingle();
+    const by = row?.data?.by || {};
+    const want = String(b.s || "").toUpperCase().replace(/[^A-Z0-9 ._-]/g, "").slice(0, 40);
+    if (!want) return out({ names: Object.keys(by).sort() });
+    if (!by[want]) return out({ error: "No parties found for that salesman." }, 404);
+    await log(uid, "cover", `opened ${want}'s party list (working with him today)`);
+    return out({ s: want, rows: by[want] });
+  }
+
   if (me.role !== "admin") return out({ error: "Only the admin can manage staff." }, 403);
 
   if (act === "list") {
