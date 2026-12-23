@@ -156,7 +156,7 @@ main{padding:24px 28px 48px;max-width:1240px}
 .stmt td,.stmt th{padding:8px 10px}.stmt .sd{white-space:nowrap}@media(max-width:560px){.stmt thead{display:none}.stmt,.stmt tbody{display:block;width:100%}.stmt tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:10px 14px;border-top:1px solid var(--line)}.stmt td{padding:0!important;border:0!important;text-align:left}.stmt td.sd{order:1;font-size:12.5px;color:var(--mute)}.stmt td.am{order:2;text-align:right;font-weight:700}.stmt td.en{order:3}.stmt td.bl{order:4;text-align:right;font-size:12.5px;color:var(--mute)}.stmt td.bl::before{content:'Balance '}.stmt tr.op td.en{order:3}}.stmt td b{font-weight:700}.stmt td:not(.num),.stmt th:not(.num){text-align:left}.stmt tr.op td{font-style:italic;color:var(--mute)}.pane.stm>header{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}.pane.stm .tiles{margin:10px 0}
 .actbox{border:2px solid color-mix(in srgb,#dc2626 55%,transparent);background:color-mix(in srgb,#dc2626 7%,var(--card));border-radius:16px;margin:0 0 16px;overflow:hidden}
 .actbox>header{display:flex;gap:10px;align-items:center;padding:12px 14px;background:color-mix(in srgb,#dc2626 14%,var(--card))}.actbox h2{margin:0;font-size:16px;color:light-dark(#991b1b,#fca5a5)}.actbox header p{margin:2px 0 0;font-size:12.5px;color:var(--mute)}
-.actbox ul{list-style:none;margin:0;padding:0}.actbox .ackb{display:flex!important;flex-wrap:wrap;gap:6px;margin-top:8px}.actbox .ackb button{min-height:34px;padding:4px 10px;font-size:12.5px;background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:8px}.actbox li{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 14px;border-top:1px solid color-mix(in srgb,#dc2626 20%,transparent)}.actbox li b{display:block;font-size:14px}.actbox li span{display:block;font-size:12.5px;color:var(--mute);margin-top:2px}.actbox li button{flex:none;min-height:38px;padding:6px 14px;background:#b91c1c;border-color:#b91c1c;color:#fff;font-size:13.5px}
+.qbar{display:flex;gap:10px;align-items:center;padding:12px 14px;margin:0 0 12px;border:1px solid #f0c36d;background:#fff8e6;border-radius:12px}.qbar>div{flex:1;min-width:0}.qbar b{display:block}.qbar small{display:block;color:var(--mute);font-size:12.5px}.qbar button{min-height:40px}@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .qbar{background:#3a2e12;border-color:#7a5d1c}}:root[data-theme=dark] .qbar{background:#3a2e12;border-color:#7a5d1c}.actbox ul{list-style:none;margin:0;padding:0}.actbox .ackb{display:flex!important;flex-wrap:wrap;gap:6px;margin-top:8px}.actbox .ackb button{min-height:34px;padding:4px 10px;font-size:12.5px;background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:8px}.actbox li{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 14px;border-top:1px solid color-mix(in srgb,#dc2626 20%,transparent)}.actbox li b{display:block;font-size:14px}.actbox li span{display:block;font-size:12.5px;color:var(--mute);margin-top:2px}.actbox li button{flex:none;min-height:38px;padding:6px 14px;background:#b91c1c;border-color:#b91c1c;color:#fff;font-size:13.5px}
 @media(max-width:560px){.actbox li{align-items:flex-start}.actbox li button{padding:6px 10px;font-size:13px}}
 .tag{display:inline-block;font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--track);color:var(--mute);margin-left:8px;vertical-align:1px}.tag.r{background:var(--redsoft);color:var(--red)}
 .acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -535,7 +535,7 @@ input[type=file]{width:100%;font-size:14px;padding:8px}
 <h2 id="dt">Record visit</h2>
 <label for="vq">Party<input id="vq" list="vl" autocomplete="off" placeholder="Type to search"><datalist id="vl"></datalist></label><p id="vstk" class="vstk" hidden>Stuck party: cash only. Do not give goods on credit. Collect the old dues.</p>
 <div><p class="sm" style="margin-bottom:6px">What happened</p><div class="out" id="vo"></div></div>
-<div id="vx" style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><label for="va"><span id="val">Amount (₹)</span><input id="va" type="number" min="1" inputmode="numeric"></label><label for="vd" id="vdl">Promised date<input id="vd" type="date"></label></div>
+<div id="vx" style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><label for="va"><span id="val">Amount (₹)</span><input id="va" type="number" min="1" inputmode="numeric" placeholder="₹ amount"><small id="vah" class="sm" style="display:block;margin-top:4px"></small></label><label for="vd" id="vdl">Promised date<input id="vd" type="date"></label></div>
 <label class="vwl" id="vwl" hidden><input type="checkbox" id="vwith"> <span id="vwt"></span></label>
 <label for="vn">Note (optional)<textarea id="vn" rows="2"></textarea></label>
 <p class="sm" id="vh"></p>
@@ -972,7 +972,7 @@ async function sbStart(u){let p=null;try{p=(await sbc.from('profiles').select('n
   sess={k:'U:'+u.id,n:p.name,r:p.role,s:p.salesman||''};st.uid=u.id;st.admin=p.role==='admin';st.editor=p.role==='manager';st.view='';
   st.tab=p.role==='admin'?'dash':p.role==='manager'&&!p.salesman?'setup':'today';st.sub='up';
   st.db=sbDb(sbc);st.user={profiles:async ids=>{const{data}=await sbc.from('profiles').select('id,name').in('id',ids);return Object.fromEntries((data||[]).map(x=>[x.id,{name:x.name}]))}};
-  st.sbWait=0;listen(st.db);show();
+  st.sbWait=0;listen(st.db);show();setTimeout(()=>vqFlush(),3000);
   if(p.role==='admin')sbc.from('profiles').select('id,name,role,salesman,active').then(({data})=>{st.prof=data||[];show()},()=>{});
   if(p.role!=='salesman')st.db.get('sv','~index').then(async x=>{if(x){st.svAt=x.at;st.svN=x.n;show()}
     // something changed since the salesman copies were made (for example a fix made straight in the database): remake them
@@ -1350,9 +1350,9 @@ function salDetail(x){const t=today(),m=t.slice(0,7),f0=m+'-01',H=hist(),R_=H.R<
 function pBack(){const f=st.pfrom;st.pfrom=null;st.pdash=null;st.tab=f.tab;show();requestAnimationFrame(()=>scrollTo(0,f.y||0))}
 addEventListener('popstate',()=>{if(st.pfrom&&st.pdash)pBack();else if(st.det)detBack();else if(st.tback)tBack()});
 function todayScr(){
-  const x=me();if(st.det==='stk')return stkDetail(x);if(st.det==='sal')return salDetail(x);if(!x&&boss())return teamDay();const nd=noData();if(nd)return instBar()+nd;
+  const x=me();if(st.det==='stk')return stkDetail(x);if(st.det==='sal')return salDetail(x);if(!x&&boss())return teamDay();const nd=noData();if(nd)return qBar()+instBar()+nd;
   const q=plan(),my=mine(),t=today(),att=D.att.find(a=>a.s===x&&a.d===t),nx=q.pick[0]||(!ROUTES_ON?gapList(x)[0]:null),gaps=gapList(x).length;
-  return instBar()+`<section class="hero"><div class="hh"><div><p class="sm">${new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'})}</p><h1>Hello, ${esc(cap(x))}</h1></div>${att?`<span class="done">✓ In at ${tm_(att)}</span>`:''}</div>
+  return qBar()+instBar()+`<section class="hero"><div class="hh"><div><p class="sm">${new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'})}</p><h1>Hello, ${esc(cap(x))}</h1></div>${att?`<span class="done">✓ In at ${tm_(att)}</span>`:''}</div>
   ${mtdBox(x)}
   ${att?'':`<button class="big cin" data-in="1"><span class="cin-dot" aria-hidden="true"></span><span>Check in for today<small>Tap when you start work</small></span></button>`}
   ${nx?`<div class="next"><p class="nl">Next stop</p><div class="nx"><div><b>${plink(nx)}</b><span>${esc(tc(nx.a)||'No area')} · ${rs(nx.net)}</span><span class="nw2">${esc(why(nx).replace(/<[^>]+>/g,''))}</span></div><button class="pri" data-visit="${esc(nx.n)}">Record visit</button></div></div>`:''}
@@ -1371,8 +1371,8 @@ function todayScr(){
   ${q.done.length?sect('green','user','Visits done today','',q.done.length,q.done.map(v=>`<div class="row"><div><h3>${esc(tc(v.p))}${vWho(v,x)}</h3><p class="sm">${esc(v.o)}${v.amt?' '+rs(v.amt):''}</p></div><span class="sm">${tm_(v)}</span></div>`).join('')):''}`}
 function teamTable(){const t=today(),ss=salesmen(),m=t.slice(0,7);
   return`<div class="scroll"><table><thead><tr><th>Salesman</th><th>Route today</th><th>Check-in</th><th>Visits today</th><th>This month</th><th>Not visited 7+ d</th><th>Promises due</th><th>Parties owe</th></tr></thead><tbody>${ss.map(x=>{const a=D.att.find(y=>y.s===x&&y.d===t);return`<tr><td><button class="lnk" data-view="${esc(x)}">${esc(tc(x))}</button></td><td>${esc(routeName(x))||'<span class="sm">Not picked</span>'}</td><td>${a?tm_(a):'<span class="red">Not in</span>'}</td><td class="num">${D.visits.filter(v=>v.s===x&&v.d===t).length}</td><td class="num">${D.visits.filter(v=>v.s===x&&v.d.startsWith(m)).length}</td><td class="num">${gapList(x).length}</td><td class="num">${promises().filter(v=>v.s===x&&v.on<=t).length}</td><td class="num">${cr(sum(B.parties.filter(p=>p.s===x),p=>Math.max(0,p.net)))}</td></tr>`}).join('')}</tbody></table></div>`}
-function teamDay(){const nd=noData();if(nd)return instBar()+`<h2>Team today</h2>`+nd;
-  return instBar()+`<section class="hero"><div class="hh"><div><p class="sm">${new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'})}</p><h1>Team today</h1></div></div>${mtdBox(null)}</section><p class="sm" style="margin:14px 0">Tap a name to open that salesman's own view.</p>${teamTable()}`}
+function teamDay(){const nd=noData();if(nd)return qBar()+instBar()+`<h2>Team today</h2>`+nd;
+  return qBar()+instBar()+`<section class="hero"><div class="hh"><div><p class="sm">${new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'})}</p><h1>Team today</h1></div></div>${mtdBox(null)}</section><p class="sm" style="margin:14px 0">Tap a name to open that salesman's own view.</p>${teamTable()}`}
 function visits(){const x=me(),t=today(),vt=st.vt||'promise',ob=openBounce().filter(b=>!x||b.s===x).length,gl=gapList(x).length;
   const tabs=[['promise','Promises'],['gap',`Not visited 7+ days (${gl})`],['month','Monthly report'],['log','Visit log'],['bounce',`Bounced cheques${ob?` (${ob})`:''}`]];
   return`<div class="bar" style="margin-top:0"><h2>Visits${x&&boss()?' · '+esc(tc(x)):''}</h2><span class="acts"><button data-bounce="">Report bounced cheque</button><button class="pri" data-visit="">Record visit</button></span></div>
@@ -2645,8 +2645,8 @@ function kind(){const o=st.vo,pr=o==='Promised payment',co=o==='Collected paymen
 function openV(n){const ps=mine(),x=me(),w=x?withOf(x):'',own=new Set(ps.map(p=>p.k)),wp=w?dirOf(w).filter(p=>!own.has(p.k)):[];
   $('vl').innerHTML=ps.map(p=>`<option value="${esc(p.n)}">`).join('')+wp.map(p=>`<option value="${esc(p.n)}">${esc(tc(w))}'s party${p.a?' · '+esc(tc(p.a)):''}</option>`).join('');
   $('vwl').hidden=!w;$('vwith').checked=false;$('vwt').textContent=w?`${tc(w)} was with me at this party`:'';$('vq').value=n||'';st.vo=OUT[0];$('va').value='';$('vn').value='';$('vd').min=today();const d=new Date();d.setDate(d.getDate()+3);$('vd').value=iso(d);
-  const p=B.idx.get(K(n))||wp.find(z=>z.k===K(n||''));if(p&&p.net>0)$('va').value=Math.round(p.net);vStk();kind();$('dlg').showModal()}
-function vStk(){const e=$('vstk');if(e)e.hidden=!isStk(B.res($('vq').value||''))}
+  const p=B.idx.get(K(n))||wp.find(z=>z.k===K(n||''));vStk();kind();$('dlg').showModal()}
+function vStk(){const n=$('vq').value||'',e=$('vstk');if(e)e.hidden=!isStk(B.res(n));const h=$('vah');if(h){const x=me(),w=x?withOf(x):'',p=B.idx.get(K(n))||(w?dirOf(w).find(z=>z.k===K(n)):null);h.textContent=p&&p.net>0?`Owes ${rs(Math.round(p.net))} in all`:''}}
 $('vq').addEventListener('input',vStk);
 function openB(n){const ps=me()?mine():B.parties.filter(p=>p.s);$('bl').innerHTML=ps.map(p=>`<option value="${esc(p.n)}">`).join('');$('bq').value=n||'';['ba','bn','bd','bb','bnt'].forEach(i=>$(i).value='');$('bdlg').showModal()}
 $('bc').onclick=()=>$('bdlg').close();
@@ -2662,7 +2662,21 @@ $('vf').onsubmit=async e=>{e.preventDefault();const n=$('vq').value.trim(),x=me(
   const now=new Date(),v={p:p.n,s,by:st.uid||'',t:now.toISOString(),d:iso(now),o:st.vo,note:$('vn').value.trim().slice(0,300)};if(x&&s!==x)v.vb=x;if(w&&$('vwith').checked)v.w=w;
   if(st.vo==='Promised payment'||st.vo==='Collected payment')v.amt=+$('va').value||0;if(st.vo==='Promised payment')v.on=$('vd').value;
   const id=iso(now).replace(/-/g,'')+'_'+Math.random().toString(36).slice(2,9);
-  try{await put('visits/'+id,v);if(st.local||D.sample)D.visits.push({id,...v});$('dlg').close();show();say('Visit saved')}catch(err){say('Could not save. Check your connection and try again.')}};
+  const keep=()=>{vqSet([...vqGet(),{id,v}]);$('dlg').close();show();say('No internet. Visit kept on this phone. It will be sent by itself when the internet is back.')};
+  if(!navigator.onLine&&!st.local&&!D.sample){keep();return}
+  try{await withTO(put('visits/'+id,v),15000);if(st.local||D.sample)D.visits.push({id,...v});$('dlg').close();show();say('Visit saved')}catch(err){if(isNetErr(err))keep();else say('Could not save: '+(err?.message||'try again'))}};
+// ---------- visits waiting to send (kept on this phone only until the internet is back; same id, so sending twice never makes two visits) ----------
+const VQK=()=>'at_vq_'+(st.uid||'x');
+function vqGet(){try{return JSON.parse(localStorage.getItem(VQK())||'[]')}catch(e){return st.vqMem||[]}}
+function vqSet(L){st.vqMem=L;try{localStorage.setItem(VQK(),JSON.stringify(L))}catch(e){}}
+const withTO=(pr,ms)=>Promise.race([pr,new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),ms))]);
+const isNetErr=e=>!navigator.onLine||/fetch|network|load failed|timeout|offline/i.test(String(e?.message||e));
+let vqBusy=0;
+async function vqFlush(loud){if(vqBusy||st.local||D.sample||!st.db||!navigator.onLine)return;const L=vqGet();if(!L.length)return;vqBusy=1;let sent=0;const left=[];
+  for(const it of L){try{await withTO(put('visits/'+it.id,it.v),15000);sent++}catch(e){if(!isNetErr(e)&&(D.visits||[]).some(z=>z.id===it.id))sent++;else left.push(it)}}
+  vqSet(left);vqBusy=0;if(sent)say(`${sent} waiting visit${sent>1?'s':''} sent.`);else if(loud)say('Still no internet. Try again in a while.');show()}
+function qBar(){if(st.local||D.sample)return'';const n=vqGet().length;if(!n)return'';return`<div class="qbar" role="status"><span>${ic('clock','amber')}</span><div><b>${n} visit${n>1?'s':''} waiting to send</b><small>Kept on this phone. Sent by itself when the internet is back.</small></div><button data-vqsend="1">Send now</button></div>`}
+addEventListener('online',()=>vqFlush());setInterval(()=>vqFlush(),60000);
 
 document.addEventListener('keydown',e=>{if(SBON||sess||!lg.u)return;if(/^[0-9]$/.test(e.key))pinKey(e.key);else if(e.key==='Backspace')pinKey('del');else if(e.key==='Escape'){lg={u:null,p:'',err:''};show()}});
 // ---------- tooltip ----------
@@ -2781,6 +2795,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button,li[
   else if(d.lksave){const ks=[...document.querySelectorAll('[data-lk]:checked')].map(i=>i.dataset.lk),m={...(D.skmap?.m||{})};for(const[pk,v]of Object.entries(m))if(pk!==d.lksave)m[pk]=v.filter(k=>!ks.includes(k));if(ks.length)m[d.lksave]=ks;else delete m[d.lksave];try{await skSave(m);st.lkp='';show();say(ks.length?`Linked ${ks.length} Tally item${ks.length>1?'s':''}`:'Links removed')}catch(err){say('Could not save: '+(err.message||err))}}
   else if(d.hideadd){const w=K($('hidew').value);if(!w){say('Type a brand name.');return}if(!hideWords().includes(w))await skSave(null,[...hideWords(),w]);say(tc(w)+' hidden')}
   else if(d.hidedel){await skSave(null,hideWords().filter(x=>x!==d.hidedel));say(tc(d.hidedel)+' shown again')}
+  else if(d.vqsend){vqFlush(1)}
   else if(d.gall){st.gAll=d.gall==='1';show()}else if(d.n3all){st.n3All=d.n3all==='1';show()}else if(d.dueall){st.dueAll=d.dueall==='1';show()}
   else if(d.rcall){st.rcAll=1;show()}
   else if(d.skall){st.skAll=1;show()}
