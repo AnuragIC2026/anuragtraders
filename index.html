@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-lgFsFNzoiisLkkx8xJPrDBq9EngkFjSo5msCtIWrrq0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://jvbbjdocflfpeylpjmyg.supabase.co wss://jvbbjdocflfpeylpjmyg.supabase.co; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-Oszp4IvpA7u734rfVYH8R3KtiV/QcShbQwvZd0E3kpM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://jvbbjdocflfpeylpjmyg.supabase.co wss://jvbbjdocflfpeylpjmyg.supabase.co; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
 <meta name="referrer" content="no-referrer">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#004c86">
@@ -878,10 +878,15 @@ const chunk=(a,n)=>{const o=[];for(let i=0;i<a.length;i+=n)o.push(a.slice(i,i+n)
 async function put(path,obj){if(st.local||D.sample)return;await st.db.doc(path).set(obj)}
 async function del(path){if(st.local)return;await st.db.doc(path).delete()}
 // a new upload replaces only the dates it covers: rows of an older upload outside those dates are saved again as their own period (written before the old one is removed)
-async function keepRest(coll,gone,P,rows,size){const out=[];for(const p of gone)for(const[f,t]of[[p.from,addD(P.from,-1)],[addD(P.to,1),p.to]]){if(f>t)continue;const R=rows.filter(x=>x.d>=f&&x.d<=t);if(!R.length)continue;const id=(f+'_'+t).replace(/-/g,''),c=chunk(R,size);for(let i=0;i<c.length;i++)await put(coll+'/'+id+'_'+i,{rows:c[i]});out.push({id,from:f,to:t,n:c.length,at:new Date().toISOString(),kept:1})}return out}
+async function oldRows(coll,p,loaded){if(st.local||D.sample||!st.db?.get)return loaded.filter(x=>x.d>=p.from&&x.d<=p.to);const out=[];
+  for(let i=0;i<p.n;i++){const d=await st.db.get(coll,p.id+'_'+i);if(!d)throw new Error(`Could not read the saved ${coll==='rcpt'?'receipts':'sales'} for ${dshow(p.from)} to ${dshow(p.to)}. Nothing was changed. Check the internet and try again.`);out.push(...(d.rows||[]))}return out}
+async function keepRest(coll,gone,P,loaded,size){const out=[];for(const p of gone){const segs=[[p.from,addD(P.from,-1)],[addD(P.to,1),p.to]].filter(([f,t])=>f<=t);if(!segs.length)continue;const all=await oldRows(coll,p,loaded);
+  for(const[f,t]of segs){const R=all.filter(x=>x.d>=f&&x.d<=t);if(!R.length)continue;const id=(f+'_'+t).replace(/-/g,''),c=chunk(R,size);for(let i=0;i<c.length;i++)await put(coll+'/'+id+'_'+i,{rows:c[i]});out.push({id,from:f,to:t,n:c.length,at:new Date().toISOString(),kept:1})}}return out}
+// old pieces are removed only after the new ones and the period list are saved; a piece reused by the new upload is never removed
+const oldIds=(coll,gone,keepL,newId,n)=>{const used=new Set([...keepL.flatMap(r=>Array.from({length:r.n},(_,i)=>r.id+'_'+i)),...Array.from({length:n},(_,i)=>newId+'_'+i)]);return gone.flatMap(p=>Array.from({length:p.n},(_,i)=>p.id+'_'+i)).filter(x=>!used.has(x)).map(x=>coll+'/'+x)};
 async function publish(kind,res,prog){
   if(D.sample)clearSample();
-  const now=new Date().toISOString(),meta={...D.meta};
+  const now=new Date().toISOString(),meta={...D.meta},toDel=[];
   if(kind==='master'){const c=chunk(res.data,150);for(let i=0;i<c.length;i++){prog(i,c.length);await put('master/m'+i,{rows:c[i]})}for(let i=c.length;i<(meta.mc||0);i++)await del('master/m'+i);meta.mc=c.length;meta.master={at:now};D.master=res.data}
   if(kind==='outs'){const same=D.outs&&meta.outs&&meta.outs.asOf&&meta.outs.asOf===res.asOf,prev=new Map(),ex=new Set();
     for(const p of D.master){if(!EXCL.has(K(p.n)))ex.add(K(p.n))}
@@ -894,15 +899,15 @@ async function publish(kind,res,prog){
     res={...res,data:rows,skipped};if(res.asOf){const m={};for(const r of rows)m[K(r.n)]=r.dr||0;D.osnap={...D.osnap,[res.asOf]:m};await put('osnap/'+res.asOf,{m})}meta.outsRun={asOf:res.asOf,at:now,grp:res.grp,excl:res.excl||[],dup:res.dup||[],skipped,newN:rows.filter(r=>r.nw).length,earlierFrom:same?'kept from the first upload of this run':D.outs?'previous outstanding upload, as of '+(dshow(meta.outs?.asOf)||'—'):'party sheet OUTS'};
     const c=chunk(res.data,200);for(let i=0;i<c.length;i++){prog(i,c.length);await put('outs/o'+i,{rows:c[i]})}for(let i=c.length;i<(meta.oc||0);i++)await del('outs/o'+i);meta.oc=c.length;meta.outs={at:now,asOf:res.asOf};D.outs=res.data}
   if((kind==='rcpt'||kind==='sales')&&res.hasS){const P=res.per,keep=[],gone=[];for(const p of meta.sp||[])(p.from<=P.to&&P.from<=p.to?gone:keep).push(p);
-    keep.push(...await keepRest('sales',gone,P,D.sales,400));
-    for(const p of gone)for(let i=0;i<p.n;i++)await del('sales/'+p.id+'_'+i);
+    const rest=await keepRest('sales',gone,P,D.sales,400);keep.push(...rest);
     const id=(P.from+'_'+P.to).replace(/-/g,''),c=chunk(res.sales,400);for(let i=0;i<c.length;i++){prog(i,c.length);await put('sales/'+id+'_'+i,{rows:c[i]})}
+    toDel.push(...oldIds('sales',gone,rest,id,c.length));
     meta.sp=[...keep,{id,from:P.from,to:P.to,n:c.length,at:now}].sort((a,b)=>a.from<b.from?-1:1);
     D.sales=[...D.sales.filter(x=>!(x.d>=P.from&&x.d<=P.to)),...res.sales]}
   if(kind==='rcpt'&&res.hasR!==false){const P=res.per,keep=[],gone=[];for(const p of meta.rp||[])(p.from<=P.to&&P.from<=p.to?gone:keep).push(p);
-    keep.push(...await keepRest('rcpt',gone,P,D._rcpt,300));
-    for(const p of gone)for(let i=0;i<p.n;i++)await del('rcpt/'+p.id+'_'+i);
+    const rest=await keepRest('rcpt',gone,P,D._rcpt,300);keep.push(...rest);
     const id=(P.from+'_'+P.to).replace(/-/g,''),c=chunk(res.data,300);for(let i=0;i<c.length;i++){prog(i,c.length);await put('rcpt/'+id+'_'+i,{rows:c[i]})}
+    toDel.push(...oldIds('rcpt',gone,rest,id,c.length));
     meta.rp=[...keep,{id,from:P.from,to:P.to,n:c.length,at:now,chk:res.chk||null}].sort((a,b)=>a.from<b.from?-1:1);
     D.rcpt=[...D._rcpt.filter(x=>!(x.d>=P.from&&x.d<=P.to)),...res.data]}
   if(kind==='rates'){const its=res.data.map(x=>({...x.it,pp:x.pp||0,pd:x.pd||''})),c=chunk(its,80);for(let i=0;i<c.length;i++){prog(i,c.length);await put('rates/r'+i,{rows:c[i]})}for(let i=c.length;i<(meta.rc||0);i++)await del('rates/r'+i);
@@ -915,8 +920,11 @@ async function publish(kind,res,prog){
       const vmeta={asOf:res.asOf,tot:sum(res.data,x=>x.v||0),gt:res.gt?.v??null,vc:vc.length};await put('stockv/meta',vmeta);D.stockv={meta:vmeta,m:vm}}
     else if(res.hasV)res.iss=[...res.iss,'Stock values are kept only when the admin uploads. Quantities are saved.'];
     D.stock={meta:sm,rows,hist}}
-  logCheck(meta,kind,res,res.file);await put('book/meta',meta);D.meta=meta;B=book();show()}
+  logCheck(meta,kind,res,res.file);await put('book/meta',meta);D.meta=meta;for(const x of toDel)await del(x).catch(()=>{});B=book();show()}
 
+const RAWD={rcpt:null,sales:null};
+function setRaw(){for(const k of['rcpt','sales']){const d=RAWD[k];if(!d)continue;const per=k==='rcpt'?D.meta.rp:D.meta.sp,ok=per&&per.length?new Set(per.map(p=>p.id)):null;
+  const r=d.filter(x=>!ok||ok.has(x.id.replace(/_\d+$/,''))).sort((a,b)=>a.id.localeCompare(b.id,undefined,{numeric:true})).flatMap(x=>x.data().rows||[]).filter(x=>!NONPARTY.test(x.p||''));if(k==='rcpt')D.rcpt=r;else D.sales=r}}
 // ---------- device-only storage (demo mode) ----------
 const LK=['stock','stockv','meta','master','outs','rcpt','sales','osnap','rates','ov','amap','visits','att','pins','log','routes','bounce','rt','week'];
 function loadLocal(){try{const j=JSON.parse(localStorage.getItem('at_demo')||'null');if(j){for(const k of LK)if(j[k]!==undefined)D[k]=j[k];B=book()}}catch(e){}}
@@ -953,8 +961,8 @@ function listen(db){
     coll('visits',d=>{D.visits=d.map(x=>({id:x.id,...x.data()}))});coll('att',d=>{D.att=d.map(x=>({id:x.id,...x.data()}))});
     T.tasks=[];T.done={};T.people={};coll('tasks',d=>{T.tasks=d.map(x=>({id:x.id,...x.data()}))});coll('tdone',d=>{T.done=Object.fromEntries(d.map(x=>[x.id,x.data()]))});
     return}
-  coll('book',d=>{const m=d.find(x=>x.id==='meta');D.meta=m?{...m.data()}:{}});
-  coll('master',d=>{D.master=rows(d)});coll('outs',d=>{D.outs=d.length?rows(d):null});coll('rcpt',d=>{D.rcpt=rows(d).filter(x=>!NONPARTY.test(x.p||''))});coll('sales',d=>{D.sales=rows(d).filter(x=>!NONPARTY.test(x.p||''))});coll('osnap',d=>{D.osnap=Object.fromEntries(d.map(x=>[x.id,x.data().m||{}]))});coll('rates',d=>{D.rates=rows(d)});coll('stockq',d=>{D.stock=stockFrom(d);D.skmap=d.find(x=>x.id==='map')?.data()||{}});if(realA())coll('stockv',d=>{const m=d.find(x=>x.id==='meta');D.stockv=m?{meta:m.data(),m:Object.assign({},...d.filter(x=>x.id[0]==='v').map(x=>x.data().m||{}))}:null});
+  coll('book',d=>{const m=d.find(x=>x.id==='meta');D.meta=m?{...m.data()}:{};setRaw()});
+  coll('master',d=>{D.master=rows(d)});coll('outs',d=>{D.outs=d.length?rows(d):null});coll('rcpt',d=>{RAWD.rcpt=d;setRaw()});coll('sales',d=>{RAWD.sales=d;setRaw()});coll('osnap',d=>{D.osnap=Object.fromEntries(d.map(x=>[x.id,x.data().m||{}]))});coll('rates',d=>{D.rates=rows(d)});coll('stockq',d=>{D.stock=stockFrom(d);D.skmap=d.find(x=>x.id==='map')?.data()||{}});if(realA())coll('stockv',d=>{const m=d.find(x=>x.id==='meta');D.stockv=m?{meta:m.data(),m:Object.assign({},...d.filter(x=>x.id[0]==='v').map(x=>x.data().m||{}))}:null});
   coll('assign',d=>{const o=d.find(x=>x.id==='ov'),a=d.find(x=>x.id==='area'),ro=d.find(x=>x.id==='routes'),wk=d.find(x=>x.id==='week');D.ov=o?{...(o.data().m||{})}:{};D.amap=a?{...(a.data().m||{})}:{};D.routes=ro?{...(ro.data().m||{})}:{};D.week=wk?{...(wk.data().m||{})}:{}});
   coll('bounce',d=>{D.bounce=d.map(x=>({id:x.id,...x.data()}))});coll('route',d=>{D.rt=d.map(x=>x.data())});
   coll('team',d=>{const m=d.find(x=>x.id==='map'),pz=d.find(x=>x.id==='pins');D.pins=pz?{...(pz.data().m||{})}:{};D.team=m?{...(m.data().m||{})}:{};});
