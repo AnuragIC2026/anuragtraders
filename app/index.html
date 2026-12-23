@@ -619,7 +619,11 @@ const curM=()=>today().slice(0,7);
 const histOf=k=>[...(STD_HIST[k]||[]),...(D.ov[k]?.h||[])].sort((a,b)=>a.m<b.m?-1:a.m>b.m?1:0);
 function histSal(k,m){let r=null;for(const e of histOf(k))if(e.m<=m)r=e;return r}
 const STD_UNTIL='2027-03-31';
-const ovOf=k=>({...(STD_OUT[k]?{s:STD_OUT[k][0],a:STD_OUT[k][1],std:1}:{}),...(EXCL.has(k)?{x:1}:{}),...(D.ov[k]||{})});
+// ledgers for replacements, out-of-warranty and damaged goods are not customers when they owe under 300 (Anurag's rule)
+const NONLEDGER=/REPLACEMENT|OUT OF WARRANTY|DAMAGE/i,JUNK_MAX=300;let OBC=null;
+function outBal(k){if(!D.outs)return 0;if(!OBC||OBC.src!==D.outs){const m=new Map();for(const o of D.outs){const kk=K(o.n);m.set(kk,(m.get(kk)||0)+(o.dr||0)-(o.cr||0))}OBC={src:D.outs,m}}return OBC.m.get(k)||0}
+const junkLedger=k=>NONLEDGER.test(k||'')&&Math.abs(outBal(k))<JUNK_MAX;
+const ovOf=k=>({...(STD_OUT[k]?{s:STD_OUT[k][0],a:STD_OUT[k][1],std:1}:{}),...(EXCL.has(k)||junkLedger(k)?{x:1}:{}),...(D.ov[k]||{})});
 function book(){
   const ov=D.ov,m=new Map(),alias={};
   for(const[k,o]of Object.entries(ov))if(o.alias)alias[k]=K(o.alias);
@@ -680,15 +684,16 @@ function pVch(wb,sheet){const r=rowsOf(wb,sheet||wb.SheetNames[0]),per=period(r)
   r.slice(hi+1).forEach((x,ix)=>{if(K(x[0])==='TOTAL:'){ftot=num(x[cCr]);return}
     // Tally prints the date only on the first voucher of each day; a date cell that is filled but unreadable must not borrow the day before
     if(x[cT]&&x[cD]!=null&&String(x[cD]).trim()&&!ser(x[cD])&&badD.length<20)badD.push(String(x[cD]).trim()+' (row '+(hi+ix+2)+')');
-    if(x[cT]){const vt=String(x[cT]).trim();cur={d:ser(x[cD])||cur?.d,no:String(x[cN]??''),vt,lines:[],acct:[],dl:[],dr:0};if(/RECEIPT|RCPT/i.test(vt))L.push(cur);else if(/CREDIT NOTE|RETURN/i.test(vt)&&!/PURCHASE/i.test(vt)){cur.cn=1;SV.push(cur)}else if(/SALE|INVOICE/i.test(vt)&&!/ORDER|QUOTATION|PURCHASE/i.test(vt))SV.push(cur);else{other[vt]=(other[vt]||0)+1;cur=null}}
+    if(x[cT]){const vt=String(x[cT]).trim();cur={d:ser(x[cD])||cur?.d,no:String(x[cN]??''),vt,first:String(x[cP]??'').trim(),lines:[],acct:[],dl:[],dr:0};if(/RECEIPT|RCPT/i.test(vt))L.push(cur);else if(/CREDIT NOTE|RETURN/i.test(vt)&&!/PURCHASE/i.test(vt)){cur.cn=1;SV.push(cur)}else if(/SALE|INVOICE/i.test(vt)&&!/ORDER|QUOTATION|PURCHASE/i.test(vt))SV.push(cur);else{other[vt]=(other[vt]||0)+1;cur=null}}
     if(!cur||!x[cP])return;if(num(x[cCr]))cur.lines.push({p:String(x[cP]).trim(),a:num(x[cCr]),rw:hi+ix+2});if(num(x[cDr])){cur.acct.push(String(x[cP]).trim());cur.dl.push({p:String(x[cP]).trim(),a:num(x[cDr])});cur.dr+=num(x[cDr])}});
-  const sales=[],noParty=[];for(const v of SV){const l=(v.cn?v.lines:v.dl).find(z=>!NONPARTY.test(z.p));if(!l){if(v.d)noParty.push(v.no);continue}if(v.d)sales.push({d:v.d,no:v.no,p:l.p,a:v.cn?-l.a:l.a})}
+  const sales=[],noParty=[],zeroV=[];for(const v of SV){const l=(v.cn?v.lines:v.dl).find(z=>!NONPARTY.test(z.p));if(!l){if(v.d)(v.first&&!NONPARTY.test(v.first)?zeroV:noParty).push(v.no);continue}if(v.d)sales.push({d:v.d,no:v.no,p:l.p,a:v.cn?-l.a:l.a})}
   const rv=L.filter(v=>v.lines.length);
   const out=[];for(const v of L)for(const l of v.lines)if(!NONPARTY.test(l.p))out.push({d:v.d,no:v.no,p:l.p,a:l.a,ac:(v.acct[0]||'').replace(/:.*$/,'').trim(),rw:l.rw});
   const unb=L.filter(v=>Math.abs(sum(v.lines,l=>l.a)-v.dr)>1);
   if(!out.length&&!sales.length)throw new Error(Object.keys(other).length?'This Day Book has no Receipt or Sales vouchers.':'No receipt or sales lines found.');const t=sum(out,o=>o.a),iss=[],oth=Object.entries(other),full=oth.length>0||sales.length>0;
   if(sales.length){const inv=sales.filter(x=>x.a>0),cn=sales.filter(x=>x.a<0);iss.push(`Sales read: ${inv.length} invoices, ${rs(sum(inv,x=>x.a))}${cn.length?`; ${cn.length} credit notes, ${rs(-sum(cn,x=>x.a))}, taken off sales`:''}.`)}
-  if(noParty.length)iss.push(`${noParty.length} bill${noParty.length>1?'s have':' has'} no party line, only a round off line, so ${noParty.length>1?'they were':'it was'} left out (no. ${noParty.slice(0,8).join(', ')}). Check ${noParty.length>1?'these':'it'} in Tally.`);
+  if(zeroV.length)iss.push(`${zeroV.length} zero-value bill${zeroV.length>1?'s':''} left out (replacements and similar, no amount in Tally): no. ${zeroV.slice(0,6).join(', ')}${zeroV.length>6?' and more':''}.`);
+  if(noParty.length)iss.push(`${noParty.length} bill${noParty.length>1?'s have':' has'} no party name at all, so ${noParty.length>1?'they were':'it was'} left out (no. ${noParty.slice(0,8).join(', ')}). Check ${noParty.length>1?'these':'it'} in Tally.`);
   if(!out.length)iss.push('No Receipt vouchers in this file. Saved receipts are left as they are.');
   if(oth.length)iss.push(`Left out: ${oth.map(([k,v])=>v+' '+k).join(', ')}.`);
   if(unb.length)iss.push(`${unb.length} voucher${unb.length>1?'s':''} where party credits do not equal the bank or cash debit (no. ${unb.slice(0,5).map(v=>v.no).join(', ')}). Check these in Tally.`);else iss.push(`Every voucher balances: party credits equal the bank or cash debits.`);
@@ -709,7 +714,7 @@ function pRcpt(wb){const S=vchSheets(wb),ok=S.filter(x=>x.res?.hasR).sort((a,b)=
 function pSales(wb){const S=vchSheets(wb),ok=S.filter(x=>x.res?.hasS).sort((a,b)=>b.res.sales.length-a.res.sales.length);
   if(!ok.length){if(S.some(x=>x.res?.hasR))throw new Error('This file has receipts but no Sales vouchers. Use the Receipts slot for it.');throw new Error(S.find(x=>x.err)?.err||'This does not look like a Sales Register or Day Book (no Vch Type column).')}
   const r=ok[0].res,inv=r.sales.filter(x=>x.a>0),cn=r.sales.filter(x=>x.a<0),ds=r.sales.map(o=>o.d).filter(Boolean).sort();
-  const iss=r.iss.filter(t=>/^Sales read:|^Check:|no party line/.test(t)),noD=r.sales.filter(x=>!x.d).length;
+  const iss=r.iss.filter(t=>/^Sales read:|^Check:|no party name|zero-value bill/.test(t)),noD=r.sales.filter(x=>!x.d).length;
   return{data:[],sales:r.sales,hasR:false,hasS:true,chk:null,per:r.per?.from?r.per:{from:ds[0],to:ds[ds.length-1],label:''},iss,
     sum:`${inv.length} sales invoices, ${rs(sum(inv,x=>x.a))}${cn.length?`, ${cn.length} credit notes ${rs(-sum(cn,x=>x.a))}`:''}${(r.per||ds.length)?`, ${dshowY(r.per?.from||ds[0])} to ${dshowY(r.per?.to||ds[ds.length-1])}`:''}${S.length>1?` (sheet "${ok[0].n}")`:''}`}}
 // ---------- Tally Stock Summary ----------
@@ -2468,7 +2473,7 @@ const subBadge=k=>`${k==='new'&&unmatched().length?` (${unmatched().length})`:''
 function setup(){const sb=setupSubs();if(st.sub==='backup'&&!(realA()&&SBON&&!st.view&&!st.viewM))st.sub='up';if(!A()&&(st.sub==='team'||st.sub==='log'||st.sub==='new'||st.sub==='tgt'||st.sub==='stk'))st.sub='up';
   return`<div class="chips" style="margin-bottom:16px">${sb.map(([k,n])=>`<button data-sub="${k}" aria-pressed="${k===st.sub}">${n}${subBadge(k)}</button>`).join('')}</div>`+({up:sUp,new:sNew,area:sArea,routes:sRoutes,bounce:sBounce,team:SBON?sStaff:sTeam,log:SBON?sAct:sLog,backup:sBackup,tgt:sTargets,stk:sStuck})[st.sub]()}
 // upload messages are sorted into three kinds so problems stand out
-const ISS_OK=/^(Sales read|Every voucher balances)/,ISS_INFO=/^(Left out|No Receipt vouchers in this file|Tally's Total row shows .*several parties)|contractors: phone only|only a credit balance|have no real area|different salesman in the app|negative stock|have no cash price|appears twice\. The first row is used|had no prices and/;
+const ISS_OK=/^(Sales read|Every voucher balances)/,ISS_INFO=/zero-value bill|no party line, only a round off line|^(Left out|No Receipt vouchers in this file|Tally's Total row shows .*several parties)|contractors: phone only|only a credit balance|have no real area|different salesman in the app|negative stock|have no cash price|appears twice\. The first row is used|had no prices and/;
 const issKind=t=>ISS_OK.test(t)?'ok':ISS_INFO.test(t)?'info':'warn';
 function upNote(kind,title,items,hint){const ico={err:'alert',warn:'alert',ok:'shield'}[kind];return`<div class="unote un-${kind}" role="${kind==='err'?'alert':'status'}"><div class="unh">${ic(ico,{err:'red',warn:'amber',ok:'green'}[kind])}<b>${title}</b></div>${items.length?`<ul>${items.map(i=>`<li>${esc(i)}</li>`).join('')}</ul>`:''}${hint?`<p class="unhint">${hint}</p>`:''}</div>`}
 function upResult(u){if(!u)return'';if(u.err)return upNote('err','Error: this file was not saved',[u.err],'Fix the file in Tally or pick the right file, then choose it again.');if(!u.res)return'';
