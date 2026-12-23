@@ -664,6 +664,8 @@ function pOuts(wb){const r=rowsOf(wb,wb.SheetNames[0]),per=period(r);let start=r
   if(excl.length)iss.push(`Left out as instructed: ${excl.map(o=>o.n+' '+rs(o.dr)).join(', ')}.`);
   const adv=out.filter(o=>o.cr>0&&!o.dr).length;if(adv)iss.push(`${adv} parties have only a credit balance (${rs(cr)}). OUTS takes the debit column only, so they show 0, marked Advance.`);
   return{data:out,asOf:per?.to||null,grp,gt,excl,dup,iss,block,sum:`${out.length} parties, OUTS ${rs(dr)}${per?`, as of ${dshow(per.to)}`:''}`}}
+// ledgers that are never a party: round off lines in sales and receipt vouchers
+const NONPARTY=/^(round(ing)?[\s-]*off|rounded off|round off a\/?c)\b/i;
 function pVch(wb,sheet){const r=rowsOf(wb,sheet||wb.SheetNames[0]),per=period(r);const hi=r.findIndex(x=>x.some(c=>K(c)==='VCH TYPE'));if(hi<0)throw new Error('This does not look like a Day Book or Receipt Register (no Vch Type column).');
   const h=r[hi].map(K),cD=h.indexOf('DATE'),cP=h.indexOf('PARTICULARS'),cT=h.indexOf('VCH TYPE'),cN=h.indexOf('VCH NO.'),cDr=h.indexOf('DEBIT'),cCr=h.indexOf('CREDIT');
   const L=[],SV=[],other={},badD=[];let cur=null,ftot=null;
@@ -672,12 +674,13 @@ function pVch(wb,sheet){const r=rowsOf(wb,sheet||wb.SheetNames[0]),per=period(r)
     if(x[cT]&&x[cD]!=null&&String(x[cD]).trim()&&!ser(x[cD])&&badD.length<20)badD.push(String(x[cD]).trim()+' (row '+(hi+ix+2)+')');
     if(x[cT]){const vt=String(x[cT]).trim();cur={d:ser(x[cD])||cur?.d,no:String(x[cN]??''),vt,lines:[],acct:[],dl:[],dr:0};if(/RECEIPT|RCPT/i.test(vt))L.push(cur);else if(/CREDIT NOTE|RETURN/i.test(vt)&&!/PURCHASE/i.test(vt)){cur.cn=1;SV.push(cur)}else if(/SALE|INVOICE/i.test(vt)&&!/ORDER|QUOTATION|PURCHASE/i.test(vt))SV.push(cur);else{other[vt]=(other[vt]||0)+1;cur=null}}
     if(!cur||!x[cP])return;if(num(x[cCr]))cur.lines.push({p:String(x[cP]).trim(),a:num(x[cCr]),rw:hi+ix+2});if(num(x[cDr])){cur.acct.push(String(x[cP]).trim());cur.dl.push({p:String(x[cP]).trim(),a:num(x[cDr])});cur.dr+=num(x[cDr])}});
-  const sales=[];for(const v of SV){const l=v.cn?v.lines[0]:v.dl[0];if(l&&v.d)sales.push({d:v.d,no:v.no,p:l.p,a:v.cn?-l.a:l.a})}
+  const sales=[],noParty=[];for(const v of SV){const l=(v.cn?v.lines:v.dl).find(z=>!NONPARTY.test(z.p));if(!l){if(v.d)noParty.push(v.no);continue}if(v.d)sales.push({d:v.d,no:v.no,p:l.p,a:v.cn?-l.a:l.a})}
   const rv=L.filter(v=>v.lines.length);
-  const out=[];for(const v of L)for(const l of v.lines)out.push({d:v.d,no:v.no,p:l.p,a:l.a,ac:(v.acct[0]||'').replace(/:.*$/,'').trim(),rw:l.rw});
+  const out=[];for(const v of L)for(const l of v.lines)if(!NONPARTY.test(l.p))out.push({d:v.d,no:v.no,p:l.p,a:l.a,ac:(v.acct[0]||'').replace(/:.*$/,'').trim(),rw:l.rw});
   const unb=L.filter(v=>Math.abs(sum(v.lines,l=>l.a)-v.dr)>1);
   if(!out.length&&!sales.length)throw new Error(Object.keys(other).length?'This Day Book has no Receipt or Sales vouchers.':'No receipt or sales lines found.');const t=sum(out,o=>o.a),iss=[],oth=Object.entries(other),full=oth.length>0||sales.length>0;
   if(sales.length){const inv=sales.filter(x=>x.a>0),cn=sales.filter(x=>x.a<0);iss.push(`Sales read: ${inv.length} invoices, ${rs(sum(inv,x=>x.a))}${cn.length?`; ${cn.length} credit notes, ${rs(-sum(cn,x=>x.a))}, taken off sales`:''}.`)}
+  if(noParty.length)iss.push(`${noParty.length} bill${noParty.length>1?'s have':' has'} no party line, only a round off line, so ${noParty.length>1?'they were':'it was'} left out (no. ${noParty.slice(0,8).join(', ')}). Check ${noParty.length>1?'these':'it'} in Tally.`);
   if(!out.length)iss.push('No Receipt vouchers in this file. Saved receipts are left as they are.');
   if(oth.length)iss.push(`Left out: ${oth.map(([k,v])=>v+' '+k).join(', ')}.`);
   if(unb.length)iss.push(`${unb.length} voucher${unb.length>1?'s':''} where party credits do not equal the bank or cash debit (no. ${unb.slice(0,5).map(v=>v.no).join(', ')}). Check these in Tally.`);else iss.push(`Every voucher balances: party credits equal the bank or cash debits.`);
@@ -698,7 +701,7 @@ function pRcpt(wb){const S=vchSheets(wb),ok=S.filter(x=>x.res?.hasR).sort((a,b)=
 function pSales(wb){const S=vchSheets(wb),ok=S.filter(x=>x.res?.hasS).sort((a,b)=>b.res.sales.length-a.res.sales.length);
   if(!ok.length){if(S.some(x=>x.res?.hasR))throw new Error('This file has receipts but no Sales vouchers. Use the Receipts slot for it.');throw new Error(S.find(x=>x.err)?.err||'This does not look like a Sales Register or Day Book (no Vch Type column).')}
   const r=ok[0].res,inv=r.sales.filter(x=>x.a>0),cn=r.sales.filter(x=>x.a<0),ds=r.sales.map(o=>o.d).filter(Boolean).sort();
-  const iss=r.iss.filter(t=>/^Sales read:|^Check:/.test(t)),noD=r.sales.filter(x=>!x.d).length;
+  const iss=r.iss.filter(t=>/^Sales read:|^Check:|no party line/.test(t)),noD=r.sales.filter(x=>!x.d).length;
   return{data:[],sales:r.sales,hasR:false,hasS:true,chk:null,per:r.per?.from?r.per:{from:ds[0],to:ds[ds.length-1],label:''},iss,
     sum:`${inv.length} sales invoices, ${rs(sum(inv,x=>x.a))}${cn.length?`, ${cn.length} credit notes ${rs(-sum(cn,x=>x.a))}`:''}${(r.per||ds.length)?`, ${dshowY(r.per?.from||ds[0])} to ${dshowY(r.per?.to||ds[ds.length-1])}`:''}${S.length>1?` (sheet "${ok[0].n}")`:''}`}}
 // ---------- Tally Stock Summary ----------
@@ -924,13 +927,13 @@ function listen(db){
     const part=k=>Object.keys(P).filter(id=>P[id].k===k).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true})).flatMap(id=>P[id].rows||[]);
     coll('sv',d=>{for(const k in P)delete P[k];for(const x of d)P[x.id]=x.data();const m=Object.values(P).find(x=>x.k==='meta')||{};
       setStd(m.std||{});D.meta=m.meta||{};D.ov=m.ov||{};D.amap=m.amap||{};D.week=m.week||{};D.routes=m.routes||{};T.cal={off:{},on:{},...(m.cal||{})};T.targets=m.targets||{};
-      D.master=part('master');D.outs=m.hasOuts?part('outs'):null;D.rcpt=part('rcpt');D.sales=part('sales');D.osnap=(Object.values(P).find(x=>x.k==='osnap')||{}).m||{}});
+      D.master=part('master');D.outs=m.hasOuts?part('outs'):null;D.rcpt=part('rcpt').filter(x=>!NONPARTY.test(x.p||''));D.sales=part('sales').filter(x=>!NONPARTY.test(x.p||''));D.osnap=(Object.values(P).find(x=>x.k==='osnap')||{}).m||{}});
     coll('rates',d=>{D.rates=rows(d)});coll('stockq',d=>{D.stock=stockFrom(d);D.skmap=d.find(x=>x.id==='map')?.data()||{}});coll('bounce',d=>{D.bounce=d.map(x=>({id:x.id,...x.data()}))});coll('route',d=>{D.rt=d.map(x=>x.data())});
     coll('visits',d=>{D.visits=d.map(x=>({id:x.id,...x.data()}))});coll('att',d=>{D.att=d.map(x=>({id:x.id,...x.data()}))});
     T.tasks=[];T.done={};T.people={};coll('tasks',d=>{T.tasks=d.map(x=>({id:x.id,...x.data()}))});coll('tdone',d=>{T.done=Object.fromEntries(d.map(x=>[x.id,x.data()]))});
     return}
   coll('book',d=>{const m=d.find(x=>x.id==='meta');D.meta=m?{...m.data()}:{}});
-  coll('master',d=>{D.master=rows(d)});coll('outs',d=>{D.outs=d.length?rows(d):null});coll('rcpt',d=>{D.rcpt=rows(d)});coll('sales',d=>{D.sales=rows(d)});coll('osnap',d=>{D.osnap=Object.fromEntries(d.map(x=>[x.id,x.data().m||{}]))});coll('rates',d=>{D.rates=rows(d)});coll('stockq',d=>{D.stock=stockFrom(d);D.skmap=d.find(x=>x.id==='map')?.data()||{}});if(realA())coll('stockv',d=>{const m=d.find(x=>x.id==='meta');D.stockv=m?{meta:m.data(),m:Object.assign({},...d.filter(x=>x.id[0]==='v').map(x=>x.data().m||{}))}:null});
+  coll('master',d=>{D.master=rows(d)});coll('outs',d=>{D.outs=d.length?rows(d):null});coll('rcpt',d=>{D.rcpt=rows(d).filter(x=>!NONPARTY.test(x.p||''))});coll('sales',d=>{D.sales=rows(d).filter(x=>!NONPARTY.test(x.p||''))});coll('osnap',d=>{D.osnap=Object.fromEntries(d.map(x=>[x.id,x.data().m||{}]))});coll('rates',d=>{D.rates=rows(d)});coll('stockq',d=>{D.stock=stockFrom(d);D.skmap=d.find(x=>x.id==='map')?.data()||{}});if(realA())coll('stockv',d=>{const m=d.find(x=>x.id==='meta');D.stockv=m?{meta:m.data(),m:Object.assign({},...d.filter(x=>x.id[0]==='v').map(x=>x.data().m||{}))}:null});
   coll('assign',d=>{const o=d.find(x=>x.id==='ov'),a=d.find(x=>x.id==='area'),ro=d.find(x=>x.id==='routes'),wk=d.find(x=>x.id==='week');D.ov=o?{...(o.data().m||{})}:{};D.amap=a?{...(a.data().m||{})}:{};D.routes=ro?{...(ro.data().m||{})}:{};D.week=wk?{...(wk.data().m||{})}:{}});
   coll('bounce',d=>{D.bounce=d.map(x=>({id:x.id,...x.data()}))});coll('route',d=>{D.rt=d.map(x=>x.data())});
   coll('team',d=>{const m=d.find(x=>x.id==='map'),pz=d.find(x=>x.id==='pins');D.pins=pz?{...(pz.data().m||{})}:{};D.team=m?{...(m.data().m||{})}:{};});
