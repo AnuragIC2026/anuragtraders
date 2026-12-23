@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-x5UELAhooLh1rwoAc7aHYeTz3ddHh4gjVk2JHgOnez4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://jvbbjdocflfpeylpjmyg.supabase.co wss://jvbbjdocflfpeylpjmyg.supabase.co; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-BlphW7aQGlCYUSKxdlx6BlEj9F+sAWWCz7ilZBpqXK0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://jvbbjdocflfpeylpjmyg.supabase.co wss://jvbbjdocflfpeylpjmyg.supabase.co; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
 <meta name="referrer" content="no-referrer">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#004c86">
@@ -124,7 +124,27 @@ main{padding:24px 28px 48px;max-width:1240px}
 .nph{margin:18px 0 8px;font-size:15px;display:flex;align-items:center;gap:8px}
 /* month to date tiles in the blue box: green good, yellow ok, red low */
 .dhero{padding:4px 16px 14px;margin:0 0 16px}.dhero .mtd{margin-top:10px}
-.mtd{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 4px}button.mtb{font:inherit;text-align:left;border:0;cursor:pointer;width:100%;display:block;-webkit-tap-highlight-color:transparent}button.mtb:active{transform:scale(.99)}button.mtb:focus-visible{outline:3px solid #fff;outline-offset:2px}.mtgo{display:inline-flex;gap:4px;align-items:center;margin-top:8px;font-size:12.5px;font-weight:800;text-decoration:underline;text-underline-offset:3px}.mtd.mtd3{grid-template-columns:repeat(3,minmax(0,1fr))}@media(max-width:620px){.mtd.mtd3{grid-template-columns:1fr 1fr}.mtd3 .mt:nth-child(3){grid-column:1/-1}}.mt{border-radius:14px;padding:12px 14px;min-width:0}.mt .ml{display:block;font-size:12.5px;font-weight:700;opacity:.9}.mt b{display:block;font-size:24px;font-weight:800;line-height:1.15;margin:2px 0}.mt small{display:block;font-size:11.5px;line-height:1.35}.mt small i{font-style:normal;font-weight:800}
+.kp{font:inherit;text-align:left;border:0;cursor:pointer;width:100%;display:flex;flex-direction:column;gap:4px;min-width:0;padding:14px 15px 12px;border-radius:16px;background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08),0 6px 18px rgba(0,30,80,.14);-webkit-tap-highlight-color:transparent;position:relative;overflow:hidden}
+.kp::before{content:'';position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--kc)}
+.kp:active{transform:scale(.99)}.kp:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.kp-g{--kc:#16a34a;--kcs:color-mix(in srgb,#16a34a 14%,transparent);--kct:#15803d}.kp-y{--kc:#d97706;--kcs:color-mix(in srgb,#d97706 15%,transparent);--kct:#b45309}.kp-r{--kc:#dc2626;--kcs:color-mix(in srgb,#dc2626 13%,transparent);--kct:#b91c1c}.kp-n{--kc:#94a3b8;--kcs:color-mix(in srgb,#94a3b8 18%,transparent);--kct:var(--mute)}
+@media (prefers-color-scheme:dark){.kp-g{--kct:#4ade80}.kp-y{--kct:#fbbf24}.kp-r{--kct:#f87171}}
+:root[data-theme=dark] .kp-g{--kct:#4ade80}:root[data-theme=dark] .kp-y{--kct:#fbbf24}:root[data-theme=dark] .kp-r{--kct:#f87171}
+.kph{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;justify-content:space-between}
+.kpl{font-size:12.5px;font-weight:700;color:var(--mute)}
+.kpc{font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;background:var(--kcs);color:var(--kct);white-space:nowrap}
+.kpv{font-size:26px;font-weight:800;line-height:1.1;letter-spacing:-.01em;margin-top:2px}
+.kpt{font-size:12.5px;color:var(--mute)}.kpt b{color:var(--kct)}
+.kpb{position:relative;display:block;height:8px;border-radius:999px;background:color-mix(in srgb,var(--mute) 22%,transparent);margin:6px 0 4px}
+.kpb i{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:var(--kc)}
+.kpb em{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;border-radius:2px;background:var(--ink)}
+.kpn{font-size:12px;line-height:1.35;color:var(--ink)}.kpn .kbad{color:var(--kct);font-weight:800}.kpn .kgood{color:#15803d;font-weight:800}
+@media (prefers-color-scheme:dark){.kpn .kgood{color:#4ade80}}:root[data-theme=dark] .kpn .kgood{color:#4ade80}
+.kp-r .kpn .kbad{color:#b91c1c}
+.kpgo{margin-top:auto;padding-top:6px;font-size:12.5px;font-weight:800;color:var(--brandtx,var(--brand));display:inline-flex;gap:4px;align-items:center}
+.kpk{margin:8px 2px 0;font-size:11.5px;color:rgba(255,255,255,.88);display:flex;align-items:center;gap:6px}.kpk em{display:inline-block;width:2px;height:12px;background:#fff;border-radius:2px}
+@media(max-width:620px){.kp{padding:12px 12px 10px}.kpv{font-size:22px}.kpl{font-size:12px}}
+.mtd{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 4px}button.mtb{font:inherit;text-align:left;border:0;cursor:pointer;width:100%;display:block;-webkit-tap-highlight-color:transparent}button.mtb:active{transform:scale(.99)}button.mtb:focus-visible{outline:3px solid #fff;outline-offset:2px}.mtgo{display:inline-flex;gap:4px;align-items:center;margin-top:8px;font-size:12.5px;font-weight:800;text-decoration:underline;text-underline-offset:3px}.mtd.mtd3{grid-template-columns:repeat(3,minmax(0,1fr))}@media(max-width:620px){.mtd.mtd3{grid-template-columns:1fr 1fr}.mtd3>:nth-child(3){grid-column:1/-1}}.mt{border-radius:14px;padding:12px 14px;min-width:0}.mt .ml{display:block;font-size:12.5px;font-weight:700;opacity:.9}.mt b{display:block;font-size:24px;font-weight:800;line-height:1.15;margin:2px 0}.mt small{display:block;font-size:11.5px;line-height:1.35}.mt small i{font-style:normal;font-weight:800}
 .mt.m-g{background:#bbf7d0;color:#14532d}.mt.m-y{background:#fef08a;color:#713f12}.mt.m-r{background:#fecaca;color:#7f1d1d}.mt.m-n{background:rgba(255,255,255,.16);color:#fff}
 .plink{all:unset;cursor:pointer;color:inherit;font:inherit;display:inline-flex;align-items:baseline;gap:6px;text-decoration:underline;text-decoration-color:color-mix(in srgb,currentColor 30%,transparent);text-underline-offset:3px}.plink span{opacity:.5;font-weight:700}.plink:focus-visible{outline:2px solid var(--brand);outline-offset:2px;border-radius:4px}
 .grp{display:flex;justify-content:space-between;gap:10px;padding:18px 4px 8px;font-size:13px;font-weight:600;color:var(--mute)}
@@ -1270,15 +1290,23 @@ function sStuck(){if(!A()||st.view)return'<p class="empty neg">Only the admin ca
 // month to date in the blue box: collected and sales, coloured against the target pace, or (no target) the same days of the same month last year
 function mtdBox(x){const H=hist(),R_=H.R,m=R_.slice(0,7),[pf,pt]=mwin(R_,12),f0=m+'-01';
   const add=(mp,from,to)=>{let t_=0;const lists=x?[mp.get(x)||[]]:[...mp.values()];for(const l of lists)for(const[d,a]of l)if(d>=from&&d<=to)t_+=a;return t_};
-  const wd=workDays(m),done=wd.filter(d=>d<=R_).length,frac=wd.length?done/wd.length:0,tg=T.targets[m]||{},tgt=k=>x?(+tg[x]?.[k]||0):teamT(tg,k);
-  const one=(lab,kind,mpCur)=>{const v=add(mpCur,f0,R_),T_=tgt(kind),prev=add(mpCur,pf,pt),cov=kind==='r'?H.rc:H.sc;let bench=0,note='';
-    if(T_>0){bench=T_*frac;note=`Target ${cr(T_)} · by today ${cr(bench)}`}else if(prev>0&&cov&&cov<=pf){bench=prev;note=`${new Date(pf+'T00:00').toLocaleDateString('en-IN',{month:'short',year:'numeric'})}, same days: ${cr(prev)}`}else note='No target, and no data from last year';
-    const r_=bench>0?v/bench:null,c=r_==null?'n':r_>=0.9?'g':r_>=0.6?'y':'r',word={g:'Good',y:'OK',r:'Low',n:''}[c];
-    return`<button class="mt mtb m-${c}" data-${kind==='r'?'rcgo':'sald'}="1" aria-label="${lab}, see details"><span class="ml">${lab}</span><b>${cr(v)}</b><small>${word?`<i>${word}${r_!=null?' · '+Math.round(r_*100)+'%':''}</i> `:''}${note}</small><span class="mtgo">See details<span aria-hidden="true">›</span></span></button>`};
-  const mn=new Date(f0+'T00:00').toLocaleDateString('en-IN',{month:'long'}),SL=stkList(x),KT=tgt('k');
-  const stk=()=>{if(!SL.length&&!(KT>0))return'';const v=stkPaid(x,f0,R_),bench=KT*frac,r_=KT>0&&bench>0?v/bench:null,c=r_==null?'n':r_>=0.9?'g':r_>=0.6?'y':'r',word={g:'Good',y:'OK',r:'Low',n:''}[c];
-    return`<button class="mt mtb m-${c}" data-stkd="1" aria-label="Stuck money details"><span class="ml">Stuck money in ${mn}</span><b>${cr(v)}</b><small>${word?`<i>${word} · ${Math.round(r_*100)}%</i> `:''}${KT>0?`Target ${cr(KT)} · by today ${cr(bench)}`:'No target set'} · ${SL.length} part${SL.length===1?'y':'ies'} owe ${cr(sum(SL,p=>Math.max(0,p.net)))}</small><span class="mtgo">See details<span aria-hidden="true">›</span></span></button>`};
-  const k3=stk();return`<div class="mtd${k3?' mtd3':''}">${one('Collected in '+mn,'r',x?H.rs:H.r)}${one('Sales in '+mn,'s',x?H.ss:H.s)}${k3}</div>`}
+  const wd=workDays(m),done=wd.filter(d=>d<=R_).length,left=wd.length-done,frac=wd.length?done/wd.length:0,tg=T.targets[m]||{},tgt=k=>x?(+tg[x]?.[k]||0):teamT(tg,k);
+  const mn=new Date(f0+'T00:00').toLocaleDateString('en-IN',{month:'long'}),lyN=new Date(pf+'T00:00').toLocaleDateString('en-IN',{month:'short',year:'numeric'});
+  // one box: what is done, are we on pace, what is still needed per day
+  const kp=(lab,attr,v,T_,prev,extra)=>{const bench=T_>0?T_*frac:prev;const r_=bench>0?v/bench:null,c=T_>0&&v>=T_?'g':r_==null?'n':r_>=0.9?'g':r_>=0.6?'y':'r';
+    const word=T_>0&&v>=T_?'Target reached':{g:'On pace',y:'A bit behind',r:'Far behind',n:'No target'}[c],pc=T_>0?Math.round(v/T_*100):null,mk=T_>0?Math.min(100,frac*100):null;
+    const gap=bench-v,need=T_>0&&left>0&&T_>v?(T_-v)/left:0;
+    let l1='',l2='',sub='';
+    if(T_>0){sub=`of ${cr(T_)} target`;l1=v>=T_?`Done. ${cr(v-T_)} above target`:left===0?'':gap>0?`<span class="kbad">${cr(gap)} behind</span> today's pace`:`<span class="kgood">${cr(-gap)} ahead</span> of today's pace`;l2=v<T_?(left>0?`Need ${cr(need)} a day · ${left} working day${left>1?'s':''} left`:`Short by ${cr(T_-v)}`):''}
+    else if(prev>0){const d=Math.round((v/prev-1)*100);sub=`${lyN}, same days: ${cr(prev)}`;l1=`<span class="${d>=0?'kgood':'kbad'}">${d>=0?'▲':'▼'} ${Math.abs(d)}%</span> vs last year`;l2='No target set'}
+    else{sub='No target set';l1=''}
+    return`<button class="kp kp-${c}" ${attr} aria-label="${esc(lab)}: ${esc(cr(v))}${pc!=null?', '+pc+'% of target':''}. See details"><span class="kph"><span class="kpl">${lab}</span><span class="kpc">${word}</span></span><b class="kpv">${cr(v)}</b><span class="kpt">${sub}${pc!=null?` · <b>${pc}%</b>`:''}</span>${T_>0?`<span class="kpb" aria-hidden="true"><i style="width:${Math.min(100,pc)}%"></i><em style="left:${mk}%"></em></span>`:''}${l1?`<span class="kpn">${l1}</span>`:''}${l2?`<span class="kpn">${l2}</span>`:''}${extra?`<span class="kpn">${extra}</span>`:''}<span class="kpgo">See details<span aria-hidden="true">›</span></span></button>`};
+  const cov=(k)=>k==='r'?H.rc:H.sc,ly=(mp,k)=>{const pv=add(mp,pf,pt);return pv>0&&cov(k)&&cov(k)<=pf?pv:0};
+  const rM=x?H.rs:H.r,sM=x?H.ss:H.s,SL=stkList(x),KT=tgt('k');
+  const b1=kp('Collected in '+mn,'data-rcgo="1"',add(rM,f0,R_),tgt('r'),ly(rM,'r'));
+  const b2=kp('Sales in '+mn,'data-sald="1"',add(sM,f0,R_),tgt('s'),ly(sM,'s'));
+  const b3=SL.length||KT>0?kp('Stuck money in '+mn,'data-stkd="1"',stkPaid(x,f0,R_),KT,0,`${SL.length} stuck part${SL.length===1?'y':'ies'} owe ${cr(sum(SL,p=>Math.max(0,p.net)))}`):'';
+  return`<div class="mtd${b3?' mtd3':''}">${b1}${b2}${b3}</div>${tgt('r')>0||tgt('s')>0||KT>0?`<p class="kpk"><em></em> on the bar is where you should be by today (${done} of ${wd.length} working days gone)</p>`:''}`}
 function tBack(){const y=st.tback?.y||0,tb=st.tback?.tab||'today';st.tback=null;st.tab=tb;show();requestAnimationFrame(()=>scrollTo(0,y))}
 function detBack(){const y=st.detY||0;st.det=null;st.tab=st.detTab||'today';show();requestAnimationFrame(()=>scrollTo(0,y))}
 function stkDetail(x){const t=today(),m=t.slice(0,7),f0=m+'-01',H=hist(),R_=H.R<t?H.R:t,L=stkList(x).sort((a,b)=>b.net-a.net),tg=T.targets[m]||{},ss=x?[x]:salesmen();
