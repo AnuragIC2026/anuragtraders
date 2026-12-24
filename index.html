@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-bSA2cgBxmovg4Xsaxjx4k+sR99IsTzzjGCsmJ2xFhcc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://jvbbjdocflfpeylpjmyg.supabase.co wss://jvbbjdocflfpeylpjmyg.supabase.co; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-rtTx2JlK0JZP24oJw+oSUY3VmUjq4+PDDkLiIxa6AVc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://jvbbjdocflfpeylpjmyg.supabase.co wss://jvbbjdocflfpeylpjmyg.supabase.co; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
 <meta name="referrer" content="no-referrer">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#004c86">
@@ -2868,7 +2868,15 @@ document.addEventListener('keydown',e=>{if(SBON||sess||!lg.u)return;if(/^[0-9]$/
 document.addEventListener('pointermove',e=>{const t=e.target.closest?.('[data-tip]'),tp=$('tip');if(!t){tp.textContent='';return}tp.textContent=t.dataset.tip;const w=tp.offsetWidth,x=Math.min(innerWidth-w-8,e.clientX+12);tp.style.left=Math.max(8,x)+'px';tp.style.top=(e.clientY-tp.offsetHeight-12)+'px'});
 document.addEventListener('pointerleave',()=>{$('tip').textContent=''});
 // ---------- events ----------
-async function saveMap(path,m,local){if(!st.local&&!D.sample)await st.db.doc(path).set({m});local();B=book();show()}
+// Save the party mapping safely: re-read the latest copy from the database and change only the parties this
+// screen edited. A tab or phone holding an older copy can no longer wipe mappings saved from another device.
+const sameV=(a,b)=>a===b||JSON.stringify(a)===JSON.stringify(b);
+async function saveMap(path,m,local){const before=D.ov||{};let out=m;
+  if(!st.local&&!D.sample){const i=path.indexOf('/'),n=path.slice(0,i),id=path.slice(i+1),ch=[...new Set([...Object.keys(before),...Object.keys(m)])].filter(k=>!sameV(before[k],m[k]));
+    if(!ch.length){local();B=book();show();return}
+    const fresh=(await st.db.get(n,id))?.m;if(fresh&&typeof fresh==='object'){out={...fresh};for(const k of ch){if(m[k]===undefined)delete out[k];else out[k]=m[k]}}
+    await st.db.doc(path).set({m:out})}
+  local();if(out!==m)D.ov=out;B=book();show()}
 document.addEventListener('change',e=>{const t=e.target;
   if(t.dataset?.tgs!=null||t.dataset?.tgr!=null||t.dataset?.tgk!=null){if(T.tgSmp){T.targets={};T.tgSmp=0}const x=t.dataset.tgs??t.dataset.tgr??t.dataset.tgk,k=t.dataset.tgs!=null?'s':t.dataset.tgr!=null?'r':'k',m=st.tgm||today().slice(0,7),raw=String(t.value||'').trim(),v0=parseAmt(raw),v=/^[\d.,]+$/.test(raw)&&v0>0&&v0<1000?Math.round(v0*(k==='k'?1e3:1e5)):v0;if(isNaN(v)){say('Use a number like 5L, 80k or 500000');t.classList.add('bad');return}T.targets[m]={...(T.targets[m]||{})};T.targets[m][x]={...(T.targets[m][x]||{}),[k]:v};T.tgEd=T.tgEd||{};T.tgEd[m]=T.tgEd[m]||{};T.tgEd[m][x]={...(T.tgEd[m][x]||{}),[k]:v};T.tgEdAt=Date.now();show();tgSave(m);say(v?'Saved '+cr(v)+' for '+(x===TEAMK?'the team':tc(x)):'Target cleared');return}
   if(t.id==='tdate'&&t.value){st.tday=t.value;show()}
