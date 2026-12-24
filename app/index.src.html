@@ -522,9 +522,9 @@ body.lgm .app{display:block}body.lgm main{padding:0;max-width:none}
 ul.iss{margin:0;padding-left:18px;font-size:13px;color:var(--mute)}
 input[type=file]{width:100%;font-size:14px;padding:8px}
 @media(max-width:600px){.tiles:not(.k4){grid-template-columns:repeat(2,minmax(0,1fr))}.tile{padding:13px 14px}.tile b{font-size:22px}.bars .row{grid-template-columns:minmax(0,1fr) auto}.bars .meter,.bars .stk{grid-column:1/-1;grid-row:2;margin-top:2px}table{font-size:12.5px}th,td{padding:8px 5px}h1{font-size:22px}}
-.fest{position:relative;height:30px;overflow:hidden;border-bottom:1px solid var(--line);background:var(--card)}.fest .fz-row{display:flex;height:30px;width:max-content}.fz{width:40px;height:30px;flex:none;display:block}
+.fest{position:relative;height:28px;overflow:hidden;border-bottom:1px solid var(--line);background:var(--card)}.fest .fz-row{display:flex;height:30px;width:max-content}.fz{width:40px;height:30px;flex:none;display:block}
 .fest.th-eid{background:#0b2a3a}.fest.th-ny{background:#14123a}.fest.th-diwali{background:#1b1033}.fest.th-durga{background:#fff3e0}.fest.th-xmas{background:light-dark(#f3faf5,#0f231a)}
-.fest-t{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:var(--card);color:var(--ink);font-size:12.5px;font-weight:700;padding:3px 11px;border-radius:99px;box-shadow:0 1px 4px rgba(0,0,0,.2);white-space:nowrap;max-width:calc(100% - 24px);overflow:hidden;text-overflow:ellipsis}
+
 :is(.fest,.festpop,.fsw) .tw{animation:ftw 1.6s ease-in-out infinite}@keyframes ftw{0%,100%{opacity:1}50%{opacity:.25}}
 :is(.fest,.festpop,.fsw) .fl{transform-box:fill-box;transform-origin:50% 100%;animation:ffl .9s ease-in-out infinite alternate}@keyframes ffl{from{transform:scale(1,1)}to{transform:scale(.86,1.12)}}
 :is(.fest,.festpop,.fsw) .fall{animation:ffall 5s linear infinite}@keyframes ffall{from{transform:translateY(0)}to{transform:translateY(190px)}}
@@ -543,6 +543,7 @@ input[type=file]{width:100%;font-size:14px;padding:8px}
 .fsw{width:40px;height:30px;border-radius:6px;overflow:hidden;flex:none;border:1px solid var(--line)}.fsw.th-eid{background:#0b2a3a}.fsw.th-ny{background:#14123a}.fsw.th-diwali{background:#1b1033}
 .fsr-b{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end}.fsr-b label{display:grid;gap:4px;font-size:12.5px;color:var(--mute);font-weight:600}.fsr-c{display:flex;gap:14px;align-items:center}.fsr-b .fsm{grid-column:1/-1}.fson{display:flex;gap:6px;align-items:center;font-size:13px;font-weight:600}
 @media(prefers-reduced-motion:reduce){.fest *,.festpop *{animation:none!important}}
+.fest .fz{filter:drop-shadow(0 0 2px rgba(255,255,255,.35))}.fest.th-xmas{background:light-dark(#eef7f0,#123326)}
 </style></head><body>
 <div class="app">
 <aside class="side"><div class="brand"><img alt="Anurag Traders, Distributor of Electrical Goods" src="data:image/webp;base64,__LOGO__"></div><nav id="nav" aria-label="Screens"></nav><div class="side-foot">Data comes from Tally exports. Nothing is written back to Tally.</div></aside>
@@ -578,7 +579,9 @@ const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=
 const K=s=>String(s??'').replace(/\s+/g,' ').trim().toUpperCase();
 const rs=n=>(n<0?'-':'')+'₹'+Math.round(Math.abs(n)).toLocaleString('en-IN'),sum=(a,f)=>a.reduce((t,x)=>t+(f(x)||0),0);
 const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-const today=()=>iso(new Date()),pd=s=>{const[y,m,d]=s.split('-');return new Date(+y,m-1,+d)};
+// the business runs on Indian time: today's date and clock times are always IST, whatever the phone is set to
+const IST='Asia/Kolkata',istDay=(d=new Date())=>new Intl.DateTimeFormat('en-CA',{timeZone:IST,year:'numeric',month:'2-digit',day:'2-digit'}).format(d);
+const today=()=>istDay(),pd=s=>{const[y,m,d]=s.split('-');return new Date(+y,m-1,+d)};
 const dshow=s=>s?pd(s).toLocaleDateString('en-IN',{day:'numeric',month:'short'}):'';
 const cr=n=>{const a=Math.abs(n),g=n<0?'-':'';return a>=1e7?g+'₹'+(a/1e7).toFixed(2)+' Cr':a>=1e5?g+'₹'+(a/1e5).toFixed(1)+' L':rs(n)};
 const tc=x=>String(x??'');// names are shown exactly as Tally has them (capitals included)
@@ -875,14 +878,14 @@ function makeSample(){let sd=20261209;const rnd=()=>(sd=sd*16807%2147483647)/214
       prev=tot}});
   rcpt.sort((a,b)=>a.d<b.d?-1:1);sales.sort((a,b)=>a.d<b.d?-1:1);
   for(let mi=1;mi<=12;mi++){const me_=iso(new Date(y,m-mi+1,0)),mp={};master.forEach(pp=>{mp[K(pp.n)]=Math.max(0,Math.round(pp.o*(1+(rnd()-.45)*.12*mi)/10)*10)});osnap[me_]=mp}
-  {const mp={};master.forEach(pp=>{mp[K(pp.n)]=pp.o});osnap[iso(now)]=mp}
+  {const mp={};master.forEach(pp=>{mp[K(pp.n)]=pp.o});osnap[istDay(now)]=mp}
   const RT=[['CG pumps',[['AquaFlow 0.5HP','',2490],['AquaFlow 1HP','',3130],['Openwell 1HP','',7150]]],['CG geyser',[['Fiera 10L','',4850],['Fiera 15L','',5140]]],['CG ceiling fan',[['Breezer 1200mm','White',1290]]],['Ceiling fan',[['AirFlo 1200mm','Brown / White',1380],['AirFlo 900mm','Brown / White',1460],['Silent Pro BLDC 1200mm','Matt Black',3290],['Deco Glide 1200mm','Antique Copper',2340]]],
     ['Wall fan',[['WindMax 300mm','White',2105],['WindMax 400mm','White / Black',2170]]],['Pedestal fan',[['TurboStand 400mm','Black',2580]]],['Exhaust fan',[['FreshAir 150mm','',800],['FreshAir 225mm','',1130]]],
     ['Geyser',[['InstaHot 3L','',2620],['HeatWave 6L','5 star',4950],['HeatWave 10L','5 star',5350],['HeatWave 15L','5 star',5830],['HeatWave 25L','5 star',6770]]],
     ['Room heater',[['WarmRoom Quartz 800W','',1140],['WarmRoom Halogen 1200W','',2020],['Oil Radiator 9 fin','',9560]]],
     ['Lighting',[['LED Batten 20W','Cool white',210],['LED Bulb 9W','Cool white',72],['Panel Light 15W','Round',340]]]];
-  const rates=[];let ri=0;for(const[c,its]of RT)for(const[n,v,pp]of its){const cash=Math.round(pp*(.985+rnd()*.03));rates.push({i:ri++,c,sh:c,co:/^CG/.test(c)?'CG':'Crompton',n,v,mrp:Math.round(pp*1.85/10)*10-1,cash,p15:Math.round(cash*1.01),p30:Math.round(cash*1.02),p60:Math.round(cash*1.04),p6p:Math.round(cash*1.062),inv:0,pp,pd:iso(now)})}
-  const visits=[],att=[],log=[],td=iso(now);
+  const rates=[];let ri=0;for(const[c,its]of RT)for(const[n,v,pp]of its){const cash=Math.round(pp*(.985+rnd()*.03));rates.push({i:ri++,c,sh:c,co:/^CG/.test(c)?'CG':'Crompton',n,v,mrp:Math.round(pp*1.85/10)*10-1,cash,p15:Math.round(cash*1.01),p30:Math.round(cash*1.02),p60:Math.round(cash*1.04),p6p:Math.round(cash*1.062),inv:0,pp,pd:istDay(now)})}
+  const visits=[],att=[],log=[],td=istDay(now);
   for(let back=6;back>=0;back--){const dd=new Date(y,m,now.getDate()-back);if(dd.getDay()===0)continue;const dk=iso(dd);
     S.forEach((sm,si)=>{if(back===0&&si%3===2)return;const h=9+Math.floor(rnd()*2),mi=Math.floor(rnd()*55);const t=new Date(dd);t.setHours(h,mi,0,0);att.push({id:sm+'_'+dk,s:sm,d:dk,t:t.toISOString()});log.unshift({u:cap(sm),r:'salesman',s:sm,t:t.toISOString(),dev:'Android phone'});
       const mine=master.filter(p=>p.s===sm&&p.o>0),k=back===0?Math.floor(rnd()*3):2+Math.floor(rnd()*4);
@@ -988,7 +991,7 @@ function festBand(){const e=$('fest');if(!e)return;const F=sess?festNow():null;i
   const k=F.x.id+F.f+F.on+F.left;if(e.dataset.k===k&&!e.hidden)return;e.dataset.k=k;document.body.dataset.fest=F.x.th;
   const wd=new Date(pd(F.f)).toLocaleDateString('en-IN',{weekday:'long'}),nm=firstName();
   const txt=F.on?`${F.x.m}${nm?', '+nm:''}!`:F.left===1?`${F.x.n} is tomorrow`:`${F.x.n} on ${wd}`;
-  e.className='fest th-'+F.x.th;e.innerHTML=`<div class="fz-row" aria-hidden="true">${Array.from({length:64},(_,i)=>festPiece(F.x.th,i)).join('')}</div><span class="fest-t">${esc(txt)}</span>`;e.hidden=false}
+  e.className='fest th-'+F.x.th;e.title=txt;e.setAttribute('role','img');e.setAttribute('aria-label',txt);e.innerHTML=`<div class="fz-row" aria-hidden="true">${Array.from({length:64},(_,i)=>festPiece(F.x.th,i)).join('')}</div>`;e.hidden=false}
 // the larger animated picture in the greeting
 function festScene(th){const W=300,H=170;let s='';
   const snow=n=>Array.from({length:n},(_,i)=>`<circle cx="${frand(5,W-5).toFixed(0)}" cy="-6" r="${frand(1.5,3.2).toFixed(1)}" fill="#fff" class="fall" style="animation-duration:${frand(3,6).toFixed(1)}s;animation-delay:${frand(0,4).toFixed(1)}s"/>`).join('');
@@ -1214,7 +1217,7 @@ function rovBox(){if(!st.staff)return'';const U=st.staff.filter(u=>u.role==='sal
   <div class="card" style="padding:4px 16px">${U.map(u=>{const c=String(u.salesman).toUpperCase();return`<label class="rovt"><input type="checkbox" data-rov="${esc(c)}"${R.has(c)?' checked':''}> <b>${esc(u.name)}</b> <span class="sm">Tally name ${esc(c)}</span></label>`}).join('')}</div>`}
 const sStaff=()=>sStaff0()+rovBox();
 function sStaff0(){if(!st.staff&&!st.stBusy){st.stBusy=1;st.stErr='';sbFn({action:'list'}).then(r=>{st.staff=r.staff;st.stMe=r.me}).catch(e=>{st.stErr=e.message}).finally(()=>{st.stBusy=0;show()})}
-  const ss=salesmen().length?salesmen():KNOWN,RL={admin:'Admin',manager:'Manager',salesman:'Salesman'},ft=t=>t?new Date(t).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'Never';
+  const ss=salesmen().length?salesmen():KNOWN,RL={admin:'Admin',manager:'Manager',salesman:'Salesman'},ft=t=>t?new Date(t).toLocaleString('en-IN',{timeZone:IST,day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'Never';
   return`<h2>Staff logins</h2><p class="sm" style="margin:4px 0 14px">Only admin sees this page. Each person signs in with a user ID and a password. The password you give is temporary: at first sign-in they must choose their own, which nobody else ever sees, including you. If someone forgets theirs, set a new temporary one here.</p>
   <datalist id="sml">${ss.map(x=>`<option value="${esc(x)}">`).join('')}</datalist>
   <div class="card"><h3>Add a person</h3><div class="sbform g2"><label class="sbf">Name<input id="stn" maxlength="60" autocomplete="off"></label>
@@ -1245,7 +1248,7 @@ function acGroup(rows){const out=[];
     out.push({at:r.at,who,role:r.role||'',what,cat:'data',sv:r.coll==='sv'||r.coll==='pdir',det:'',dev:'',ip:r.ip||'',n:1})}
   return out}
 function acRows(){const q=AC.q.trim().toLowerCase();return(AC.rows||[]).filter(r=>(AC.sv||!r.sv)&&(!AC.who||r.who===AC.who)&&(!AC.type||r.cat===AC.type)&&(!q||(r.who+' '+r.what+' '+r.det+' '+r.dev+' '+r.ip).toLowerCase().includes(q)))}
-const acTime=t=>new Date(t).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
+const acTime=t=>new Date(t).toLocaleString('en-IN',{timeZone:IST,day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
 function sAct(){if(!AC.rows&&!AC.busy)acLoad();const all=(AC.rows||[]).filter(r=>AC.sv||!r.sv),L=acRows(),cnt=c=>all.filter(r=>r.cat===c&&(c!=='in'||r.what==='Signed in')).length,people=[...new Set(all.map(r=>r.who))].sort();
   const PER=[['1','Today'],['7','Last 7 days'],['30','Last 30 days'],['90','Last 3 months'],['365','Last 12 months']];
   return`<div class="bar" style="margin-top:0"><h2>Activity log</h2><span class="acts"><button data-acre="1">Refresh</button><button data-acdl="1"${L.length?'':' disabled'}>Download Excel</button></span></div>
@@ -1263,7 +1266,7 @@ function sAct(){if(!AC.rows&&!AC.busy)acLoad();const all=(AC.rows||[]).filter(r=
 function acDownload(){const L=acRows(),aoa=[['When','Who','Role','What','Details','Device','Internet address'],...L.map(r=>[new Date(r.at).toLocaleString('en-IN'),r.who,r.role,r.what,r.det,r.dev,r.ip])];
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(aoa),'Activity');saveBlob(new Blob([XLSX.write(wb,{bookType:'xlsx',type:'array'})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),'Activity log '+today()+'.xlsx')}
 async function stDo(btn,body,ok){const t=btn.textContent;btn.disabled=true;btn.textContent='Saving…';try{await sbFn(body);say(ok);st.staff=null;st.stEd=null;sbc.from('profiles').select('id,name,role,salesman,active').then(({data})=>{st.prof=data||st.prof;show()},()=>{});show()}catch(e){btn.disabled=false;btn.textContent=t;say(e.message)}}
-let logged=false;async function logOpen(){if(logged||st.admin||!st.uid)return;logged=true;const t=tm(st.uid),now=new Date();try{await st.db.doc('log/'+iso(now).replace(/-/g,'')+'_'+Math.random().toString(36).slice(2,10)).set({by:st.uid,t:now.toISOString(),r:t?.r||(st.editor?'manager':'none'),s:t?.s||'',dev:/Android/i.test(navigator.userAgent)?'Android phone':/iPhone|iPad/i.test(navigator.userAgent)?'iPhone':'Computer'})}catch(e){}}
+let logged=false;async function logOpen(){if(logged||st.admin||!st.uid)return;logged=true;const t=tm(st.uid),now=new Date();try{await st.db.doc('log/'+istDay(now).replace(/-/g,'')+'_'+Math.random().toString(36).slice(2,10)).set({by:st.uid,t:now.toISOString(),r:t?.r||(st.editor?'manager':'none'),s:t?.s||'',dev:/Android/i.test(navigator.userAgent)?'Android phone':/iPhone|iPad/i.test(navigator.userAgent)?'iPhone':'Computer'})}catch(e){}}
 let asked=false;async function askJoin(){if(asked)return;asked=true;try{await st.db.doc('join/'+st.uid).set({at:new Date().toISOString()})}catch(e){}}
 const banner=m=>{$('ban').hidden=!m;$('bant').textContent=m};
 
@@ -1289,7 +1292,7 @@ async function signIn(){const u=users().find(x=>x.k===lg.u);if(!u)return;const p
   lg={u:null,p:'',err:''};document.body.classList.remove('lgm');
   sess={k:u.k,n:u.n,r:u.r,s:u.s||''};try{sessionStorage.setItem('at_sess',JSON.stringify(sess))}catch(e){}
   st.view='';st.tab=u.r==='admin'?'dash':u.r==='manager'?'setup':'today';st.sub='up';show();
-  if(u.r!=='admin'&&!st.local){const now=new Date();try{await st.db.doc('log/'+iso(now).replace(/-/g,'')+'_'+Math.random().toString(36).slice(2,10)).set({by:st.uid||'',u:u.n,r:u.r,s:u.s||'',t:now.toISOString(),dev:/Android/i.test(navigator.userAgent)?'Android phone':/iPhone|iPad/i.test(navigator.userAgent)?'iPhone':'Computer'})}catch(e){}}
+  if(u.r!=='admin'&&!st.local){const now=new Date();try{await st.db.doc('log/'+istDay(now).replace(/-/g,'')+'_'+Math.random().toString(36).slice(2,10)).set({by:st.uid||'',u:u.n,r:u.r,s:u.s||'',t:now.toISOString(),dev:/Android/i.test(navigator.userAgent)?'Android phone':/iPhone|iPad/i.test(navigator.userAgent)?'iPhone':'Computer'})}catch(e){}}
   if(st.local&&u.r!=='admin')D.log.unshift({u:u.n,r:u.r,s:u.s||'',t:new Date().toISOString(),dev:'This device'})}
 function signOut(){try{sessionStorage.removeItem('at_nav')}catch(e){}if(SBON){Promise.race([logEv('signout',''),new Promise(r=>setTimeout(r,1500))]).then(()=>sbc?.auth.signOut({scope:'local'})).catch(()=>{}).finally(()=>location.reload());return}sess=null;try{sessionStorage.removeItem('at_sess')}catch(e){}show()}
 
@@ -1352,7 +1355,7 @@ function show(){
   if(isRover()&&!['today','visits','rates','tasks'].includes(st.tab))st.tab='today';
   if(st.view&&(st.tab==='setup'||st.tab==='dash'))st.tab='today';if(!boss()&&st.tab==='setup'||!A()&&(st.tab==='dash'||st.tab==='notes')||st.view&&st.tab==='notes')st.tab='today';if(role()==='manager'&&!mgrSal()&&!['setup','tasks'].includes(st.tab))st.tab='setup';
   $('vw').hidden=!realA();if(realA())$('who').innerHTML=viewOpts();
-  const mo=D.meta.outs;const upAt=mo?new Date(mo.at).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'';$('asof').innerHTML=mo?`Data as of <b>${esc(dshow(mo.asOf)||'—')}</b><span class="upl"> · uploaded ${esc(upAt)}</span>`:'No data uploaded yet';$('fresh').title=mo?`Outstanding as of ${dshow(mo.asOf)}, uploaded ${upAt}`:'';
+  const mo=D.meta.outs;const upAt=mo?new Date(mo.at).toLocaleString('en-IN',{timeZone:IST,day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'';$('asof').innerHTML=mo?`Data as of <b>${esc(dshow(mo.asOf)||'—')}</b><span class="upl"> · uploaded ${esc(upAt)}</span>`:'No data uploaded yet';$('fresh').title=mo?`Outstanding as of ${dshow(mo.asOf)}, uploaded ${upAt}`:'';
   const old=mo&&mo.asOf&&days(mo.asOf,today())>1;$('fresh').classList.toggle('old',!!old||!mo);const SM='Sample data: invented parties and amounts so you can see the app working. Upload your files in Setup to replace them.';if(D.sample)banner(SM);else if($('bant').textContent===SM)banner(st.local?'Demo mode: data stays on this device only and is not shared with other phones.':'');if(!D.sample&&old&&!$('bant').textContent.startsWith('Demo mode'))banner(`Old data: dues are from ${dshow(mo.asOf)} (${days(mo.asOf,today())} days ago).`);
   $('nav').innerHTML=tabs().map(([k,n])=>{const sub=navSubs(k),open=sub.length&&(st.navOpen?.[k]??k===st.tab);
     return`<div class="nrow${sub.length?' hasx':''}"><button data-tab="${k}"${k===st.tab?' aria-current="page"':''}${A()&&!st.view&&(k==='today'||k==='visits')?' class="dsk"':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k]||''}</svg><span>${n}</span>${k==='today'&&ciDue()?'<i class="tdue" aria-label="not checked in"></i>':''}</button>${sub.length?`<button class="nx" data-navx="${k}" aria-expanded="${!!open}" aria-label="${open?'Hide':'Show'} ${esc(n.replace(/<[^>]+>/g,''))} sections"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>`:''}</div>${open?`<div class="nsub">${sub.map(([v,l,on])=>`<button data-navsub="${k}" data-v="${v}"${on?' aria-current="true"':''}>${l}</button>`).join('')}</div>`:''}`}).join('');
@@ -1380,7 +1383,7 @@ function plan(){const x=me(),t=today(),pr=new Map(promises().map(v=>[K(v.p),v]))
 function why(p){const t=today();if(p.b)return`<span class="pill r">Cheque bounced ${rs(p.b.amt||0)}</span>`;if(p.v&&p.v.on<=t)return`<span class="pill a">Promised ${rs(p.v.amt||0)} for ${dshow(p.v.on)}</span>`;if(p.l&&p.net>p.l)return`<span class="pill r">${rs(p.net-p.l)} over credit limit</span>`;return p.lv?(days(p.lv,t)>=7?`<span class="pill t">Not visited for ${days(p.lv,t)} days</span>`:`Last visit ${dshow(p.lv)}`):'<span class="pill t">Never visited</span>'}
 const plink=p=>`<button class="plink" data-pdash="${esc(p.k||B.res(p.n))}">${esc(tc(p.n))}<span aria-hidden="true">›</span></button>`;
 const prow=p=>`<div class="row"><div><h3>${plink(p)}${stkTag(p)}</h3><p class="sm">${why(p)}${p.vc?` · ${p.vc} visit${p.vc>1?'s':''} this month`:''}</p></div><div class="acts" style="justify-content:flex-end">${p.net>0?`<b class="num nw">${rs(p.net)}</b>`:p.adv>0?`<span class="tag g">Advance ${rs(p.adv)}</span>`:'<span class="sm">No dues</span>'}<button data-visit="${esc(p.n)}">Visit</button></div></div>`;
-const tm_=v=>esc(new Date(v.t).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'}));
+const tm_=v=>esc(new Date(v.t).toLocaleTimeString('en-IN',{timeZone:IST,hour:'numeric',minute:'2-digit'}));
 // three lists under the Today box: no payment this month (top 5), biggest dues (top 5), no payment for 3 months or more (all)
 function noPay3(x){const H=hist(),R_=H.R;if(!R_)return{L:[],ok:false};const w0=addD(R_,-89),rp=D.meta.rp||[],rTo=rp.reduce((m,q)=>q.to&&q.to>m?q.to:m,'');
   // admin's rule: the party owes money and has paid nothing in the last 3 months. Only outstanding and receipts count; needs receipts for the whole 3 months.
@@ -1486,7 +1489,7 @@ addEventListener('popstate',()=>{if(st.pfrom&&st.pdash)pBack();else if(st.det)de
 function rovScr(x){if(!st.rovBy)rovLoad();const t=today(),L=rovAll(),q=(st.rq||'').trim().toUpperCase(),fs=st.rqs||'';
   const S=[...new Set(L.map(p=>p.s))].sort(),M=L.filter(p=>(!fs||p.s===fs)&&(!q||p.n.toUpperCase().includes(q)||(p.a||'').toUpperCase().includes(q))),cap_=st.rqAll?600:30;
   const vt=D.visits.filter(v=>v.vb===x&&v.d===t).sort((a,b)=>(b.t||'')<(a.t||'')?-1:1);
-  return qBar()+instBar()+`<section class="hero"><div class="hh"><div><p class="sm">${new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'})}</p><h1>Hello, ${esc(cap(sess?.n||x))}</h1></div></div><p class="sm" style="margin-top:6px">You visit every salesman's parties. A payment you note goes to that party's salesman.</p></section>
+  return qBar()+instBar()+`<section class="hero"><div class="hh"><div><p class="sm">${new Date().toLocaleDateString('en-IN',{timeZone:IST,weekday:'long',day:'numeric',month:'long'})}</p><h1>Hello, ${esc(cap(sess?.n||x))}</h1></div></div><p class="sm" style="margin-top:6px">You visit every salesman's parties. A payment you note goes to that party's salesman.</p></section>
   <section class="sec t-blue"><header><span class="si">${ic('pin','blue')}</span><div><h2>Visit a party</h2><p>Search by party or area. Biggest dues first.</p></div><span class="cnt">${M.length}</span></header>
   <div class="rovf"><input id="rq" type="search" placeholder="Party or area" value="${esc(st.rq||'')}" aria-label="Search party or area"><select id="rqs" aria-label="Salesman"><option value="">All salesmen</option>${S.map(z=>`<option value="${esc(z)}"${z===fs?' selected':''}>${esc(tc(z))}</option>`).join('')}</select></div>
   <div class="prows">${st.rovErr?`<p class="empty neg">${esc(st.rovErr)}</p>`:!st.rovBy?'<p class="empty nil">Loading the party list…</p>':M.slice(0,cap_).map(p=>`<div class="prow"><div class="pm"><h3>${esc(tc(p.n))}</h3><p class="sm">${esc(tc(p.a)||'No area')} · ${esc(tc(p.s))}'s party</p></div><b class="num">${p.net>0?rs(p.net):'Nil'}</b><button data-visit="${esc(p.n)}">Visit</button></div>`).join('')||'<p class="empty nil">No parties match.</p>'}</div>
@@ -1496,7 +1499,7 @@ function rovScr(x){if(!st.rovBy)rovLoad();const t=today(),L=rovAll(),q=(st.rq||'
 function todayScr(){
   const x=me();if(isRover())return rovScr(x);if(st.det==='stk')return stkDetail(x);if(st.det==='sal')return salDetail(x);if(!x&&boss())return teamDay();const nd=noData();if(nd)return qBar()+instBar()+nd;
   const q=plan(),my=mine(),t=today(),att=D.att.find(a=>a.s===x&&a.d===t),nx=q.pick[0]||(!ROUTES_ON?gapList(x)[0]:null),gaps=gapList(x).length;
-  return qBar()+instBar()+`<section class="hero"><div class="hh"><div><p class="sm">${new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'})}</p><h1>Hello, ${esc(cap(x))}</h1></div>${att?`<span class="done">✓ In at ${tm_(att)}</span>`:''}</div>
+  return qBar()+instBar()+`<section class="hero"><div class="hh"><div><p class="sm">${new Date().toLocaleDateString('en-IN',{timeZone:IST,weekday:'long',day:'numeric',month:'long'})}</p><h1>Hello, ${esc(cap(x))}</h1></div>${att?`<span class="done">✓ In at ${tm_(att)}</span>`:''}</div>
   ${mtdBox(x)}
   ${att?'':`<button class="big cin" data-in="1"><span class="cin-dot" aria-hidden="true"></span><span>Check in for today<small>Tap when you start work</small></span></button>`}
   ${nx?`<div class="next"><p class="nl">Next stop</p><div class="nx"><div><b>${plink(nx)}</b><span>${esc(tc(nx.a)||'No area')} · ${rs(nx.net)}</span><span class="nw2">${esc(why(nx).replace(/<[^>]+>/g,''))}</span></div><button class="pri" data-visit="${esc(nx.n)}">Record visit</button></div></div>`:''}
@@ -1516,7 +1519,7 @@ function todayScr(){
 function teamTable(){const t=today(),ss=salesmen(),m=t.slice(0,7);
   return`<div class="scroll"><table><thead><tr><th>Salesman</th>${ROUTES_ON?'<th>Route today</th>':''}<th>Check-in</th><th>Visits today</th><th>This month</th><th>Not visited 7+ d</th><th>Promises due</th><th>They owe</th></tr></thead><tbody>${ss.map(x=>{const a=D.att.find(y=>y.s===x&&y.d===t);return`<tr><td><button class="lnk" data-view="${esc(x)}">${esc(tc(x))}</button></td>${ROUTES_ON?`<td>${esc(routeName(x))||'<span class="sm">Not picked</span>'}</td>`:''}<td>${a?tm_(a):'<span class="red">Not in</span>'}</td><td class="num">${D.visits.filter(v=>v.s===x&&v.d===t).length}</td><td class="num">${D.visits.filter(v=>v.s===x&&v.d.startsWith(m)).length}</td><td class="num">${gapList(x).length}</td><td class="num">${promises().filter(v=>v.s===x&&v.on<=t).length}</td><td class="num">${cr(sum(B.parties.filter(p=>p.s===x),p=>Math.max(0,p.net)))}</td></tr>`}).join('')}</tbody></table></div>`}
 function teamDay(){const nd=noData();if(nd)return qBar()+instBar()+`<h2>Team today</h2>`+nd;
-  return qBar()+instBar()+`<section class="hero"><div class="hh"><div><p class="sm">${new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'})}</p><h1>Team today</h1></div></div>${mtdBox(null)}</section><p class="sm" style="margin:14px 0">Tap a name to open that salesman's own view.</p>${teamTable()}`}
+  return qBar()+instBar()+`<section class="hero"><div class="hh"><div><p class="sm">${new Date().toLocaleDateString('en-IN',{timeZone:IST,weekday:'long',day:'numeric',month:'long'})}</p><h1>Team today</h1></div></div>${mtdBox(null)}</section><p class="sm" style="margin:14px 0">Tap a name to open that salesman's own view.</p>${teamTable()}`}
 function visits(){const x=me(),t=today(),vt=st.vt||'promise',ob=openBounce().filter(b=>!x||b.s===x).length,gl=gapList(x).length;
   const tabs=[['promise','Promises'],['gap',`Not visited 7+ days (${gl})`],['month','Monthly report'],['log','Visit log'],['bounce',`Bounced cheques${ob?` (${ob})`:''}`]];
   return`<div class="bar" style="margin-top:0"><h2>Visits${x&&boss()?' · '+esc(tc(x)):''}</h2><span class="acts"><button data-bounce="">Report bounced cheque</button><button class="pri" data-visit="">Record visit</button></span></div>
@@ -1612,7 +1615,7 @@ async function masterBlob(Q){const wb=newWb(),all=Q.P.slice().sort(byAreaParty),
   mk('Sundry Debtors',all);const gp=(D.outs||[]).filter(o=>o.g);const ws1=wb.addWorksheet('Sheet1');styleSheet(ws1,['PARTY LIST','OUTS'],gp.map(o=>[o.n,o.dr]),[1],[40,14]);
   mk('New Parties',all.filter(p=>p.ns||p.nw));return wbBlob(wb)}
 async function dlOuts(kind,ri){if(!st.local&&!SBON){say('Downloads are blocked inside claude.ai. Use app.anuragtraders.com to download.');return}
-  const Q=outsReport(),day=iso(new Date()),title='Outstanding '+genDate();
+  const Q=outsReport(),day=istDay(),title='Outstanding '+genDate();
   try{await needLibs(kind!=='op'&&kind!=='oall',kind==='ozip')}catch(e){say('Could not load the report tools. Check the connection.');return}
   const fname=x=>tc(x).replace(/[^\p{L}\p{N} ._-]/gu,'');
   if(kind==='op'){const r=Q.rows[+ri];saveBlob(outsPdf([r],title).output('blob'),fname(r.s)+'.pdf');say('PDF downloaded');return}
@@ -1756,7 +1759,7 @@ function stockView(){const S=D.stock;if(!S?.rows?.length)return`<h2>Stock</h2><p
   const inN=L0.filter(x=>x.q>0).length,outN=L0.filter(x=>x.q===0).length,negN=L0.filter(x=>x.q<0).length,dead=L0.filter(x=>x.dead),mv=L0.filter(x=>x.d).length;
   const deadNote=S.meta.io?'No outward movement in the Tally period':win?'Same quantity for 30 days':`Shows after 30 days of daily uploads (first on ${dshow(dates[0])})`;
   const tile=(k,lab,n,sub,cls)=>`<button class="tile ${cls}" data-skf="${k}" aria-pressed="${f===k}"><span>${lab}</span><b>${n}</b>${sub?`<em>${sub}</em>`:''}</button>`;
-  return`<div class="bar" style="margin-top:0"><div><h2>Stock as of ${esc(dshow(S.meta.asOf))}</h2>${boss()?'<button class="mini" data-sklink="1" style="float:right">Link Tally items to products</button>':''}<p class="sm">From Tally's Stock Summary, uploaded ${esc(new Date(S.meta.at).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}))}. ${S.meta.asOf<today()?`<span class="red">Not today's stock.</span>`:''}</p></div></div>
+  return`<div class="bar" style="margin-top:0"><div><h2>Stock as of ${esc(dshow(S.meta.asOf))}</h2>${boss()?'<button class="mini" data-sklink="1" style="float:right">Link Tally items to products</button>':''}<p class="sm">From Tally's Stock Summary, uploaded ${esc(new Date(S.meta.at).toLocaleString('en-IN',{timeZone:IST,day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}))}. ${S.meta.asOf<today()?`<span class="red">Not today's stock.</span>`:''}</p></div></div>
   <div class="tiles stiles">${tile('in','In stock',inN,`of ${L0.length} items`,'tn-green')}${tile('out','Zero stock',outN,'includes old items no longer sold','')}${negN?tile('neg','Negative in Tally',negN,'check purchase entries','tn-red'):''}${boss()?tile('dead','Not moving',win||S.meta.io?dead.length:'—',(showV&&dead.length?rs(sum(dead,x=>x.val||0))+' · ':'')+deadNote,dead.length?'tn-amber':''):''}${pm?tile('mv','Changed',mv,`since ${dshow(prevD)}`,'tn-blue'):''}${showV?`<div class="tile tn-violet"><span>Stock value</span><b>${cr(V.meta.gt??V.meta.tot)}</b><em>${V.meta.gt!=null?"Tally's Grand Total · admin only":'Admin only'}</em></div>`:''}</div>
   ${showV&&V.meta.gt!=null&&Math.abs(V.meta.gt-V.meta.tot)>1?`<p class="warn" style="margin:12px 0">Item values add up to ${cr(V.meta.tot)}, but Tally's Grand Total is ${cr(V.meta.gt)}. Some stock groups were read as items, so group totals and item values may be off. Quantities are fine.</p>`:''}
   ${!f&&!q?`<p class="sm" style="margin-top:10px">Showing the ${L0.length-outN} items with stock. Search, or tap Zero stock, to see the rest.</p>`:''}
@@ -1768,7 +1771,7 @@ function rates0(){if(!D.rates.length)return`<h2>Rate list</h2><p class="empty ne
   const cos=['Crompton','CG'].filter(c=>D.rates.some(r=>coOf(r)===c));if(!cos.includes(st.co))st.co=cos[0];
   const inCo=D.rates.filter(r=>coOf(r)===st.co),cats=[...new Set(inCo.map(catOf))];if(st.cat&&!cats.includes(st.cat))st.cat='';
   const q=K(st.q2||''),l=(q?D.rates:inCo).filter(r=>(q||!st.cat||catOf(r)===st.cat)&&(!q||K(r.n+' '+r.v+' '+r.c).includes(q)));const c=v=>v?Math.round(v).toLocaleString('en-IN'):'—';
-  return`<h2>Rate list</h2><p class="sm">Uploaded ${D.meta.rates?new Date(D.meta.rates.at).toLocaleDateString('en-IN',{day:'numeric',month:'short'}):''}. Invoice price is what we pay. Selling price goes up with the party's credit period.</p>
+  return`<h2>Rate list</h2><p class="sm">Uploaded ${D.meta.rates?new Date(D.meta.rates.at).toLocaleDateString('en-IN',{timeZone:IST,day:'numeric',month:'short'}):''}. Invoice price is what we pay. Selling price goes up with the party's credit period.</p>
   <div class="seg" role="group" aria-label="Company" style="margin-top:16px">${cos.map(x=>`<button data-co="${esc(x)}" aria-pressed="${x===st.co}">${esc(x)}<span class="cnt">${D.rates.filter(r=>coOf(r)===x).length}</span></button>`).join('')}</div>
   <div class="bar" style="margin-top:14px"><input id="q2" type="search" placeholder="Search all products" value="${esc(st.q2||'')}" style="flex:1;max-width:420px" aria-label="Search all products"></div>
   ${q?`<p class="sm">Showing matches from both companies.</p>`:`<div class="chips"><button data-cat="" aria-pressed="${!st.cat}">All ${esc(st.co)}</button>${cats.map(x=>`<button data-cat="${esc(x)}" aria-pressed="${x===st.cat}">${esc(x)}</button>`).join('')}</div>`}
@@ -2072,7 +2075,7 @@ function occurs(t,d){if(t.stop&&d>t.stop)return false;if(t.rep==='once')return t
 const dKey=(t,d)=>t.id+'_'+d,isDone=(t,d)=>{const x=T.done[dKey(t,d)];return!!x&&!x.back};
 // a tick can be checked by admin/manager: ok = checked, back = sent back (not done, shows again the same day)
 const tState=(t,d)=>T.done[dKey(t,d)]||null;
-const hm=at=>at?new Date(at).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'}):'';
+const hm=at=>at?new Date(at).toLocaleTimeString('en-IN',{timeZone:IST,hour:'numeric',minute:'2-digit'}):'';
 function tStat(t,d){const x=tState(t,d);if(!x)return'';const who=n=>esc(String(n||'').split(' ')[0]);
   if(x.back)return`<em class="tst r">Sent back by ${who(x.back.by)} ${hm(x.back.at)}. Do it again and tick.</em>`;
   if(x.ok)return`<em class="tst g">✓ Checked by ${who(x.ok.by)}</em>`;
@@ -2631,17 +2634,17 @@ function upResult(u){if(!u)return'';if(u.err)return upNote('err','Error: this fi
   return(r.block.length?upNote('err','Error: cannot save this file',r.block,'Nothing was saved. Fix the file and choose it again.'):'')
    +(w.length?upNote('warn',`Check before saving: ${w.length} problem${w.length>1?'s':''} found`,w,'You can still save. These will also show in red on Home until the next clean upload.'):'')
    +(!r.block.length?upNote('ok',`File read: ${esc(r.sum)}`,ok,''):'')}
-function sUp(){const at=k=>{const m=k==='rcpt'?(D.meta.rp||[]).slice(-1)[0]:k==='sales'?(D.meta.sp||[]).slice(-1)[0]:k==='stock'?D.stock?.meta:D.meta[k];return m?.at?'Last uploaded '+new Date(m.at).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'Not uploaded yet'};
+function sUp(){const at=k=>{const m=k==='rcpt'?(D.meta.rp||[]).slice(-1)[0]:k==='sales'?(D.meta.sp||[]).slice(-1)[0]:k==='stock'?D.stock?.meta:D.meta[k];return m?.at?'Last uploaded '+new Date(m.at).toLocaleString('en-IN',{timeZone:IST,day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'Not uploaded yet'};
   const ready=UP.filter(([k])=>st.up[k]?.res&&!st.up[k].res.block.length&&(!st.up[k].res.ask||st.up[k].ok)&&(!st.up[k].res.conf||st.up[k].cok));
   return`<h2>Upload files</h2><p class="sm" style="margin:4px 0 14px">Admin and manager can upload. Files are read on this phone or computer. Only the figures the app needs are saved. Nothing is sent to Tally.</p>
-  ${SBON?`<p class="sm" style="margin:-6px 0 14px">${ic('shield','blue')} Salesman copies: ${st.svBusy?'updating…':st.svErr?`<span class="red">not updated (${esc(st.svErr)})</span>`:st.svAt?`updated ${esc(new Date(st.svAt).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}))} for ${st.svN||0} salesmen`:'not made yet'}. Each salesman's phone gets only his own parties. <button class="lnk" data-svgo="1">Update now</button></p>`:''}
+  ${SBON?`<p class="sm" style="margin:-6px 0 14px">${ic('shield','blue')} Salesman copies: ${st.svBusy?'updating…':st.svErr?`<span class="red">not updated (${esc(st.svErr)})</span>`:st.svAt?`updated ${esc(new Date(st.svAt).toLocaleString('en-IN',{timeZone:IST,day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}))} for ${st.svN||0} salesmen`:'not made yet'}. Each salesman's phone gets only his own parties. <button class="lnk" data-svgo="1">Update now</button></p>`:''}
   <div class="card drop" id="drop"><h3 style="display:flex;align-items:center;gap:10px">${ic('file','blue')}Upload one or more files together</h3><p class="sm">Pick any mix of party sheet, Group Summary, Day Book, Stock Summary and rate list. Each file's type is detected for you.</p>
   <input type="file" id="fmulti" multiple accept=".xlsx,.xlsm,.xls" aria-label="Choose one or more Excel files">${(st.upx||[]).map(x=>x.err?upNote('err',`Error: ${esc(x.name)} was not read`,[x.err],'Check it is a Tally export in Excel, then choose it again.'):`<p class="sm">✓ ${esc(x.name)}: read as ${esc(KNAME[x.k])}</p>`).join('')}
   ${ready.length>1?`<button class="pri" data-puball="1">Save all ${ready.length} files</button>`:''}</div>
   <div class="cards">${UP.map(([k,n,d])=>{const u=st.up[k];return`<div class="card"><h3 style="display:flex;align-items:center;gap:10px">${ic('file',{master:'blue',outs:'amber',rcpt:'green',sales:'violet',rates:'violet',stock:'blue'}[k])}${n}</h3><p class="sm">${d}</p><p class="sm">${at(k)}</p><input type="file" id="f_${k}" accept=".xlsx,.xlsm,.xls" aria-label="Choose ${n} file">
   ${u?.name?`<p class="sm">${esc(u.name)}</p>`:''}${upResult(u)}${u?.res?`${u.res.conf?confView(k,u):''}${u.res.ask&&!u.res.block.length?`<label class="ask"><input type="checkbox" data-askok="${k}"${u.ok?' checked':''}> ${esc(u.res.ask)} Save anyway.</label>`:''}${u.res.block.length?'':`<button class="pri" data-pub="${k}"${(u.res.ask&&!u.ok)||(u.res.conf&&!u.cok)?' disabled':''}>${u.busy?esc(u.busy):'Save for the team'}</button>`}`:''}</div>`}).join('')}</div>
-  ${(()=>{if(!A()||st.view)return'';const E=Object.entries(T.acts||{}).sort((a,b)=>(b[1].at||'')<(a[1].at||'')?-1:1);if(!E.length)return'';return`<div class="bar"><h2>Checked and set aside</h2><span class="sm">Red items you dealt with in the app</span></div>${E.slice(0,st.ackAll?200:10).map(([k,r])=>`<div class="row stm"><div><h3>${esc(r.lab||k)}</h3><p class="sm">${r.st==='ok'?'<span class="tag g">Checked</span> ':`<span class="tag">Fixing in Tally</span> until ${esc(dshow(r.until))} · `}${esc(r.by||'')}${r.at?' · '+esc(new Date(r.at).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})):''}</p>${r.note?`<p class="sm">Note: ${esc(r.note)}</p>`:''}</div><div class="acts"><button data-ackx="${esc(k)}">Undo</button></div></div>`).join('')}${E.length>10&&!st.ackAll?'<button class="lnk" data-ackall="1">Show all</button>':''}`})()}
-  ${(D.meta.checks||[]).length?`<div class="bar"><h2>Upload history and checks</h2><span class="sm">Last ${Math.min(30,D.meta.checks.length)} uploads</span></div><div class="scroll"><table class="lt upl"><thead><tr><th>When</th><th>By</th><th>File</th><th>Result</th><th>Flags</th></tr></thead><tbody>${D.meta.checks.slice(0,st.chkAll?30:8).map(c=>`<tr><td class="nw">${new Date(c.at).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}</td><td>${esc(c.by)}</td><td>${esc(KNAME[c.k]||c.k)}${c.file?`<br><span class="sm">${esc(c.file)}</span>`:''}</td><td>${esc(c.sum)}</td><td>${(c.I=[...new Set(c.iss.map(issShow))]).length?`<details><summary>${(n=>n?`<span class="tag r">${n} problem${n>1?'s':''}</span>`:`<span class="tag g">Clean</span> ${c.I.length} note${c.I.length>1?'s':''}`)(c.I.filter(t=>issKind(t)==='warn').length)}</summary><ul class="iss">${c.I.map(i=>`<li>${esc(i)}</li>`).join('')}</ul></details>`:'<span class="tag g">Clean</span>'}</td></tr>`).join('')}</tbody></table></div>${D.meta.checks.length>8&&!st.chkAll?'<button class="lnk" data-chkall="1">Show all</button>':''}`:''}`}
+  ${(()=>{if(!A()||st.view)return'';const E=Object.entries(T.acts||{}).sort((a,b)=>(b[1].at||'')<(a[1].at||'')?-1:1);if(!E.length)return'';return`<div class="bar"><h2>Checked and set aside</h2><span class="sm">Red items you dealt with in the app</span></div>${E.slice(0,st.ackAll?200:10).map(([k,r])=>`<div class="row stm"><div><h3>${esc(r.lab||k)}</h3><p class="sm">${r.st==='ok'?'<span class="tag g">Checked</span> ':`<span class="tag">Fixing in Tally</span> until ${esc(dshow(r.until))} · `}${esc(r.by||'')}${r.at?' · '+esc(new Date(r.at).toLocaleString('en-IN',{timeZone:IST,day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})):''}</p>${r.note?`<p class="sm">Note: ${esc(r.note)}</p>`:''}</div><div class="acts"><button data-ackx="${esc(k)}">Undo</button></div></div>`).join('')}${E.length>10&&!st.ackAll?'<button class="lnk" data-ackall="1">Show all</button>':''}`})()}
+  ${(D.meta.checks||[]).length?`<div class="bar"><h2>Upload history and checks</h2><span class="sm">Last ${Math.min(30,D.meta.checks.length)} uploads</span></div><div class="scroll"><table class="lt upl"><thead><tr><th>When</th><th>By</th><th>File</th><th>Result</th><th>Flags</th></tr></thead><tbody>${D.meta.checks.slice(0,st.chkAll?30:8).map(c=>`<tr><td class="nw">${new Date(c.at).toLocaleString('en-IN',{timeZone:IST,day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}</td><td>${esc(c.by)}</td><td>${esc(KNAME[c.k]||c.k)}${c.file?`<br><span class="sm">${esc(c.file)}</span>`:''}</td><td>${esc(c.sum)}</td><td>${(c.I=[...new Set(c.iss.map(issShow))]).length?`<details><summary>${(n=>n?`<span class="tag r">${n} problem${n>1?'s':''}</span>`:`<span class="tag g">Clean</span> ${c.I.length} note${c.I.length>1?'s':''}`)(c.I.filter(t=>issKind(t)==='warn').length)}</summary><ul class="iss">${c.I.map(i=>`<li>${esc(i)}</li>`).join('')}</ul></details>`:'<span class="tag g">Clean</span>'}</td></tr>`).join('')}</tbody></table></div>${D.meta.checks.length>8&&!st.chkAll?'<button class="lnk" data-chkall="1">Show all</button>':''}`:''}`}
 function unmatched(){const amt=new Map();
   if(D.outs)for(const o of D.outs){const k=B.res(o.n);if(Math.abs(o.dr-o.cr)>0)amt.set(k,{n:o.n,o:o.dr-o.cr,r:0})}
   const seen=(e,d)=>{if(!d)return;if(!e.f||d<e.f)e.f=d;if(!e.l||d>e.l)e.l=d};
@@ -2706,7 +2709,7 @@ function sTeam(){const us=users();
   <p class="sm" style="margin-top:14px">PINs are saved scrambled, never as plain numbers. This is a demo login, not bank-grade security: anyone who can open this app link and knows a PIN can sign in as that person.</p>`}
 
 function sLog(){const ids=[...new Set(D.log.map(l=>l.u||l.by))];const nm=x=>x||'Someone';
-  const last=ids.map(id=>D.log.find(l=>(l.u||l.by)===id)).sort((a,b)=>a.t<b.t?1:-1);const ft=t=>new Date(t).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
+  const last=ids.map(id=>D.log.find(l=>(l.u||l.by)===id)).sort((a,b)=>a.t<b.t?1:-1);const ft=t=>new Date(t).toLocaleString('en-IN',{timeZone:IST,day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
   const rl=l=>l.r==='manager'?'Manager':l.r==='salesman'?'Salesman'+(l.s?', '+l.s:''):'Not linked';
   return`<h2>Sign-in log</h2><p class="sm" style="margin:4px 0 6px">Each time a manager or salesman signs in. Admin sign-ins are not logged. Shows the latest 300.</p>
   <h3 style="margin-top:14px">Last opened</h3>${last.map(l=>`<div class="row"><div><b>${esc(nm(l.u))}</b><p class="sm">${esc(rl(l))}</p></div><span class="sm nw">${esc(ft(l.t))}</span></div>`).join('')||'<p class="empty nil">No one has opened the app yet.</p>'}
@@ -2781,7 +2784,7 @@ function dash(){const nd=noData();if(nd)return actBox()+instBar()+(actBox()?'':b
    area:`<div><h3>Top 10 areas by outstanding</h3>${hbars(ar,r=>cr(r.v[0]),'t')}</div>`,
    chk:`<div><h3>Check-in times, last 7 days</h3><div class="scroll"><table><thead><tr><th>Salesman</th>${wk.map(d=>`<th>${pd(d).toLocaleDateString('en-IN',{weekday:'short',day:'numeric'})}</th>`).join('')}</tr></thead><tbody>${ss.map(x=>`<tr><td>${esc(tc(x))}</td>${wk.map(d=>{const a=D.att.find(y=>y.s===x&&y.d===d);return`<td class="num">${a?esc(tm_(a)):'<span class="z">—</span>'}</td>`}).join('')}</tr>`).join('')}</tbody></table></div></div>`};
   const ins=`<section class="pane ins"><header><h2>Insights</h2><div class="seg sm2" role="tablist">${tabs.map(([k,n])=>`<button role="tab" data-ins="${k}" aria-selected="${k===it}" aria-pressed="${k===it}">${n}</button>`).join('')}</div></header>${panel[it]}</section>`;
-  return actBox()+instBar()+(actBox()?'':bkBar())+`<div class="ph"><div><h1>Overview</h1><p class="sm">${new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'})}${D.meta.outs?` · outstanding as of ${esc(dshow(D.meta.outs.asOf))}`:''}</p></div></div>
+  return actBox()+instBar()+(actBox()?'':bkBar())+`<div class="ph"><div><h1>Overview</h1><p class="sm">${new Date().toLocaleDateString('en-IN',{timeZone:IST,weekday:'long',day:'numeric',month:'long'})}${D.meta.outs?` · outstanding as of ${esc(dshow(D.meta.outs.asOf))}`:''}</p></div></div>
   <section class="hero dhero" aria-label="This month, whole team">${mtdBox(null)}</section>
   ${kpi}<div class="dgrid">${team}${attn}</div>${ins}`}
 
@@ -2798,17 +2801,17 @@ $('vq').addEventListener('input',vStk);
 function openB(n){const ps=me()?mine():B.parties.filter(p=>p.s);$('bl').innerHTML=ps.map(p=>`<option value="${esc(p.n)}">`).join('');$('bq').value=n||'';['ba','bn','bd','bb','bnt'].forEach(i=>$(i).value='');$('bdlg').showModal()}
 $('bc').onclick=()=>$('bdlg').close();
 $('bf').onsubmit=async e=>{e.preventDefault();const p=B.idx.get(K($('bq').value));if(!p){say('Pick a party from the list.');return}
-  const now=new Date(),rec={p:p.n,s:p.s||me()||'',amt:+$('ba').value||0,no:$('bn').value.trim().slice(0,20),cd:$('bd').value||'',bank:$('bb').value.trim().slice(0,40),note:$('bnt').value.trim().slice(0,200),by:sess?.n||'',t:now.toISOString(),d:iso(now),st:'open'};
-  const id=iso(now).replace(/-/g,'')+'_'+Math.random().toString(36).slice(2,8);
+  const now=new Date(),rec={p:p.n,s:p.s||me()||'',amt:+$('ba').value||0,no:$('bn').value.trim().slice(0,20),cd:$('bd').value||'',bank:$('bb').value.trim().slice(0,40),note:$('bnt').value.trim().slice(0,200),by:sess?.n||'',t:now.toISOString(),d:istDay(now),st:'open'};
+  const id=istDay(now).replace(/-/g,'')+'_'+Math.random().toString(36).slice(2,8);
   try{await put('bounce/'+id,rec);if(st.local||D.sample)D.bounce.push({id,...rec});$('bdlg').close();show();say('Bounced cheque saved')}catch(err){say('Could not save. Try again.')}};
 let tt;const say=m=>{$('toast').textContent=m;clearTimeout(tt);tt=setTimeout(()=>$('toast').textContent='',3500)};
 $('vo').addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(b){st.vo=b.dataset.o;kind()}});$('vc').onclick=()=>$('dlg').close();
 $('vf').onsubmit=async e=>{e.preventDefault();const n=$('vq').value.trim(),x=me(),w=x&&!isRover()?withOf(x):'',p=B.idx.get(K(n))||(isRover()?rovFind(n):w?dirOf(w).find(z=>z.k===K(n)):null);if(!p){say('Pick a party from the list.');return}
   // the visit belongs to the party's salesman (his targets, his follow-up); vb = who went, w = who came along
   const s=x&&p.s&&p.s!==x?p.s:(x||p.s);if(!s){say('This party has no salesman. Assign it in Setup first.');return}
-  const now=new Date(),v={p:p.n,s,by:st.uid||'',t:now.toISOString(),d:iso(now),o:st.vo,note:$('vn').value.trim().slice(0,300)};if(x&&s!==x)v.vb=x;if(w&&$('vwith').checked)v.w=w;
+  const now=new Date(),v={p:p.n,s,by:st.uid||'',t:now.toISOString(),d:istDay(now),o:st.vo,note:$('vn').value.trim().slice(0,300)};if(x&&s!==x)v.vb=x;if(w&&$('vwith').checked)v.w=w;
   if(st.vo==='Promised payment'||st.vo==='Collected payment')v.amt=+$('va').value||0;if(st.vo==='Promised payment')v.on=$('vd').value;
-  const id=iso(now).replace(/-/g,'')+'_'+Math.random().toString(36).slice(2,9);
+  const id=istDay(now).replace(/-/g,'')+'_'+Math.random().toString(36).slice(2,9);
   const keep=()=>{vqSet([...vqGet(),{id,v}]);$('dlg').close();show();say('No internet. Visit kept on this phone. It will be sent by itself when the internet is back.')};
   if(!navigator.onLine&&!st.local&&!D.sample){keep();return}
   try{await withTO(put('visits/'+id,v),15000);if(st.local||D.sample)D.visits.push({id,...v});$('dlg').close();show();say('Visit saved')}catch(err){if(isNetErr(err))keep();else say('Could not save: '+(err?.message||'try again'))}};
