@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-fkZyhRkV9xlDuORLP7ki30K7Y/lx+IM/uxY/RLZM6ug='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://jvbbjdocflfpeylpjmyg.supabase.co wss://jvbbjdocflfpeylpjmyg.supabase.co; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-bSA2cgBxmovg4Xsaxjx4k+sR99IsTzzjGCsmJ2xFhcc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://jvbbjdocflfpeylpjmyg.supabase.co wss://jvbbjdocflfpeylpjmyg.supabase.co; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
 <meta name="referrer" content="no-referrer">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#004c86">
@@ -1957,8 +1957,8 @@ function pStatement(p,k){const names=new Set();const E=[...D.sales.filter(x=>B.r
   <p class="sm pad2" style="margin:0">Tally ledger: <b>${tn.map(esc).join('</b> and <b>')}</b>. Check this name in Tally, not a similar one.</p>
   <div class="tiles" style="padding:0 14px"><div class="tile tn-blue"><span>Sales from 1 Apr</span><b>${cr(sum(fs,e=>e.dr-e.cr*(e.t==='Credit note')))}</b><em>${fs.filter(e=>e.t==='Sale').length} bills</em></div><div class="tile tn-green"><span>Receipts from 1 Apr</span><b>${cr(sum(fs.filter(e=>e.t==='Receipt'),e=>e.cr))}</b><em>${fs.filter(e=>e.t==='Receipt').length} receipts</em></div><div class="tile tn-violet"><span>Balance now</span><b>${rs(p.net)}</b><em>${p.net<0?'In credit (advance)':'Owed to us'}</em></div></div>
   ${E.length?`<div class="scroll"><table class="nosort stmt"><thead><tr><th>Date</th><th>Entry and voucher no.</th><th class="num">Amount</th><th class="num">Balance</th></tr></thead><tbody>
+   ${[...L].reverse().map(e=>`<tr><td class="sd">${esc(dshowY(e.d))}</td><td class="en"><b>${e.t}</b>${e.no?` · ${esc(e.no)}`:''}${e.ac?`<small class="sm" style="display:block">${esc(e.ac)}</small>`:''}</td><td class="num nw am">${e.dr?rs(e.dr):`<span class="gtx">−${rs(e.cr)}</span>`}</td><td class="num nw bl">${rs(e.bal)}</td></tr>`).join('')}
    ${!all&&E.length>25?'':`<tr class="op"><td class="sd">${esc(dshowY(from))}</td><td colspan="2" class="en">Opening, worked back from today's balance</td><td class="num bl">${rs(open)}</td></tr>`}
-   ${L.map(e=>`<tr><td class="sd">${esc(dshowY(e.d))}</td><td class="en"><b>${e.t}</b>${e.no?` · ${esc(e.no)}`:''}${e.ac?`<small class="sm" style="display:block">${esc(e.ac)}</small>`:''}</td><td class="num nw am">${e.dr?rs(e.dr):`<span class="gtx">−${rs(e.cr)}</span>`}</td><td class="num nw bl">${rs(e.bal)}</td></tr>`).join('')}
   </tbody></table></div>${E.length>25&&!all?`<button class="sfoot" data-stmall="${esc(k)}">Show all ${E.length} entries</button>`:''}
   <p class="sm pad2" style="margin:0">The opening is worked back from today's outstanding. Journal entries, debit notes and other vouchers in Tally are not in the app, so if the opening looks wrong, one of those is the reason.</p>`:'<p class="empty nil">No bills or receipts on record for this party.</p>'}</section>`}
 function outsHome(){const ss=salesmen(),ps=B.parties,owe=sum(ps,p=>Math.max(0,p.net)),H=hist();
