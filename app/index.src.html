@@ -522,15 +522,36 @@ body.lgm .app{display:block}body.lgm main{padding:0;max-width:none}
 ul.iss{margin:0;padding-left:18px;font-size:13px;color:var(--mute)}
 input[type=file]{width:100%;font-size:14px;padding:8px}
 @media(max-width:600px){.tiles:not(.k4){grid-template-columns:repeat(2,minmax(0,1fr))}.tile{padding:13px 14px}.tile b{font-size:22px}.bars .row{grid-template-columns:minmax(0,1fr) auto}.bars .meter,.bars .stk{grid-column:1/-1;grid-row:2;margin-top:2px}table{font-size:12.5px}th,td{padding:8px 5px}h1{font-size:22px}}
+.fest{position:relative;height:30px;overflow:hidden;border-bottom:1px solid var(--line);background:var(--card)}.fest .fz-row{display:flex;height:30px;width:max-content}.fz{width:40px;height:30px;flex:none;display:block}
+.fest.th-eid{background:#0b2a3a}.fest.th-ny{background:#14123a}.fest.th-diwali{background:#1b1033}.fest.th-durga{background:#fff3e0}.fest.th-xmas{background:light-dark(#f3faf5,#0f231a)}
+.fest-t{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:var(--card);color:var(--ink);font-size:12.5px;font-weight:700;padding:3px 11px;border-radius:99px;box-shadow:0 1px 4px rgba(0,0,0,.2);white-space:nowrap;max-width:calc(100% - 24px);overflow:hidden;text-overflow:ellipsis}
+:is(.fest,.festpop,.fsw) .tw{animation:ftw 1.6s ease-in-out infinite}@keyframes ftw{0%,100%{opacity:1}50%{opacity:.25}}
+:is(.fest,.festpop,.fsw) .fl{transform-box:fill-box;transform-origin:50% 100%;animation:ffl .9s ease-in-out infinite alternate}@keyframes ffl{from{transform:scale(1,1)}to{transform:scale(.86,1.12)}}
+:is(.fest,.festpop,.fsw) .fall{animation:ffall 5s linear infinite}@keyframes ffall{from{transform:translateY(0)}to{transform:translateY(190px)}}
+:is(.fest,.festpop,.fsw) .pulse{transform-box:fill-box;transform-origin:center;animation:fpulse 1.6s ease-in-out infinite}@keyframes fpulse{50%{transform:scale(1.08);opacity:.85}}
+:is(.fest,.festpop,.fsw) .burst{transform-origin:0 0;animation:fburst 2.6s ease-out infinite;opacity:0}@keyframes fburst{0%{transform:scale(.1);opacity:0}15%{opacity:1}70%{opacity:1}100%{transform:scale(1.25);opacity:0}}
+:is(.fest,.festpop,.fsw) .spin{transform-origin:0 0;animation:fspin 14s linear infinite}@keyframes fspin{to{transform:rotate(360deg)}}
+:is(.fest,.festpop,.fsw) .pop{transform-box:fill-box;transform-origin:center;animation:fpop 3.2s ease-out infinite}@keyframes fpop{0%{transform:scale(0);opacity:0}20%{transform:scale(1.1);opacity:.8}100%{transform:scale(1);opacity:.75}}
+:is(.fest,.festpop,.fsw) .swing{transform-origin:0 0;animation:fswing 2.4s ease-in-out infinite alternate}@keyframes fswing{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
+:is(.fest,.festpop,.fsw) .wave{transform-origin:65px 76px;animation:fwave 2s ease-in-out infinite alternate}@keyframes fwave{from{transform:skewY(-2deg)}to{transform:skewY(2deg)}}
+.festpop{position:fixed;inset:0;z-index:300;display:grid;place-items:center;padding:20px;background:rgba(0,0,0,.45);opacity:0;transition:opacity .3s}.festpop[hidden]{display:none}.festpop.in{opacity:1}
+.fp-card{position:relative;width:min(340px,100%);background:var(--card);border-radius:18px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.35);transform:scale(.9);transition:transform .35s cubic-bezier(.2,1.4,.4,1)}.festpop.in .fp-card{transform:scale(1)}
+.fsc{display:block;width:100%;height:auto}.fp-b{padding:16px 18px 22px;text-align:center}.fp-b h2{font-size:22px;margin:0 0 6px;color:var(--ink)}.fp-b p{margin:0;color:var(--mute)}.fp-b .fp-from{margin-top:10px;font-size:12.5px;font-weight:700;color:var(--brandtx)}
+.fp-x{position:absolute;top:8px;right:8px;width:36px;height:36px;min-height:0;padding:0;border-radius:50%;border:0;background:rgba(0,0,0,.45);color:#fff;font-size:22px;line-height:1}
+.fp-bar{position:absolute;left:0;bottom:0;height:3px;width:100%;background:var(--brand);transform-origin:left;animation:fpbar 6.5s linear forwards}@keyframes fpbar{to{transform:scaleX(0)}}
+.fsr{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;display:grid;gap:10px;background:var(--card)}.fsr-a{display:flex;gap:10px;align-items:center}.fsr-a input[data-ff=n]{flex:1;min-width:0;font-weight:700}
+.fsw{width:40px;height:30px;border-radius:6px;overflow:hidden;flex:none;border:1px solid var(--line)}.fsw.th-eid{background:#0b2a3a}.fsw.th-ny{background:#14123a}.fsw.th-diwali{background:#1b1033}
+.fsr-b{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end}.fsr-b label{display:grid;gap:4px;font-size:12.5px;color:var(--mute);font-weight:600}.fsr-c{display:flex;gap:14px;align-items:center}.fsr-b .fsm{grid-column:1/-1}.fson{display:flex;gap:6px;align-items:center;font-size:13px;font-weight:600}
+@media(prefers-reduced-motion:reduce){.fest *,.festpop *{animation:none!important}}
 </style></head><body>
 <div class="app">
 <aside class="side"><div class="brand"><img alt="Anurag Traders, Distributor of Electrical Goods" src="data:image/webp;base64,__LOGO__"></div><nav id="nav" aria-label="Screens"></nav><div class="side-foot">Data comes from Tally exports. Nothing is written back to Tally.</div></aside>
 <div>
-<header class="top"><span class="fresh" id="fresh"><i></i><span id="asof">Loading…</span></span><span class="tright"><label id="vw" hidden for="who" title="See the app as a salesman sees it"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span class="vl">View as</span><select id="who" aria-label="View the app as"></select></label><div class="acct"><button class="acct-btn" data-acct="1" aria-haspopup="menu" aria-expanded="false" aria-controls="acctm" aria-label="Account menu"><span class="av" id="acctav" aria-hidden="true"></span><span id="me"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="acct-m" id="acctm" role="menu" hidden><div class="acct-h"><b id="acctn"></b><span id="acctr"></span></div><button role="menuitem" data-instm="1" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Install app on this phone</button><button role="menuitem" data-mypw="1" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M10.8 12.2L20 3M16 7l3 3M14 9l2 2"/></svg>Change password</button><button role="menuitem" data-signout="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l-5-5 5-5M5 12h11"/></svg>Sign out</button></div></div></span></header>
+<header class="top"><span class="fresh" id="fresh"><i></i><span id="asof">Loading…</span></span><span class="tright"><label id="vw" hidden for="who" title="See the app as a salesman sees it"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span class="vl">View as</span><select id="who" aria-label="View the app as"></select></label><div class="acct"><button class="acct-btn" data-acct="1" aria-haspopup="menu" aria-expanded="false" aria-controls="acctm" aria-label="Account menu"><span class="av" id="acctav" aria-hidden="true"></span><span id="me"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="acct-m" id="acctm" role="menu" hidden><div class="acct-h"><b id="acctn"></b><span id="acctr"></span></div><button role="menuitem" data-instm="1" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Install app on this phone</button><button role="menuitem" data-mypw="1" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M10.8 12.2L20 3M16 7l3 3M14 9l2 2"/></svg>Change password</button><button role="menuitem" data-signout="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l-5-5 5-5M5 12h11"/></svg>Sign out</button></div></div></span></header><div class="fest" id="fest" hidden></div>
 <div class="banner" id="ban" hidden><span id="bant"></span></div>
 <main id="main"><p class="empty">Loading…</p></main>
 </div></div>
-<div id="tip" role="tooltip"></div>
+<div id="tip" role="tooltip"></div><div id="festpop" class="festpop" hidden></div>
 <dialog id="dlg" aria-labelledby="dt"><form id="vf">
 <h2 id="dt">Record visit</h2>
 <label for="vq">Party<input id="vq" list="vl" autocomplete="off" placeholder="Type to search"><datalist id="vl"></datalist></label><p id="vstk" class="vstk" hidden>Stuck party: cash only. Do not give goods on credit. Collect the old dues.</p>
@@ -921,6 +942,93 @@ async function publish(kind,res,prog){
 const RAWD={rcpt:null,sales:null};
 function setRaw(){for(const k of['rcpt','sales']){const d=RAWD[k];if(!d)continue;const per=k==='rcpt'?D.meta.rp:D.meta.sp,ok=per&&per.length?new Set(per.map(p=>p.id)):null;
   const r=d.filter(x=>!ok||ok.has(x.id.replace(/_\d+$/,''))).sort((a,b)=>a.id.localeCompare(b.id,undefined,{numeric:true})).flatMap(x=>x.data().rows||[]).filter(x=>!NONPARTY.test(x.p||''));if(k==='rcpt')D.rcpt=r;else D.sales=r}}
+// ---------- festivals: decorations from 2 days before, greeting popup on the day (every other app open) ----------
+// Yearly ones repeat by month-day (y, ty); the rest have exact dates (f, t). The admin can change the list in Setup → Festivals.
+const FEST_DEF=[
+  {id:'xmas',n:'Christmas',y:'12-25',th:'xmas',m:'Merry Christmas',on:1},
+  {id:'ny',n:'New Year',y:'01-01',th:'ny',m:'Happy New Year',on:1},
+  {id:'mbihu27',n:'Magh Bihu',f:'2027-01-14',t:'2027-01-15',th:'bihu',m:'Happy Magh Bihu',on:1},
+  {id:'rday',n:'Republic Day',y:'01-26',th:'flag',m:'Happy Republic Day',on:1},
+  {id:'eidf27',n:'Eid ul-Fitr',f:'2027-03-10',t:'2027-03-10',th:'eid',m:'Eid Mubarak',on:1},
+  {id:'holi27',n:'Holi',f:'2027-03-22',t:'2027-03-22',th:'holi',m:'Happy Holi',on:1},
+  {id:'rbihu27',n:'Rongali Bihu',f:'2027-04-14',t:'2027-04-15',th:'bihu',m:'Happy Rongali Bihu',on:1},
+  {id:'eida27',n:'Eid ul-Adha',f:'2027-05-17',t:'2027-05-17',th:'eid',m:'Eid Mubarak',on:1},
+  {id:'iday',n:'Independence Day',y:'08-15',th:'flag',m:'Happy Independence Day',on:1},
+  {id:'durga27',n:'Durga Puja',f:'2027-10-06',t:'2027-10-10',th:'durga',m:'Happy Durga Puja',on:1},
+  {id:'kbihu27',n:'Kati Bihu',f:'2027-10-18',t:'2027-10-18',th:'bihu',m:'Happy Kati Bihu',on:1},
+  {id:'diwali27',n:'Diwali',f:'2027-10-29',t:'2027-10-29',th:'diwali',m:'Happy Diwali',on:1}];
+const FEST_TH=[['xmas','Christmas'],['ny','New Year'],['bihu','Bihu'],['holi','Holi'],['durga','Durga Puja'],['diwali','Diwali'],['eid','Eid'],['flag','National day']];
+const festList=()=>(T.fest&&T.fest.length?T.fest:FEST_DEF);
+// every date range this festival covers near day d (yearly ones: last, this and next year)
+function festOcc(x,d){if(x.y){const Y=+d.slice(0,4);return[Y-1,Y,Y+1].map(y=>({f:`${y}-${x.y}`,t:`${y}-${x.ty||x.y}`}))}return x.f?[{f:x.f,t:x.t||x.f}]:[]}
+// the festival to show today: one that is on today first, otherwise the nearest one starting within 2 days
+function festNow(d=today()){let best=null;for(const x of festList()){if(!x.on)continue;for(const o of festOcc(x,d)){if(d>o.t||d<addD(o.f,-2))continue;const on=d>=o.f;const s={x,...o,on,left:on?0:Math.round((pd(o.f)-pd(d))/864e5)};if(!best||(s.on&&!best.on)||(s.on===best.on&&s.f<best.f))best=s}}return best}
+const firstName=()=>(sess?.n||'').trim().split(/\s+/)[0]||'';
+const frand=(a,b)=>a+Math.random()*(b-a);
+// small repeated pieces for the band under the header
+function festPiece(th,i){const c=['#e53935','#43a047','#fbc02d','#1e88e5','#8e24aa'][i%5],dl=`style="animation-delay:${(i*0.37%2.2).toFixed(2)}s"`;
+  switch(th){
+  case'xmas':return`<svg viewBox="0 0 40 30" class="fz"><path d="M0 6 Q20 16 40 6" fill="none" stroke="#2e7d32" stroke-width="1.5"/><rect x="18" y="10" width="4" height="3" rx="1" fill="#555"/><ellipse cx="20" cy="17" rx="4" ry="5.5" fill="${['#e53935','#fbc02d','#43a047','#1e88e5'][i%4]}" class="tw" ${dl}/></svg>`;
+  case'ny':return`<svg viewBox="0 0 40 30" class="fz"><path d="M20 4 l2.2 5 5.3.4-4 3.6 1.2 5.2-4.7-2.8-4.7 2.8 1.2-5.2-4-3.6 5.3-.4z" fill="#f5c542" class="tw" ${dl}/><circle cx="6" cy="22" r="1.6" fill="${c}"/><rect x="31" y="20" width="4" height="2" fill="${c}" transform="rotate(30 33 21)"/></svg>`;
+  case'bihu':return`<svg viewBox="0 0 40 30" class="fz"><rect width="40" height="30" fill="#fff"/><rect y="0" width="40" height="3" fill="#c62828"/><rect y="27" width="40" height="3" fill="#c62828"/><rect y="5" width="40" height="1" fill="#c62828"/><rect y="24" width="40" height="1" fill="#c62828"/><path d="M20 9 l6 6-6 6-6-6z M20 12 l3 3-3 3-3-3z" fill="#c62828" fill-rule="evenodd"/><path d="M4 15 l3-3 3 3-3 3z M30 15 l3-3 3 3-3 3z" fill="#c62828"/></svg>`;
+  case'holi':return`<svg viewBox="0 0 40 30" class="fz"><circle cx="${8+i*7%24}" cy="${8+i*5%14}" r="5" fill="${['#ec407a','#ffca28','#66bb6a','#42a5f5','#ff7043','#ab47bc'][i%6]}" opacity=".85"/><circle cx="${30-i*3%20}" cy="${22-i*4%10}" r="3.2" fill="${['#42a5f5','#ff7043','#ab47bc','#ec407a','#ffca28'][i%5]}" opacity=".8"/></svg>`;
+  case'durga':return`<svg viewBox="0 0 40 30" class="fz"><path d="M0 4 Q20 22 40 4" fill="none" stroke="#2e7d32" stroke-width="1.2"/>${[6,13,20,27,34].map((x,k)=>`<circle cx="${x}" cy="${4+Math.round(18*Math.sin(Math.PI*x/40)*0.75)}" r="3.4" fill="${k%2?'#ffb300':'#f57c00'}"/>`).join('')}</svg>`;
+  case'diwali':return`<svg viewBox="0 0 40 30" class="fz"><path d="M10 22 Q20 30 30 22 Z" fill="#b5651d"/><path d="M9 22 h22" stroke="#8d4a14" stroke-width="2"/><path d="M20 9 C24 14 23 19 20 20 C17 19 16 14 20 9Z" fill="#ffb300" class="fl" ${dl}/><path d="M20 13 C22 16 21.5 18.5 20 19 C18.5 18.5 18 16 20 13Z" fill="#fff3c4" class="fl" ${dl}/></svg>`;
+  case'eid':return`<svg viewBox="0 0 40 30" class="fz"><path d="M14 6 A9 9 0 1 0 22 22 A7 7 0 1 1 14 6Z" fill="#f5c542"/><path d="M30 8 l1 2.2 2.4.2-1.8 1.6.6 2.4-2.2-1.3-2.2 1.3.6-2.4-1.8-1.6 2.4-.2z" fill="#f5c542" class="tw" ${dl}/></svg>`;
+  case'flag':return`<svg viewBox="0 0 40 30" class="fz"><rect width="40" height="10" fill="#ff9933"/><rect y="10" width="40" height="10" fill="#fff"/><rect y="20" width="40" height="10" fill="#138808"/>${i%3===1?'<circle cx="20" cy="15" r="3.6" fill="none" stroke="#000080" stroke-width="1"/>':''}</svg>`}
+  return''}
+function festBand(){const e=$('fest');if(!e)return;const F=sess?festNow():null;if(!F){if(!e.hidden){e.hidden=true;e.innerHTML=''}document.body.dataset.fest='';return}
+  const k=F.x.id+F.f+F.on+F.left;if(e.dataset.k===k&&!e.hidden)return;e.dataset.k=k;document.body.dataset.fest=F.x.th;
+  const wd=new Date(pd(F.f)).toLocaleDateString('en-IN',{weekday:'long'}),nm=firstName();
+  const txt=F.on?`${F.x.m}${nm?', '+nm:''}!`:F.left===1?`${F.x.n} is tomorrow`:`${F.x.n} on ${wd}`;
+  e.className='fest th-'+F.x.th;e.innerHTML=`<div class="fz-row" aria-hidden="true">${Array.from({length:64},(_,i)=>festPiece(F.x.th,i)).join('')}</div><span class="fest-t">${esc(txt)}</span>`;e.hidden=false}
+// the larger animated picture in the greeting
+function festScene(th){const W=300,H=170;let s='';
+  const snow=n=>Array.from({length:n},(_,i)=>`<circle cx="${frand(5,W-5).toFixed(0)}" cy="-6" r="${frand(1.5,3.2).toFixed(1)}" fill="#fff" class="fall" style="animation-duration:${frand(3,6).toFixed(1)}s;animation-delay:${frand(0,4).toFixed(1)}s"/>`).join('');
+  switch(th){
+  case'xmas':s=`<rect width="${W}" height="${H}" fill="#0d3b2e"/>${snow(26)}<rect x="142" y="140" width="16" height="20" fill="#6d4c41"/>
+    <path d="M150 30 L205 95 H182 L215 140 H85 L118 95 H95 Z" fill="#2e7d32"/><path d="M150 30 L190 78 H110 Z" fill="#388e3c"/>
+    ${[[130,90,'#e53935'],[168,98,'#fbc02d'],[120,128,'#1e88e5'],[150,118,'#e53935'],[185,130,'#fbc02d'],[140,72,'#fff'],[160,60,'#e53935'],[105,132,'#fbc02d'],[196,120,'#e53935']].map(([x,y,c],i)=>`<circle cx="${x}" cy="${y}" r="5" fill="${c}" class="tw" style="animation-delay:${(i*0.3).toFixed(1)}s"/>`).join('')}
+    <path d="M150 14 l5 10.5 11.5 1-8.7 7.7 2.6 11.3-10.4-6.1-10.4 6.1 2.6-11.3-8.7-7.7 11.5-1z" fill="#ffd54f" class="pulse"/>
+    <rect x="40" y="138" width="34" height="22" fill="#e53935"/><rect x="54" y="138" width="6" height="22" fill="#fbc02d"/><rect x="226" y="132" width="40" height="28" fill="#1e88e5"/><rect x="243" y="132" width="6" height="28" fill="#fff"/>`;break;
+  case'ny':s=`<rect width="${W}" height="${H}" fill="#14123a"/>${[[70,55,'#f5c542',0],[220,45,'#ec407a',0.8],[150,35,'#42a5f5',1.6],[250,95,'#66bb6a',2.2],[45,105,'#ff7043',1.2]].map(([x,y,c,d])=>`<g transform="translate(${x} ${y})"><g class="burst" style="animation-delay:${d}s">${Array.from({length:12},(_,i)=>`<line x1="0" y1="6" x2="0" y2="26" stroke="${c}" stroke-width="2.4" stroke-linecap="round" transform="rotate(${i*30})"/>`).join('')}<circle r="3" fill="#fff"/></g></g>`).join('')}
+    <text x="150" y="150" text-anchor="middle" font-size="42" font-weight="800" fill="#f5c542" class="pulse">${+today().slice(0,4)+(today().slice(5)>'06'?1:0)}</text>`;break;
+  case'bihu':s=`<rect width="${W}" height="${H}" fill="#fff8ec"/><rect x="20" y="18" width="260" height="134" fill="#fff" stroke="#e8d9c0"/><rect x="20" y="18" width="260" height="14" fill="#c62828"/><rect x="20" y="138" width="260" height="14" fill="#c62828"/><rect x="20" y="36" width="260" height="2.5" fill="#c62828"/><rect x="20" y="131" width="260" height="2.5" fill="#c62828"/>
+    ${Array.from({length:9},(_,i)=>{const x=40+i*28;return`<path d="M${x} 72 l12 12-12 12-12-12z M${x} 78 l6 6-6 6-6-6z" fill="#c62828" fill-rule="evenodd"/>`}).join('')}
+    ${Array.from({length:16},(_,i)=>`<g class="fall" style="animation-duration:${frand(4,7).toFixed(1)}s;animation-delay:${frand(0,5).toFixed(1)}s"><circle cx="${frand(10,290).toFixed(0)}" cy="-8" r="3.2" fill="${i%2?'#ba68c8':'#f48fb1'}"/></g>`).join('')}`;break;
+  case'holi':s=`<rect width="${W}" height="${H}" fill="#fffdf7"/>${Array.from({length:14},(_,i)=>`<circle cx="${frand(20,280).toFixed(0)}" cy="${frand(20,150).toFixed(0)}" r="${frand(14,34).toFixed(0)}" fill="${['#ec407a','#ffca28','#66bb6a','#42a5f5','#ff7043','#ab47bc'][i%6]}" opacity=".75" class="pop" style="animation-delay:${(i*0.25).toFixed(2)}s"/>`).join('')}`;break;
+  case'durga':s=`<rect width="${W}" height="${H}" fill="#3e0d0d"/><g transform="translate(150 98)"><g class="spin">${Array.from({length:24},(_,i)=>`<line x1="0" y1="34" x2="0" y2="${i%2?52:64}" stroke="#ffb300" stroke-width="2" stroke-linecap="round" transform="rotate(${i*15})"/>`).join('')}</g><circle r="28" fill="#ffca28" class="pulse"/><circle r="16" fill="#ff7043"/></g>
+    <path d="M0 10 Q150 70 300 10" fill="none" stroke="#2e7d32" stroke-width="2"/>${Array.from({length:15},(_,i)=>{const x=10+i*20,y=10+60*Math.sin(Math.PI*x/300)*0.9;return`<circle cx="${x}" cy="${y.toFixed(0)}" r="7" fill="${i%2?'#ffb300':'#f57c00'}"/>`}).join('')}`;break;
+  case'diwali':s=`<rect width="${W}" height="${H}" fill="#1b1033"/><g transform="translate(150 62)"><g class="spin">${Array.from({length:8},(_,i)=>`<ellipse rx="8" ry="22" fill="${['#ec407a','#ffca28','#66bb6a','#42a5f5'][i%4]}" opacity=".8" transform="rotate(${i*45}) translate(0 -26)"/>`).join('')}</g><circle r="12" fill="#ffca28"/></g>
+    ${[50,100,150,200,250].map((x,i)=>`<g transform="translate(${x} 138)"><path d="M-18 0 Q0 18 18 0 Z" fill="#b5651d"/><path d="M-19 0 h38" stroke="#8d4a14" stroke-width="3"/><path d="M0 -24 C7 -14 6 -5 0 -3 C-6 -5 -7 -14 0 -24Z" fill="#ffb300" class="fl" style="animation-delay:${i*0.2}s"/><path d="M0 -16 C3 -11 3 -6 0 -5 C-3 -6 -3 -11 0 -16Z" fill="#fff3c4" class="fl" style="animation-delay:${i*0.2}s"/></g>`).join('')}
+    ${Array.from({length:14},(_,i)=>`<circle cx="${frand(10,290).toFixed(0)}" cy="${frand(8,100).toFixed(0)}" r="1.8" fill="#fff" class="tw" style="animation-delay:${frand(0,2).toFixed(1)}s"/>`).join('')}`;break;
+  case'eid':s=`<rect width="${W}" height="${H}" fill="#0b2a3a"/>${Array.from({length:22},(_,i)=>`<circle cx="${frand(10,290).toFixed(0)}" cy="${frand(8,160).toFixed(0)}" r="${frand(1,2.2).toFixed(1)}" fill="#fff" class="tw" style="animation-delay:${frand(0,2).toFixed(1)}s"/>`).join('')}
+    <path d="M150 30 A55 55 0 1 0 190 125 A43 43 0 1 1 150 30Z" fill="#f5c542" class="pulse"/>
+    ${[[60,0],[240,0.6]].map(([x,d])=>`<g transform="translate(${x} 0)"><g class="swing" style="animation-delay:${d}s"><line x1="0" y1="0" x2="0" y2="40" stroke="#c9a227" stroke-width="1.5"/><path d="M-12 40 h24 l-4 34 h-16 z" fill="#c9a227"/><rect x="-7" y="46" width="14" height="22" rx="3" fill="#ffe082" class="fl"/><path d="M-6 74 h12 l-6 8z" fill="#c9a227"/></g></g>`).join('')}`;break;
+  case'flag':s=`<rect width="${W}" height="${H}" fill="#eef4fb"/><rect x="60" y="18" width="5" height="146" fill="#8d6e63"/><g class="wave"><rect x="65" y="22" width="170" height="36" fill="#ff9933"/><rect x="65" y="58" width="170" height="36" fill="#fff" stroke="#e0e0e0"/><rect x="65" y="94" width="170" height="36" fill="#138808"/>
+    <g transform="translate(150 76)"><g class="spin"><circle r="15" fill="none" stroke="#000080" stroke-width="2"/>${Array.from({length:24},(_,i)=>`<line x1="0" y1="0" x2="0" y2="15" stroke="#000080" stroke-width=".8" transform="rotate(${i*15})"/>`).join('')}</g></g></g>`;break}
+  return`<svg viewBox="0 0 ${W} ${H}" class="fsc" aria-hidden="true">${s}</svg>`}
+// every other app open on the festival day: 1st, 3rd, 5th...
+const FPOP_K=()=>`at_fo_${st.uid||'x'}_${today()}`;let fpT=0;
+function festOpen(){if(!sess||st.mustPw)return;const F=festNow();if(!F||!F.on)return;let n=1;try{n=(+localStorage.getItem(FPOP_K())||0)+1;localStorage.setItem(FPOP_K(),String(n))}catch(e){n=(st.fpN=(st.fpN||0)+1)}if(n%2===1)festPop(F)}
+function festPop(F){const e=$('festpop');if(!e)return;const nm=firstName();clearTimeout(fpT);
+  e.innerHTML=`<div class="fp-card th-${F.x.th}" role="dialog" aria-label="${esc(F.x.m)}">${festScene(F.x.th)}<div class="fp-b"><h2>${esc(F.x.m)}${nm?`, ${esc(nm)}`:''}!</h2><p>Wishing you and your family a happy ${esc(F.x.n)}.</p><p class="fp-from">From all of us at Anurag Traders</p></div><button class="fp-x" data-fpx="1" aria-label="Close">×</button><i class="fp-bar"></i></div>`;
+  e.hidden=false;requestAnimationFrame(()=>e.classList.add('in'));fpT=setTimeout(festClose,6500)}
+function festClose(){const e=$('festpop');if(!e||e.hidden)return;clearTimeout(fpT);e.classList.remove('in');setTimeout(()=>{e.hidden=true;e.innerHTML=''},300)}
+let fsHid=0,fsDay=today();
+document.addEventListener('visibilitychange',()=>{if(document.hidden){fsHid=Date.now();return}if(fsHid&&Date.now()-fsHid>5*60000)festOpen();fsHid=0});
+setInterval(()=>{if(today()!==fsDay){fsDay=today();festBand()}},60000);
+// Setup → Festivals (admin)
+function sFest(){const L=festList();
+  const row=(x,i)=>`<div class="fsr" data-fi="${i}"><div class="fsr-a"><span class="fsw th-${esc(x.th)}">${festPiece(x.th,1)}</span><input data-ff="n" value="${esc(x.n)}" aria-label="Festival name"><label class="fson"><input type="checkbox" data-ff="on"${x.on?' checked':''}> On</label></div>
+    <div class="fsr-b">${x.y?`<label>Every year on<input data-ff="y" type="date" value="${esc((today().slice(0,4))+'-'+x.y)}"></label>${x.ty&&x.ty!==x.y?`<label>to<input data-ff="ty" type="date" value="${esc(today().slice(0,4)+'-'+x.ty)}"></label>`:''}`:`<label>From<input data-ff="f" type="date" value="${esc(x.f||'')}"></label><label>To<input data-ff="t" type="date" value="${esc(x.t||x.f||'')}"></label>`}
+    <label>Look<select data-ff="th">${FEST_TH.map(([k,n])=>`<option value="${k}"${k===x.th?' selected':''}>${n}</option>`).join('')}</select></label><label class="fsm">Greeting<input data-ff="m" value="${esc(x.m||'')}" placeholder="e.g. Happy Holi"></label></div>
+    <div class="fsr-c"><button data-fprev="${i}">Preview</button><button data-fdel="${i}" class="lnk">Remove</button></div></div>`;
+  return`<h2>Festivals</h2><p class="sm" style="margin:4px 0 14px">Decorations show at the top from 2 days before and end at midnight after the festival. On the festival day, everyone gets a greeting with their name every other time they open the app. Festivals that move each year (Bihu, Holi, Eid, Durga Puja, Diwali) need their dates set each year. Eid dates depend on the moon, so check them closer to the day.</p>
+  <div class="fsl">${L.map(row).join('')}</div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px"><button class="pri" data-fadd="1">Add festival</button>${T.fest&&T.fest.length?'<button data-freset="1">Go back to the standard list</button>':''}</div>`}
+async function festSave(L){T.fest=L;show();festBand();try{await tput('cfg/fest',{list:L})}catch(e){say('Could not save. Try again.')}}
+
 // ---------- device-only storage (demo mode) ----------
 const LK=['stock','stockv','meta','master','outs','rcpt','sales','osnap','rates','ov','amap','visits','att','pins','log','routes','bounce','rt','week'];
 function loadLocal(){try{const j=JSON.parse(localStorage.getItem('at_demo')||'null');if(j){for(const k of LK)if(j[k]!==undefined)D[k]=j[k];B=book()}}catch(e){}}
@@ -951,7 +1059,7 @@ function listen(db){
   if(SBON&&role()==='salesman'){const P={};
     const part=k=>Object.keys(P).filter(id=>P[id].k===k).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true})).flatMap(id=>P[id].rows||[]);
     coll('sv',d=>{for(const k in P)delete P[k];for(const x of d)P[x.id]=x.data();const m=Object.values(P).find(x=>x.k==='meta')||{};
-      setStd(m.std||{});D.meta=m.meta||{};D.ov=m.ov||{};D.amap=m.amap||{};D.week=m.week||{};D.routes=m.routes||{};T.cal={off:{},on:{},...(m.cal||{})};T.targets=m.targets||{};
+      setStd(m.std||{});D.meta=m.meta||{};D.ov=m.ov||{};D.amap=m.amap||{};D.week=m.week||{};D.routes=m.routes||{};T.cal={off:{},on:{},...(m.cal||{})};T.fest=m.fest||null;T.targets=m.targets||{};
       D.master=part('master');D.outs=m.hasOuts?part('outs'):null;D.rcpt=part('rcpt').filter(x=>!NONPARTY.test(x.p||''));D.sales=part('sales').filter(x=>!NONPARTY.test(x.p||''));D.osnap=(Object.values(P).find(x=>x.k==='osnap')||{}).m||{}});
     coll('rates',d=>{D.rates=rows(d)});coll('stockq',d=>{D.stock=stockFrom(d);D.skmap=d.find(x=>x.id==='map')?.data()||{}});coll('bounce',d=>{D.bounce=d.map(x=>({id:x.id,...x.data()}))});coll('route',d=>{D.rt=d.map(x=>x.data())});
     coll('visits',d=>{D.visits=d.map(x=>({id:x.id,...x.data()}))});coll('att',d=>{D.att=d.map(x=>({id:x.id,...x.data()}))});
@@ -968,7 +1076,7 @@ function listen(db){
   T.tasks=[];T.done={};T.people={};
   coll('tasks',d=>{T.tasks=d.map(x=>({id:x.id,...x.data()}))});
   coll('tdone',d=>{T.done=Object.fromEntries(d.map(x=>[x.id,x.data()]))});
-  coll('cfg',d=>{const acd=d.find(x=>x.id==='acts');T.acts=acd?(acd.data().m||{}):{};const sd=d.find(x=>x.id==='std');if(sd)setStd(sd.data());else if(SBON)st.stdOk=1;const c=d.find(x=>x.id==='cal');T.cal=c?{off:{},on:{},...c.data()}:{off:{},on:{}};T.targets=Object.fromEntries(d.filter(x=>x.id.startsWith('tg_')).map(x=>[x.id.slice(3),x.data().m||{}]));if(T.tgEd)for(const[m,xs]of Object.entries(T.tgEd)){T.targets[m]={...(T.targets[m]||{})};for(const[x,g]of Object.entries(xs))T.targets[m][x]={...(T.targets[m][x]||{}),...g}}});
+  coll('cfg',d=>{const fsd=d.find(x=>x.id==='fest');T.fest=fsd?(fsd.data().list||null):null;const acd=d.find(x=>x.id==='acts');T.acts=acd?(acd.data().m||{}):{};const sd=d.find(x=>x.id==='std');if(sd)setStd(sd.data());else if(SBON)st.stdOk=1;const c=d.find(x=>x.id==='cal');T.cal=c?{off:{},on:{},...c.data()}:{off:{},on:{}};T.targets=Object.fromEntries(d.filter(x=>x.id.startsWith('tg_')).map(x=>[x.id.slice(3),x.data().m||{}]));if(T.tgEd)for(const[m,xs]of Object.entries(T.tgEd)){T.targets[m]={...(T.targets[m]||{})};for(const[x,g]of Object.entries(xs))T.targets[m][x]={...(T.targets[m][x]||{}),...g}}});
   if(st.admin||st.editor)coll('people',d=>{const p=d.find(x=>x.id==='map');T.people=p?{...(p.data().m||{})}:{}});
 }
 // ---------- live database: sign-in, data, staff ----------
@@ -1047,7 +1155,7 @@ async function buildViews(){if(!SBON||!boss()||!st.db?.bulk||D.sample)return;if(
     const tg={};for(const[m,x]of Object.entries(T.targets||{}))if(x&&x[s])tg[m]={[s]:x[s]};
     const routes={};for(const[id,r]of Object.entries(D.routes||{}))if(r.s===s)routes[id]=r;
     const pick=o=>Object.fromEntries(Object.entries(o).filter(([k])=>ks.has(k)));
-    P.push(['meta',{k:'meta',meta,ov,amap:D.amap,routes,cal:T.cal,targets:tg,hasOuts:!!D.outs,std:{out:pick(STD_OUT),rcpt:pick(STD_RCPT),hist:pick(STD_HIST),move:MOVE},week:(D.week||{})[s]?{[s]:D.week[s]}:{}}]);
+    P.push(['meta',{k:'meta',meta,ov,amap:D.amap,routes,cal:T.cal,fest:T.fest||null,targets:tg,hasOuts:!!D.outs,std:{out:pick(STD_OUT),rcpt:pick(STD_RCPT),hist:pick(STD_HIST),move:MOVE},week:(D.week||{})[s]?{[s]:D.week[s]}:{}}]);
     const ch=(k,a,n)=>chunk(a,n).forEach((c,i)=>P.push([k+'~'+i,{k,rows:c}]));
     ch('master',D.master.filter(p=>inK(p.n)),300);ch('outs',(D.outs||[]).filter(x=>inK(x.n)),300);ch('rcpt',D.rcpt.filter(x=>inK(x.p)),400);ch('sales',D.sales.filter(x=>inK(x.p)),400);
     const os={};for(const[d,m]of Object.entries(D.osnap||{})){const f={};for(const[k,v]of Object.entries(m))if(ks.has(k))f[k]=v;os[d]=f}P.push(['osnap',{k:'osnap',m:os}]);
@@ -1228,6 +1336,7 @@ function show(){
   $('me').textContent=sess.n;document.querySelector('[data-signout]').hidden=false;instSync();document.querySelector('[data-mypw]').hidden=!SBON;
   $('acctav').textContent=sess.n.split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();$('acctn').textContent=sess.n;$('acctr').textContent={admin:'Admin',manager:'Manager',salesman:'Salesman'}[sess.r]||'';
   if(SBON&&st.pwOpen){pwScr(false);return}
+  festBand();if(!st.fpDone){st.fpDone=1;setTimeout(festOpen,900)}
   if(false){$('nav').innerHTML='';$('main').innerHTML=`<h2>Almost there</h2><p style="margin-top:10px">Your login is not linked to a salesman yet. Ask the owner to open Setup, then Team, and link you.</p>`;return}
   if(st.view&&(st.tab==='setup'||st.tab==='dash'))st.tab='today';if(!boss()&&st.tab==='setup'||!A()&&(st.tab==='dash'||st.tab==='notes')||st.view&&st.tab==='notes')st.tab='today';if(role()==='manager'&&!mgrSal()&&!['setup','tasks'].includes(st.tab))st.tab='setup';
   $('vw').hidden=!realA();if(realA())$('who').innerHTML=viewOpts();
@@ -2484,10 +2593,10 @@ function sBackup(){const b=st.bk,a=bkAge();
   <button class="pri big2" data-backup="1" style="margin:16px 0">Download backup now</button>
   <ol class="nlist"><li>The file goes to your Downloads folder.</li><li>Copy it to Google Drive or a pen drive. Keep the last 4 to 5 files.</li><li>The app reminds you here and on the Dashboard when 7 days have passed.</li><li>To bring data back from a file, send it to the person who looks after the app. Restoring is not a button, so nobody can overwrite live data by mistake.</li></ol>`}
 // Setup's parts, shared by its chips and the left-menu drop-down
-function setupSubs(){return[['up','Upload data'],...(A()?[['new','New parties']]:[]),['area','Areas'],...(ROUTES_ON?[['routes','Beat routes']]:[]),['bounce','Bounced cheques'],...(A()&&!st.view?[['tgt','Targets'],['stk','Stuck money']]:[]),...(A()?[['team',SBON?'Staff':'Team'],['log',SBON?'Activity log':'Sign-in log']]:[]),...(realA()&&SBON&&!st.view&&!st.viewM?[['backup','Backup']]:[])]}
+function setupSubs(){return[['up','Upload data'],...(A()?[['new','New parties']]:[]),['area','Areas'],...(ROUTES_ON?[['routes','Beat routes']]:[]),['bounce','Bounced cheques'],...(A()&&!st.view?[['tgt','Targets'],['stk','Stuck money']]:[]),...(A()?[['team',SBON?'Staff':'Team'],['log',SBON?'Activity log':'Sign-in log']]:[]),...(realA()&&!st.view&&!st.viewM?[['fest','Festivals']]:[]),...(realA()&&SBON&&!st.view&&!st.viewM?[['backup','Backup']]:[])]}
 const subBadge=k=>`${k==='new'&&unmatched().length?` (${unmatched().length})`:''}${k==='team'&&pendingJoin().length?` (${pendingJoin().length})`:''}${k==='backup'&&bkDue()?' (due)':''}${k==='stk'&&A()&&!st.view?(n=>n?` (${n})`:'')(stkCands().L.length):''}`;
-function setup(){const sb=setupSubs();if(st.sub==='backup'&&!(realA()&&SBON&&!st.view&&!st.viewM))st.sub='up';if(!A()&&(st.sub==='team'||st.sub==='log'||st.sub==='new'||st.sub==='tgt'||st.sub==='stk'))st.sub='up';
-  return`<div class="chips" style="margin-bottom:16px">${sb.map(([k,n])=>`<button data-sub="${k}" aria-pressed="${k===st.sub}">${n}${subBadge(k)}</button>`).join('')}</div>`+({up:sUp,new:sNew,area:sArea,routes:sRoutes,bounce:sBounce,team:SBON?sStaff:sTeam,log:SBON?sAct:sLog,backup:sBackup,tgt:sTargets,stk:sStuck})[st.sub]()}
+function setup(){const sb=setupSubs();if(st.sub==='fest'&&!(realA()&&!st.view&&!st.viewM))st.sub='up';if(st.sub==='backup'&&!(realA()&&SBON&&!st.view&&!st.viewM))st.sub='up';if(!A()&&(st.sub==='team'||st.sub==='log'||st.sub==='new'||st.sub==='tgt'||st.sub==='stk'))st.sub='up';
+  return`<div class="chips" style="margin-bottom:16px">${sb.map(([k,n])=>`<button data-sub="${k}" aria-pressed="${k===st.sub}">${n}${subBadge(k)}</button>`).join('')}</div>`+({up:sUp,new:sNew,area:sArea,routes:sRoutes,bounce:sBounce,team:SBON?sStaff:sTeam,log:SBON?sAct:sLog,backup:sBackup,tgt:sTargets,stk:sStuck,fest:sFest})[st.sub]()}
 // upload messages are sorted into three kinds so problems stand out
 const ISS_OK=/^(Sales read|Every voucher balances)/,ISS_INFO=/zero-value bill|no party line, only a round off line|^(Left out|No Receipt vouchers in this file|Tally's Total row shows .*several parties)|contractors: phone only|only a credit balance|have no real area|different salesman in the app|negative stock|have no cash price|appears twice\. The first row is used|had no prices and/;
 const issKind=t=>ISS_OK.test(t)?'ok':ISS_INFO.test(t)?'info':'warn';
@@ -2809,6 +2918,11 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button,li[
   else if(d.hideadd){const w=K($('hidew').value);if(!w){say('Type a brand name.');return}if(!hideWords().includes(w))await skSave(null,[...hideWords(),w]);say(tc(w)+' hidden')}
   else if(d.hidedel){await skSave(null,hideWords().filter(x=>x!==d.hidedel));say(tc(d.hidedel)+' shown again')}
   else if(d.vqsend){vqFlush(1)}
+  else if(d.fpx){festClose()}
+  else if(d.fprev){const x=festList()[+d.fprev];if(x)festPop({x,on:1})}
+  else if(d.fadd){if(!realA())return;const t=today();festSave([...festList(),{id:'f'+Date.now().toString(36),n:'New festival',f:t,t,th:'diwali',m:'Happy festival',on:1}])}
+  else if(d.fdel){if(!realA())return;const L=festList();if(!confirm(`Remove ${L[+d.fdel]?.n||'this festival'}?`))return;festSave(L.filter((_,i)=>i!==+d.fdel))}
+  else if(d.freset){if(!realA()||!confirm('Go back to the standard festival list? Your changes to the list will be lost.'))return;festSave([])}
   else if(d.gall){st.gAll=d.gall==='1';show()}else if(d.n3all){st.n3All=d.n3all==='1';show()}else if(d.dueall){st.dueAll=d.dueall==='1';show()}
   else if(d.rcall){st.rcAll=1;show()}
   else if(d.skall){st.skAll=1;show()}
@@ -2831,6 +2945,9 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button,li[
 });
 document.addEventListener('submit',e=>{if(e.target.id==='lf'){e.preventDefault();signIn()}});
 document.addEventListener('change',async e=>{const t=e.target,d=t.dataset;
+  if(d.ff&&realA()){const i=+t.closest('[data-fi]').dataset.fi,L=festList().map(x=>({...x})),x=L[i];if(!x)return;const k=d.ff;
+    if(k==='on')x.on=t.checked?1:0;else if(k==='y'||k==='ty'){if(t.value)x[k]=t.value.slice(5)}else if(k==='f'){x.f=t.value;if(!x.t||x.t<x.f)x.t=x.f}else if(k==='t'){x.t=t.value<x.f?x.f:t.value}else x[k]=t.value.trim()||x[k];
+    festSave(L);return}
   if(d.with!==undefined){const x=me(),day=today(),cur=(D.rt||[]).find(r=>r.s===x&&r.d===day),{id:_i,...c0}=cur||{},rec={...c0,s:x,d:day,w:t.value};if(!rec.w)delete rec.w;
     try{await put('route/'+x+'_'+day,rec);D.rt=[...(D.rt||[]).filter(r=>!(r.s===x&&r.d===day)),rec];show();say(t.value?`You can now record visits for ${tc(t.value)}'s parties today.`:'Back to only your parties.')}catch(err){say('Could not save. Try again.')}return}
   if(t.id==='who'){setView(t.value)}else if(t.id==='os'){st.os=t.value;show()}else if(t.id==='rm'){st.rm=t.value;st.rday='';show()}else if(t.id==='es'){st.es=t.value;show()}else if(t.id==='vm'){st.vm=t.value;show()}else if(t.id==='rf'||t.id==='rt'){if(t.value){st[t.id]=t.value;show()}}else if(t.id==='rs'){st.rs=t.value;show()}
