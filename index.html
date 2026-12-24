@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-UD6l/cWd+y0jvroYiiuYPsL7qJT25zYuHw/talwjMuA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://jvbbjdocflfpeylpjmyg.supabase.co wss://jvbbjdocflfpeylpjmyg.supabase.co; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-5cHvH7g99Y/z3OZjS+66dQ4xPr9zhBfrfdaspB/iXmk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://jvbbjdocflfpeylpjmyg.supabase.co wss://jvbbjdocflfpeylpjmyg.supabase.co; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
 <meta name="referrer" content="no-referrer">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#004c86">
@@ -584,8 +584,9 @@ const K=s=>String(s??'').replace(/\s+/g,' ').trim().toUpperCase();
 const rs=n=>(n<0?'-':'')+'₹'+Math.round(Math.abs(n)).toLocaleString('en-IN'),sum=(a,f)=>a.reduce((t,x)=>t+(f(x)||0),0);
 const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 // the business runs on Indian time: today's date and clock times are always IST, whatever the phone is set to
-const IST='Asia/Kolkata',istDay=(d=new Date())=>new Intl.DateTimeFormat('en-CA',{timeZone:IST,year:'numeric',month:'2-digit',day:'2-digit'}).format(d);
-const today=()=>istDay(),pd=s=>{const[y,m,d]=s.split('-');return new Date(+y,m-1,+d)};
+const IST='Asia/Kolkata',IST_F=new Intl.DateTimeFormat('en-CA',{timeZone:IST,year:'numeric',month:'2-digit',day:'2-digit'}),istDay=(d=new Date())=>IST_F.format(d);
+// today's IST date, worked out at most once a second (it is asked for thousands of times per screen)
+let TD_at=0,TD_v='';const today=()=>{const n=Date.now();if(n-TD_at>1000||n<TD_at){TD_v=IST_F.format(n);TD_at=n}return TD_v},pd=s=>{const[y,m,d]=s.split('-');return new Date(+y,m-1,+d)};
 const dshow=s=>s?pd(s).toLocaleDateString('en-IN',{day:'numeric',month:'short'}):'';
 const cr=n=>{const a=Math.abs(n),g=n<0?'-':'';return a>=1e7?g+'₹'+(a/1e7).toFixed(2)+' Cr':a>=1e5?g+'₹'+(a/1e5).toFixed(1)+' L':rs(n)};
 const tc=x=>String(x??'');// names are shown exactly as Tally has them (capitals included)
@@ -1154,7 +1155,7 @@ function sbDb(c){const mem=new Map(),subs=new Map(),tmr={};
 // manager, the app rebuilds each salesman's copy: his parties' party-sheet rows, outstanding, receipts, sales,
 // snapshots, assignments, routes and his own targets. Nothing about other salesmen goes into it.
 const SV_FEED=new Set(['book','master','outs','rcpt','sales','osnap','assign','cfg']);
-let svT;function svLater(){if(!SBON||!boss()||D.sample)return;clearTimeout(svT);st.svBusy=1;svT=setTimeout(()=>buildViews().catch(e=>{st.svErr=e.message||'failed';st.svBusy=0;show()}),2500)}
+let svT;function svLater(){if(!SBON||!boss()||D.sample)return;clearTimeout(svT);st.svBusy=1;svT=setTimeout(()=>buildViews().catch(e=>{st.svErr=e.message||'failed';st.svBusy=0;show()}),5000)}
 function svParties(){const S=salesmen(),own=new Map(S.map(x=>[x,new Set()])),add=(x,k)=>{const o=own.get(x);if(o&&k)o.add(k)};
   for(const p of B.parties){add(p.s,p.k);add(p.ms,p.k)}
   for(const k of new Set([...Object.keys(D.ov),...Object.keys(STD_HIST),...Object.keys(STD_RCPT),...Object.keys(STD_OUT)])){const o=ovOf(k);add(o.s,k);for(const h of histOf(k))add(h.s,k);for(const v of Object.values(o.per||{}))add(v,k);if(STD_RCPT[k])add(STD_RCPT[k],k)}
@@ -1174,11 +1175,14 @@ async function buildViews(){if(!SBON||!boss()||!st.db?.bulk||D.sample)return;if(
     ch('master',D.master.filter(p=>inK(p.n)),300);ch('outs',(D.outs||[]).filter(x=>inK(x.n)),300);ch('rcpt',D.rcpt.filter(x=>inK(x.p)),400);ch('sales',D.sales.filter(x=>inK(x.p)),400);
     const os={};for(const[d,m]of Object.entries(D.osnap||{})){const f={};for(const[k,v]of Object.entries(m))if(ks.has(k))f[k]=v;os[d]=f}P.push(['osnap',{k:'osnap',m:os}]);
     for(const[id,data]of P){const full=s+'~'+id;ids.push(full);out.push({id:full,data:{...data,o:s},owner:s})}}
-  await st.db.bulk('sv',out);
+  // only pieces whose content changed since this device last sent them (a one-party change touches two salesmen, not all)
+  const hs=st.svHash||(st.svHash=new Map()),hk=x=>{const t=JSON.stringify(x);let h=5381;for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))|0;return t.length+':'+h},todo=[],hn=[];
+  for(const o of out){const h=hk(o.data);if(hs.get(o.id)!==h){todo.push(o);hn.push([o.id,h])}}
+  if(todo.length)await st.db.bulk('sv',todo);for(const[i,h]of hn)hs.set(i,h);st.svSent=todo.length;
   // small list of every salesman's parties (name, area, dues) so a salesman travelling with another can record visits for his parties
-  try{const by={};for(const p of B.parties){if(!p.s)continue;(by[p.s]=by[p.s]||[]).push([p.n,p.a||'',Math.round(p.net||0)])}await st.db.doc('pdir/all').set({at:new Date().toISOString(),by})}catch(e){console.warn('pdir',e)}
-  const old=(await st.db.get('sv','~index'))?.ids||[];await st.db.bulkDel('sv',old.filter(x=>!ids.includes(x)));
-  const at=new Date().toISOString();await st.db.bulk('sv',[{id:'~index',data:{ids,at,n:own.size},owner:null}]);
+  try{const by={};for(const p of B.parties){if(!p.s)continue;(by[p.s]=by[p.s]||[]).push([p.n,p.a||'',Math.round(p.net||0)])}const h=JSON.stringify(by);if(st.pdirH!==h){await st.db.doc('pdir/all').set({at:new Date().toISOString(),by});st.pdirH=h}}catch(e){console.warn('pdir',e)}
+  const ix=JSON.stringify(ids);if(st.svIx!==ix){const old=(await st.db.get('sv','~index'))?.ids||[];const gone=old.filter(x=>!ids.includes(x));if(gone.length)await st.db.bulkDel('sv',gone);st.svIx=ix}
+  const at=new Date().toISOString();if(todo.length||!st.svIxAt||Date.now()-st.svIxAt>3e5){await st.db.bulk('sv',[{id:'~index',data:{ids,at,n:own.size},owner:null}]);st.svIxAt=Date.now()}
   st.svAt=at;st.svN=own.size;st.svErr='';st.svBusy=0;show()}
 const lerr=m=>{const e=document.querySelector('.gl-err')||document.querySelector('.lerr');if(e)e.innerHTML=m?`${ic('alert','')}<span>${esc(m)}</span>`:''};
 function sbLogin(){let b;
@@ -2933,7 +2937,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button,li[
   else if(d.stkall){const L=stkCands().L.map(z=>z.p.k);if(!L.length||!confirm(`Mark all ${L.length} parties as stuck? They will get no more credit.`))return;await stkSet(L,true)}
   else if(d.stkallv){st.stkAll=1;show()}
   else if(d.iscust){if(!A()){say('Only the admin can change this.');return}const ov={...D.ov,[d.iscust]:{...(D.ov[d.iscust]||{}),c:1,x:false}};await saveMap('assign/ov',ov,()=>D.ov=ov);say('Counted as a customer. Map a salesman in Setup, New parties.')}
-  else if(d.save){if(!A()){say('Only the admin can map parties.');return}const s=document.querySelector(`[data-as="${CSS.escape(d.save)}"]`).value,a=K(document.querySelector(`[data-aa="${CSS.escape(d.save)}"]`)?.value||''),sc=document.querySelector(`[data-asc="${CSS.escape(d.save)}"]`).value;if(!s){say('Pick a salesman.');return}if(!a&&needArea(d.save)){say('This is a new party. Pick or type its area too.');return}const cur=D.ov[d.save]||{},nv=sc==='all'?{...cur,s,a:a||cur.a||''}:sc.startsWith('from:')?{...cur,a:a||cur.a||'',h:[...(cur.h||[]).filter(e=>e.m!==sc.slice(5)),{m:sc.slice(5),s,by:sess?.n||'',at:new Date().toISOString()}].sort((x,y)=>x.m<y.m?-1:1)}:{...cur,a:a||cur.a||'',per:{...(cur.per||{}),[sc]:s}};const ov={...D.ov,[d.save]:nv};await saveMap('assign/ov',ov,()=>D.ov=ov);say((a&&!B.parties.some(x=>x.a===a)?`New area ${tc(a)} added. `:a?`Area ${tc(a)}. `:'')+(sc==='all'?'Assigned to '+tc(s):sc.startsWith('from:')?'Assigned to '+tc(s)+' from '+MNAME(sc.slice(5)):'Assigned to '+tc(s)+' for '+MNAME(sc)))}
+  else if(d.save){if(!A()){say('Only the admin can map parties.');return}const s=document.querySelector(`[data-as="${CSS.escape(d.save)}"]`).value,a=K(document.querySelector(`[data-aa="${CSS.escape(d.save)}"]`)?.value||''),sc=document.querySelector(`[data-asc="${CSS.escape(d.save)}"]`).value;if(!s){say('Pick a salesman.');return}if(!a&&needArea(d.save)){say('This is a new party. Pick or type its area too.');return}b.disabled=true;b.textContent='Saving…';const cur=D.ov[d.save]||{},nv=sc==='all'?{...cur,s,a:a||cur.a||''}:sc.startsWith('from:')?{...cur,a:a||cur.a||'',h:[...(cur.h||[]).filter(e=>e.m!==sc.slice(5)),{m:sc.slice(5),s,by:sess?.n||'',at:new Date().toISOString()}].sort((x,y)=>x.m<y.m?-1:1)}:{...cur,a:a||cur.a||'',per:{...(cur.per||{}),[sc]:s}};const ov={...D.ov,[d.save]:nv};await saveMap('assign/ov',ov,()=>D.ov=ov);say((a&&!B.parties.some(x=>x.a===a)?`New area ${tc(a)} added. `:a?`Area ${tc(a)}. `:'')+(sc==='all'?'Assigned to '+tc(s):sc.startsWith('from:')?'Assigned to '+tc(s)+' from '+MNAME(sc.slice(5)):'Assigned to '+tc(s)+' for '+MNAME(sc)))}
   else if(d.setpin){const p=document.querySelector(`[data-pin="${CSS.escape(d.setpin)}"]`).value.trim();if(!/^\d{4}$/.test(p)){say('Use exactly 4 digits.');return}const m={...D.pins,[d.setpin]:await hash(d.setpin+':'+p)};try{if(!st.local)await st.db.doc('team/pins').set({m});D.pins=m;show();say('PIN saved')}catch(err){say('Could not save the PIN.')}}
   else if(d.signout)signOut();
   else if(d.svgo){buildViews().then(()=>say('Salesman copies updated')).catch(e=>{st.svErr=e.message;st.svBusy=0;show();say('Could not update salesman copies')})}
