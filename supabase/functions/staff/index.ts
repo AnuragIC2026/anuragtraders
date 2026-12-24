@@ -153,7 +153,7 @@ export async function handle(req, sb, signer) {
   const { data: who } = token ? await sb.auth.getUser(token) : { data: null };
   const uid = who?.user?.id;
   if (!uid) return out({ error: "Please sign in again." }, 401);
-  const { data: me } = await sb.from("profiles").select("role,active").eq("id", uid).maybeSingle();
+  const { data: me } = await sb.from("profiles").select("role,active,salesman").eq("id", uid).maybeSingle();
   if (!me || !me.active) return out({ error: "This login is switched off. Ask the admin." }, 403);
 
   // anyone signed in: change own password
@@ -187,6 +187,17 @@ export async function handle(req, sb, signer) {
     if (!by[want]) return out({ error: "No parties found for that salesman." }, 404);
     await log(uid, "cover", `opened ${want}'s party list (working with him today)`);
     return out({ s: want, rows: by[want] });
+  }
+
+  // a salesman the admin has ticked to visit every salesman's parties: all parties at once (name, area, dues only)
+  if (act === "dirall") {
+    const { data: rv } = await sb.from("docs").select("data").eq("coll", "cfg").eq("id", "rovers").maybeSingle();
+    const codes: string[] = (rv?.data?.codes || []).map((x: string) => String(x).toUpperCase());
+    const mine = String(me.salesman || "").toUpperCase();
+    if (me.role !== "salesman" || !mine || !codes.includes(mine)) return out({ error: "Only someone the admin allows can see every party." }, 403);
+    const { data: row } = await sb.from("docs").select("data").eq("coll", "pdir").eq("id", "all").maybeSingle();
+    await log(uid, "cover", "opened the list of every salesman's parties (visits all parties)");
+    return out({ by: row?.data?.by || {} });
   }
 
   if (me.role !== "admin") return out({ error: "Only the admin can manage staff." }, 403);
