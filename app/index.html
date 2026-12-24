@@ -1345,7 +1345,13 @@ function sortable(root){[...root.querySelectorAll('table')].forEach((tb,i)=>{if(
     th.firstChild.addEventListener('click',()=>{const cur=th.getAttribute('aria-sort'),V=[...tb.tBodies[0].rows].filter(r=>!pinned(r)).map(r=>cellVal(r.cells[col])),num=V.filter(v=>v&&v.n!=null&&!v.d).length>V.filter(v=>v&&v.s!=null).length;
       const dir=cur?(cur==='ascending'?'descending':'ascending'):num?'descending':'ascending';TSORT[key]=[col,dir];sortTable(tb,col,dir)})});
   if(TSORT[key])sortTable(tb,...TSORT[key])})}
-function show(){
+// mapping boxes (salesman, area, which months): a background redraw must not close an open list or wipe choices not saved yet
+const MAPSEL='[data-as],[data-aa],[data-asc],[data-qs],[data-qm]';
+function show(){const ae=document.activeElement;if(ae&&ae.closest?.('#main')&&ae.matches?.(MAPSEL)){st.showPend=1;return}st.showPend=0;show0()}
+document.addEventListener('focusout',e=>{if(st.showPend&&e.target.matches?.(MAPSEL))setTimeout(()=>{const a=document.activeElement;if(!(a&&a.matches?.(MAPSEL)))show()},0)});
+function mapKeep(){return[...document.querySelectorAll('#main [data-as],#main [data-aa],#main [data-asc],#main [data-qs],#main [data-qm]')].map(e=>{const t=['as','aa','asc','qs','qm'].find(x=>e.hasAttribute('data-'+x));return[t,e.getAttribute('data-'+t),e.value]}).filter(([t,,v])=>v&&!(t==='asc'&&v==='all'))}
+function mapPut(K_){for(const[t,k,v]of K_){const e=document.querySelector(`#main [data-${t}="${CSS.escape(k)}"]`);if(e&&(!e.value||(t==='asc'&&e.value==='all'))&&e.value!==v){e.value=v;if(e.value!==v&&e.tagName==='SELECT')e.value=e.querySelector('option')?.value||''}}}
+function show0(){
   saveLocal();
   if(!sess){setFav('');st.navDone=0;loginScr();return}
   navLoad();
@@ -1363,7 +1369,7 @@ function show(){
   const old=mo&&mo.asOf&&days(mo.asOf,today())>1;$('fresh').classList.toggle('old',!!old||!mo);const SM='Sample data: invented parties and amounts so you can see the app working. Upload your files in Setup to replace them.';if(D.sample)banner(SM);else if($('bant').textContent===SM)banner(st.local?'Demo mode: data stays on this device only and is not shared with other phones.':'');if(!D.sample&&old&&!$('bant').textContent.startsWith('Demo mode'))banner(`Old data: dues are from ${dshow(mo.asOf)} (${days(mo.asOf,today())} days ago).`);
   $('nav').innerHTML=tabs().map(([k,n])=>{const sub=navSubs(k),open=sub.length&&(st.navOpen?.[k]??k===st.tab);
     return`<div class="nrow${sub.length?' hasx':''}"><button data-tab="${k}"${k===st.tab?' aria-current="page"':''}${A()&&!st.view&&(k==='today'||k==='visits')?' class="dsk"':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k]||''}</svg><span>${n}</span>${k==='today'&&ciDue()?'<i class="tdue" aria-label="not checked in"></i>':''}</button>${sub.length?`<button class="nx" data-navx="${k}" aria-expanded="${!!open}" aria-label="${open?'Hide':'Show'} ${esc(n.replace(/<[^>]+>/g,''))} sections"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>`:''}</div>${open?`<div class="nsub">${sub.map(([v,l,on])=>`<button data-navsub="${k}" data-v="${v}"${on?' aria-current="true"':''}>${l}</button>`).join('')}</div>`:''}`}).join('');
-  $('main').innerHTML=viewBar()+({dash,today:todayScr,visits,outs,rcpt,rates,setup,notes,tasks:tasksScr})[st.tab]();setFav(st.tab);navSave();sortable($('main'));sortWatch();
+  const mk=mapKeep();$('main').innerHTML=viewBar()+({dash,today:todayScr,visits,outs,rcpt,rates,setup,notes,tasks:tasksScr})[st.tab]();if(mk.length)mapPut(mk);setFav(st.tab);navSave();sortable($('main'));sortWatch();
 }
 function noData(){return!D.master.length?`<div class="card" style="margin-top:16px"><h3>No data yet</h3><p class="sm">${boss()?'Open Setup and upload the party sheet and the outstanding file.':'The office has not uploaded the party list yet.'}</p></div>`:''}
 
