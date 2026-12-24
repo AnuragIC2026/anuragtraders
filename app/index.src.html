@@ -2576,9 +2576,11 @@ addEventListener('appinstalled',()=>{instEv=null;try{localStorage.setItem('at_in
 const isStandalone=()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}};
 const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent),isPhone=()=>/android|iphone|ipad|ipod|mobile/i.test(navigator.userAgent);
 function instSync(){const b=document.querySelector('[data-instm]');if(b)b.hidden=isStandalone()||!(instEv||isPhone())}
-const instHow=()=>isIOS()?'Open this page in Safari, tap the Share button, then Add to Home Screen.':'In Chrome, tap ⋮ at the top right, then Install app (or Add to Home screen, then Install).';
+// iPhone: only Safari, and Chrome, Edge or Firefox on newer iPhones, can add a page to the home screen; app browsers (Google app, WhatsApp, Instagram...) cannot
+const iosKind=()=>{const u=navigator.userAgent;if(!isIOS())return'';if(/GSA\/|FBAN|FBAV|Instagram|Line\/|LinkedInApp|Snapchat|Twitter|WhatsApp/i.test(u))return'app';if(/CriOS|EdgiOS|FxiOS/i.test(u))return'other';return/Safari\//.test(u)?'safari':'app'};
+const instHow=()=>{const k=iosKind();return k==='safari'?'Tap the Share button (the square with an arrow), scroll down, tap Add to Home Screen, then Add.':k==='other'?'Tap the Share button next to the address, then Add to Home Screen. If it is not there, open the link in Safari instead.':k==='app'?'This browser cannot add apps to the home screen. Copy the link, open Safari, paste it, then tap Share and Add to Home Screen.':'In Chrome, tap ⋮ at the top right, then Install app (or Add to Home screen, then Install).'};
 function instBar(){if(isStandalone()||!(instEv||isPhone()))return'';let x=null;try{x=localStorage.getItem('at_instx')}catch(e){}if(x)return'';
-  return`<div class="instbar" role="region" aria-label="Install the app">${ic('down','blue')}<div class="ibt"><b>Install the app on this phone</b><span>${instEv?'One tap. It opens full screen from your home screen, like any app.':esc(instHow())}</span></div><div class="iba">${instEv?'<button class="pri" data-inst="1">Install</button>':''}<button data-instx="1">Not now</button></div></div>`}
+  return`<div class="instbar" role="region" aria-label="Install the app">${ic('down','blue')}<div class="ibt"><b>Install the app on this phone</b><span>${instEv?'One tap. It opens full screen from your home screen, like any app.':esc(instHow())}</span></div><div class="iba">${instEv?'<button class="pri" data-inst="1">Install</button>':''}${!instEv&&isIOS()&&iosKind()!=='safari'?'<button class="pri" data-instcopy="1">Copy link</button>':''}<button data-instx="1">Not now</button></div></div>`}
 async function doInstall(){if(instEv){const e=instEv;instEv=null;try{await e.prompt();const r=await e.userChoice;if(r?.outcome==='accepted')say('Installing. The app will appear on your home screen.')}catch(_){}instSync();show();return}alert(instHow())}
 // things only the admin can do, shown in red at the top of Home until done
 // admin decisions on red items, kept in the app's own database (cfg/acts); nothing goes to Tally or anywhere else
@@ -2941,6 +2943,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button,li[
   else if(d.hideadd){const w=K($('hidew').value);if(!w){say('Type a brand name.');return}if(!hideWords().includes(w))await skSave(null,[...hideWords(),w]);say(tc(w)+' hidden')}
   else if(d.hidedel){await skSave(null,hideWords().filter(x=>x!==d.hidedel));say(tc(d.hidedel)+' shown again')}
   else if(d.vqsend){vqFlush(1)}
+  else if(d.instcopy){const u=location.origin+'/';try{await navigator.clipboard.writeText(u);say('Link copied. Open Safari and paste it in the address bar.')}catch(_){prompt('Copy this link, then open it in Safari:',u)}}
   else if(d.rqall){st.rqAll=1;show()}
   else if(d.fpx){festClose()}
   else if(d.fprev){const x=festList()[+d.fprev];if(x)festPop({x,on:1})}
