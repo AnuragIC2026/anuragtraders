@@ -493,6 +493,12 @@ body.lgm .app{display:block}body.lgm main{padding:0;max-width:none}
 .sec2{margin:26px 0 10px;font-size:18px}
 .fsrch{padding-bottom:0}.fmore>summary{list-style:none;cursor:pointer;padding:10px 18px;font-weight:600;color:var(--brandtx);font-size:14px;min-height:44px;display:flex;align-items:center}.fmore>summary::-webkit-details-marker{display:none}.fmore>summary::before{content:'▸';margin-right:8px}.fmore[open]>summary::before{content:'▾'}
 .pacts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 4px}.pacts>*{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;border-radius:12px;font-weight:600;font-size:15px;text-decoration:none;padding:8px 10px;text-align:center}.pacts .wa{background:var(--green-bg);color:var(--green-ic);border:1px solid color-mix(in srgb,var(--green) 35%,var(--line))}.pacts .ic{background:none!important}
+/* hover: a slightly deeper tint of the same colour, words stay readable (no solid green) */
+.pacts>*{transition:background .15s,border-color .15s,filter .15s}
+.pacts a.wa:hover{background:color-mix(in srgb,var(--green) 13%,var(--card));border-color:color-mix(in srgb,var(--green) 60%,var(--line));color:var(--green-ic)}
+.pacts .pri:hover{filter:none;background:color-mix(in srgb,var(--brand) 85%,#000);border-color:color-mix(in srgb,var(--brand) 85%,#000)}
+.pacts a.wa:active{background:color-mix(in srgb,var(--green) 20%,var(--card))}
+.pacts>*:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
 /* normal-size buttons on the party page: auto width on computer, still easy to tap on phone */
 .pacts>*{min-height:44px;font-size:14.5px;border-radius:10px}
 @media(max-width:899px){#nav .nrow:has(>[data-tab=outs]){flex:1.7}#nav button[data-tab=outs]{letter-spacing:-.1px}.pacts{display:flex}.pacts>*{flex:1 1 auto;padding:6px 10px;gap:6px;font-size:14px;white-space:nowrap}}
