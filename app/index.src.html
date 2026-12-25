@@ -1063,9 +1063,9 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){fsHid=Date
 setInterval(()=>{if(today()!==fsDay){fsDay=today();festBand()}},60000);
 // Setup → Festivals (admin)
 function sFest(){const L=festList();
-  const row=(x,i)=>`<div class="fsr" data-fi="${i}"><div class="fsr-a"><span class="fsw th-${esc(x.th)}">${festPiece(x.th,1)}</span><input data-ff="n" value="${esc(x.n)}" aria-label="Festival name"><label class="fson"><input type="checkbox" data-ff="on"${x.on?' checked':''}> On</label></div>
-    <div class="fsr-b">${x.y?`<label>Every year on<input data-ff="y" type="date" value="${esc((today().slice(0,4))+'-'+x.y)}"></label>${x.ty&&x.ty!==x.y?`<label>to<input data-ff="ty" type="date" value="${esc(today().slice(0,4)+'-'+x.ty)}"></label>`:''}`:`<label>From<input data-ff="f" type="date" value="${esc(x.f||'')}"></label><label>To<input data-ff="t" type="date" value="${esc(x.t||x.f||'')}"></label>`}
-    <label>Look<select data-ff="th">${FEST_TH.map(([k,n])=>`<option value="${k}"${k===x.th?' selected':''}>${n}</option>`).join('')}</select></label><label class="fsm">Greeting<input data-ff="m" value="${esc(x.m||'')}" placeholder="e.g. Happy Holi"></label></div>
+  const row=(x,i)=>`<div class="fsr" data-fi="${i}"><div class="fsr-a"><span class="fsw th-${esc(x.th)}">${festPiece(x.th,1)}</span><input data-fef="n" value="${esc(x.n)}" aria-label="Festival name"><label class="fson"><input type="checkbox" data-fef="on"${x.on?' checked':''}> On</label></div>
+    <div class="fsr-b">${x.y?`<label>Every year on<input data-fef="y" type="date" value="${esc((today().slice(0,4))+'-'+x.y)}"></label>${x.ty&&x.ty!==x.y?`<label>to<input data-fef="ty" type="date" value="${esc(today().slice(0,4)+'-'+x.ty)}"></label>`:''}`:`<label>From<input data-fef="f" type="date" value="${esc(x.f||'')}"></label><label>To<input data-fef="t" type="date" value="${esc(x.t||x.f||'')}"></label>`}
+    <label>Look<select data-fef="th">${FEST_TH.map(([k,n])=>`<option value="${k}"${k===x.th?' selected':''}>${n}</option>`).join('')}</select></label><label class="fsm">Greeting<input data-fef="m" value="${esc(x.m||'')}" placeholder="e.g. Happy Holi"></label></div>
     <div class="fsr-c"><button data-fprev="${i}">Preview</button><button data-fdel="${i}" class="lnk">Remove</button></div></div>`;
   return`<h2>Festivals</h2><p class="sm" style="margin:4px 0 14px">Decorations show at the top from 2 days before and end at midnight after the festival. On the festival day, everyone gets a greeting with their name every other time they open the app. Festivals that move each year (Bihu, Holi, Eid, Durga Puja, Diwali) need their dates set each year. Eid dates depend on the moon, so check them closer to the day.</p>
   <div class="fsl">${L.map(row).join('')}</div>
@@ -3033,7 +3033,7 @@ document.addEventListener('submit',e=>{if(e.target.id==='lf'){e.preventDefault()
 document.addEventListener('change',async e=>{const t=e.target,d=t.dataset;
   if(d.rov&&realA()){const R=new Set((T.rovers||[]).map(x=>x.toUpperCase()));if(t.checked)R.add(d.rov);else R.delete(d.rov);T.rovers=[...R];try{await tput('cfg/rovers',{codes:T.rovers});svLater();say(t.checked?'Saved. He can visit every party once he reopens the app.':'Saved. He now sees only his own parties.')}catch(err){say('Could not save. Try again.')}return}
   if(t.id==='rqs'){st.rqs=t.value;st.rqAll=0;show();return}
-  if(d.ff&&realA()){const i=+t.closest('[data-fi]').dataset.fi,L=festList().map(x=>({...x})),x=L[i];if(!x)return;const k=d.ff;
+  if(d.fef&&realA()&&t.closest('[data-fi]')){const i=+t.closest('[data-fi]').dataset.fi,L=festList().map(x=>({...x})),x=L[i];if(!x)return;const k=d.fef;
     if(k==='on')x.on=t.checked?1:0;else if(k==='y'||k==='ty'){if(t.value)x[k]=t.value.slice(5)}else if(k==='f'){x.f=t.value;if(!x.t||x.t<x.f)x.t=x.f}else if(k==='t'){x.t=t.value<x.f?x.f:t.value}else x[k]=t.value.trim()||x[k];
     festSave(L);return}
   if(d.with!==undefined){const x=me(),day=today(),cur=(D.rt||[]).find(r=>r.s===x&&r.d===day),{id:_i,...c0}=cur||{},rec={...c0,s:x,d:day,w:t.value};if(!rec.w)delete rec.w;
