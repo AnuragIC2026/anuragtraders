@@ -259,6 +259,8 @@ body{font-size:14.5px}
 .kpis>.kp{border-radius:0;box-shadow:none;background:none;cursor:default;width:auto;overflow:visible;color:inherit}.kpis>.kp::before{display:none}
 .kpis+.ig2,.stm+.ig2{margin-top:14px}
 .who2>span>small{white-space:normal;overflow:visible;text-overflow:clip}
+.rfx{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}.rfx p{margin:0 0 8px}.rfxf{display:grid;gap:8px}.rfxf label{display:grid;gap:4px;font-size:13px;color:var(--mute)}.rfxf input{min-height:40px}.rfxn{list-style:none;margin:0;padding:0;display:grid;gap:10px}.rfxn li{display:grid;gap:4px}.rfxn li .mini{justify-self:start}
+@media(min-width:900px){.rfxf{grid-template-columns:2fr 1fr auto;align-items:end}.rfxf .vsug{grid-column:1/-1;order:9}}
 .kc .kln{flex-basis:100%;display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center}
 .pacts+.hps{margin-top:0}.pacts{margin-bottom:10px}
 .ph .pnote{margin:6px 0 0;font-size:12.5px;color:var(--mute)}.ph .pbtn{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -622,16 +624,17 @@ const OUT=['Collected payment','Promised payment','Met, no commitment','Shop clo
 
 // ---------- state ----------
 const T={tasks:[],done:{},cal:{off:{},on:{}},people:{},targets:{}};
-const D={_rcpt:[],skmap:{},stock:null,stockv:null,routes:{},bounce:[],rt:[],pins:{},log:[],meta:{},master:[],outs:null,sales:[],osnap:{},rates:[],cost:{},ov:{},amap:{},team:{},visits:[],att:[],join:[]};
+const D={_rcpt:[],_rcptH:[],skmap:{},stock:null,stockv:null,routes:{},bounce:[],rt:[],pins:{},log:[],meta:{},master:[],outs:null,sales:[],osnap:{},rates:[],cost:{},ov:{},amap:{},team:{},visits:[],att:[],join:[]};
 // Receipts count only when the ledger is a customer: in the party sheet, the outstanding list or sales, or mapped in the app.
 // Bank OD, loan, capital and other accounts in the Receipt Register are kept aside as "not counted" (admin can count one as a customer).
 let RC=null;
 Object.defineProperty(D,'rcpt',{get(){return rcptCust().c},set(v){D._rcpt=v||[];RC=null},enumerable:true});
-function rcptCust(){const key=[D._rcpt,D.master,D.outs,D.sales,D.ov,boss()];if(RC&&RC.key.every((v,i)=>v===key[i]))return RC;
-  if(!boss()){RC={key,c:D._rcpt,x:[]};return RC}
+function rcptCust(){const key=[D._rcpt,D._rcptH,D.master,D.outs,D.sales,D.ov,boss()];if(RC&&RC.key.every((v,i)=>v===key[i]))return RC;
+  const ALL=D._rcptH.length?[...D._rcpt,...D._rcptH]:D._rcpt;
+  if(!boss()){RC={key,c:ALL,x:[]};return RC}
   const cs=new Set();for(const p of D.master)cs.add(K(p.n));if(D.outs)for(const o of D.outs)cs.add(K(o.n));for(const x of D.sales||[])cs.add(K(x.p));
   for(const[k,o]of Object.entries(D.ov||{}))if(o&&!o.x&&(o.s||o.c||o.alias||o.per||o.h))cs.add(k);try{for(const k of Object.keys(STD_RCPT))cs.add(k)}catch(e){}
-  const c=[],x=[];for(const r of D._rcpt){const k=K(r.p);(D.ov?.[k]?.x||!cs.has(k)?x:c).push(r)}RC={key,c,x};return RC}
+  const c=[],x=[];for(const r of ALL){const k=K(r.p);(D.ov?.[k]?.x||!cs.has(k)?x:c).push(r)}RC={key,c,x};return RC}
 const st={db:null,user:null,uid:null,admin:false,local:true,view:'',tab:'today',sub:'up',q:'',cat:'',rm:'',os:'',vo:OUT[0],up:{}};
 const tm=id=>{const v=D.team[id];return!v?null:typeof v==='string'?{r:'salesman',s:v}:v};
 let sess=null;try{sess=JSON.parse(sessionStorage.getItem('at_sess')||'null')}catch(e){}
@@ -743,21 +746,30 @@ function pOuts(wb){const r=rowsOf(wb,wb.SheetNames[0]),per=period(r);let start=r
 const NONPARTY=/^(round(ing)?[\s-]*off|rounded off|round off a\/?c)\b/i;
 function pVch(wb,sheet){const r=rowsOf(wb,sheet||wb.SheetNames[0]),per=period(r);const hi=r.findIndex(x=>x.some(c=>K(c)==='VCH TYPE'));if(hi<0)throw new Error('This does not look like a Day Book or Receipt Register (no Vch Type column).');
   const h=r[hi].map(K),cD=h.indexOf('DATE'),cP=h.indexOf('PARTICULARS'),cT=h.indexOf('VCH TYPE'),cN=h.indexOf('VCH NO.'),cDr=h.indexOf('DEBIT'),cCr=h.indexOf('CREDIT');
-  const L=[],SV=[],other={},badD=[];let cur=null,ftot=null;
+  const L=[],SV=[],other={},badD=[],BRK=[];let cur=null,ftot=null;
+  // a row Tally exported without voucher type, number and party name: only a date and an amount (seen on some receipts)
+  const brkDate=x=>{for(const c of[cD,cT,cN])if(c>=0&&x[c]!=null){const d=ser(x[c]);if(d)return d}return null};
   r.slice(hi+1).forEach((x,ix)=>{if(K(x[0])==='TOTAL:'){ftot=num(x[cCr]);return}
+    if(!x[cT]&&!(cP>=0&&x[cP]&&String(x[cP]).trim())&&num(x[cCr])>0){const bd=brkDate(x);if(bd){cur={d:bd,no:'',vt:'Receipt',first:'',lines:[],acct:[],dl:[],dr:0,brk:{a:num(x[cCr]),rw:hi+ix+2}};BRK.push(cur);return}}
     // Tally prints the date only on the first voucher of each day; a date cell that is filled but unreadable must not borrow the day before
     if(x[cT]&&x[cD]!=null&&String(x[cD]).trim()&&!ser(x[cD])&&badD.length<20)badD.push(String(x[cD]).trim()+' (row '+(hi+ix+2)+')');
     if(x[cT]){const vt=String(x[cT]).trim();cur={d:ser(x[cD])||cur?.d,no:String(x[cN]??''),vt,first:String(x[cP]??'').trim(),lines:[],acct:[],dl:[],dr:0};if(/RECEIPT|RCPT/i.test(vt))L.push(cur);else if(/CREDIT NOTE|RETURN/i.test(vt)&&!/PURCHASE/i.test(vt)){cur.cn=1;SV.push(cur)}else if(/SALE|INVOICE/i.test(vt)&&!/ORDER|QUOTATION|PURCHASE/i.test(vt))SV.push(cur);else{other[vt]=(other[vt]||0)+1;cur=null}}
     if(!cur||!x[cP])return;if(num(x[cCr]))cur.lines.push({p:String(x[cP]).trim(),a:num(x[cCr]),rw:hi+ix+2});if(num(x[cDr])){cur.acct.push(String(x[cP]).trim());cur.dl.push({p:String(x[cP]).trim(),a:num(x[cDr])});cur.dr+=num(x[cDr])}});
   const sales=[],noParty=[],zeroV=[];for(const v of SV){const l=(v.cn?v.lines:v.dl).find(z=>!NONPARTY.test(z.p));if(!l){if(v.d)(v.first&&!NONPARTY.test(v.first)?zeroV:noParty).push(v.no);continue}if(v.d)sales.push({d:v.d,no:v.no,p:l.p,a:v.cn?-l.a:l.a})}
+  // broken rows count as receipts only in a file of receipts; elsewhere the voucher type is unknown, so they are reported and left out
+  const pureR=!SV.length&&!Object.keys(other).length,brk=[],brkOther=[];
+  if(pureR){L.push(...BRK);const seen={};for(const v of BRK){const ac=(v.acct[0]||'').replace(/:.*$/,'').trim(),b=v.d+'|'+Math.round(v.brk.a*100)/100+'|'+K(ac);seen[b]=(seen[b]||0)+1;brk.push({d:v.d,a:v.brk.a,ac,rw:v.brk.rw,k:b+'|'+seen[b]})}}
+  else for(const v of BRK)brkOther.push('row '+v.brk.rw);
   const rv=L.filter(v=>v.lines.length);
   const out=[];for(const v of L)for(const l of v.lines)if(!NONPARTY.test(l.p))out.push({d:v.d,no:v.no,p:l.p,a:l.a,ac:(v.acct[0]||'').replace(/:.*$/,'').trim(),rw:l.rw});
-  const unb=L.filter(v=>Math.abs(sum(v.lines,l=>l.a)-v.dr)>1);
+  const unb=L.filter(v=>Math.abs(sum(v.lines,l=>l.a)+(v.brk?.a||0)-v.dr)>1);
   if(!out.length&&!sales.length)throw new Error(Object.keys(other).length?'This Day Book has no Receipt or Sales vouchers.':'No receipt or sales lines found.');const t=sum(out,o=>o.a),iss=[],oth=Object.entries(other),full=oth.length>0||sales.length>0;
   if(sales.length){const inv=sales.filter(x=>x.a>0),cn=sales.filter(x=>x.a<0);iss.push(`Sales read: ${inv.length} invoices, ${rs(sum(inv,x=>x.a))}${cn.length?`; ${cn.length} credit notes, ${rs(-sum(cn,x=>x.a))}, taken off sales`:''}.`)}
   if(zeroV.length)iss.push(`${zeroV.length} zero-value bill${zeroV.length>1?'s':''} left out (replacements and similar, no amount in Tally): no. ${zeroV.slice(0,6).join(', ')}${zeroV.length>6?' and more':''}.`);
   if(noParty.length)iss.push(`${noParty.length} bill${noParty.length>1?'s have':' has'} no party name at all, so ${noParty.length>1?'they were':'it was'} left out (no. ${noParty.slice(0,8).join(', ')}). Check ${noParty.length>1?'these':'it'} in Tally.`);
-  if(!out.length)iss.push('No Receipt vouchers in this file. Saved receipts are left as they are.');
+  if(!out.length&&!brk.length)iss.push('No Receipt vouchers in this file. Saved receipts are left as they are.');
+  if(brk.length)iss.push(`${brk.length} receipt${brk.length>1?'s have':' has'} no party name in the file (${brk.slice(0,4).map(b=>`row ${b.rw}: ${rs(b.a)} on ${dshowY(b.d)} into ${b.ac||'bank or cash'}`).join('; ')}${brk.length>4?' and more':''}). They count for nobody until you pick the party under Setup, Receipts to fix.`);
+  if(brkOther.length)iss.push(`${brkOther.length} row${brkOther.length>1?'s':''} with a date and an amount but no voucher type or party name were left out (${brkOther.slice(0,6).join(', ')}). Check ${brkOther.length>1?'them':'it'} in Tally.`);
   if(oth.length)iss.push(`Left out: ${oth.map(([k,v])=>v+' '+k).join(', ')}.`);
   if(unb.length)iss.push(`${unb.length} voucher${unb.length>1?'s':''} where party credits do not equal the bank or cash debit (no. ${unb.slice(0,5).map(v=>v.no).join(', ')}). Check these in Tally.`);else iss.push(`Every voucher balances: party credits equal the bank or cash debits.`);
   if(!full&&ftot!=null&&Math.abs(ftot-t)>1)iss.push(`Tally's Total row shows ${rs(ftot)}, but the lines add up to ${rs(t)}. Vouchers with several parties are only half counted in Tally's total, so the line sum is used.`);
@@ -765,7 +777,7 @@ function pVch(wb,sheet){const r=rowsOf(wb,sheet||wb.SheetNames[0]),per=period(r)
   {const byD={};for(const o of out)byD[o.d]=(byD[o.d]||0)+1;const days=Object.keys(byD).length,avg=out.length/Math.max(1,days),top=Object.entries(byD).sort((a,b)=>b[1]-a[1])[0];
    if(top&&days>20&&top[1]>100&&top[1]>avg*6)iss.push(`Check: ${top[1]} receipt lines fall on ${dshowY(top[0])}, far more than a normal day (about ${Math.round(avg)}). A month may be missing its dates in the file.`)}
   if(badD.length)throw new Error(`Some dates in this file could not be read, for example ${badD.slice(0,3).join(', ')}. Nothing was saved. Send this file to the person who looks after the app.`);
-  return{data:out,sales,hasR:out.length>0,hasS:sales.length>0,chk:{v:L.length,unb:unb.length,unbNos:unb.slice(0,10).map(v=>v.no),ftot,t},per:per||{from:ds[0],to:ds[ds.length-1],label:''},iss,sum:`${out.length?`${L.length} receipt vouchers, ${rs(t)} received`:'No receipts'}${sales.length?`, ${rs(sum(sales,x=>x.a))} net sales`:''}${per?`, ${dshowY(per.from)} to ${dshowY(per.to)}`:''}`}}
+  return{data:out,sales,hasR:out.length>0||brk.length>0,hasS:sales.length>0,chk:{v:L.length,unb:unb.length,unbNos:unb.slice(0,10).map(v=>v.no||('row '+(v.brk?.rw||''))),ftot,t,...(brk.length?{brk:brk.slice(0,60)}:{})},per:per||{from:ds[0],to:ds[ds.length-1],label:''},iss,sum:`${out.length?`${L.length} receipt vouchers, ${rs(t)} received`:'No receipts'}${sales.length?`, ${rs(sum(sales,x=>x.a))} net sales`:''}${per?`, ${dshowY(per.from)} to ${dshowY(per.to)}`:''}`}}
 function dshowY(d){return d?new Date(d+'T00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}):''}
 // a workbook may hold several sheets (Receipt Register, Sales Register, Day Book): read every sheet with a Vch Type column
 function vchSheets(wb){const out=[];for(const n of wb.SheetNames){try{const r=rowsOf(wb,n).slice(0,40);if(r.some(x=>x.some(c=>K(c)==='VCH TYPE')))out.push({n,res:pVch(wb,n)})}catch(e){out.push({n,err:e.message})}}return out}
@@ -984,7 +996,37 @@ async function publish1(kind,res,prog){
 
 const RAWD={rcpt:null,sales:null};
 function setRaw(){for(const k of['rcpt','sales']){const d=RAWD[k];if(!d)continue;const per=k==='rcpt'?D.meta.rp:D.meta.sp,ok=per&&per.length?new Set(per.map(p=>p.id)):null;
-  const r=d.filter(x=>!ok||ok.has(x.id.replace(/_\d+$/,''))).sort((a,b)=>a.id.localeCompare(b.id,undefined,{numeric:true})).flatMap(x=>x.data().rows||[]).filter(x=>!NONPARTY.test(x.p||''));if(k==='rcpt')D.rcpt=r;else D.sales=r}}
+  const r=d.filter(x=>!ok||ok.has(x.id.replace(/_\d+$/,''))).sort((a,b)=>a.id.localeCompare(b.id,undefined,{numeric:true})).flatMap(x=>x.data().rows||[]).filter(x=>!NONPARTY.test(x.p||''));if(k==='rcpt'){D.rcpt=r;rfixRun()}else D.sales=r}}
+// ---------- receipts to fix: rows Tally exported without a party name; the admin picks the party once ----------
+// Kept in cfg/rfix, apart from the uploaded receipts, so a new upload never wipes them. Tally always wins:
+// an entry is used only while its broken row is still in the latest file. If the voucher comes in properly, the entry
+// stops by itself; if the row is gone and no matching voucher is found, the entry stops and the admin is asked to check.
+let RFX={brk:[],rows:[],pend:[],note:[]};
+function rfixRun(){const F=(typeof T!=='undefined'&&T.rfix)||{},brk=[];for(const p of D.meta?.rp||[])for(const b of p.chk?.brk||[])if(b&&b.k&&b.d>=p.from&&b.d<=p.to)brk.push(b);
+  const used=new Set(),rows=[],pend=[],note=[];
+  for(const b of brk){const f=F[b.k];if(f&&f.p){used.add(b.k);rows.push({d:b.d,a:b.a,p:f.p,ac:b.ac||'',no:f.no||'',rw:b.rw,man:1})}else pend.push(b)}
+  for(const[k,f]of Object.entries(F)){if(used.has(k)||!f||!f.d)continue;if(!(D.meta?.rp||[]).some(p=>f.d>=p.from&&f.d<=p.to))continue;
+    const m=D._rcpt.find(r=>r.d===f.d&&Math.abs((r.a||0)-f.a)<1&&K(r.ac||'')===K(f.ac||'')&&(!f.no||String(r.no||'')===String(f.no)));
+    note.push({k,f,st:m?(K(m.p)===K(f.p)?'in':'diff'):'gone',tp:m?m.p:''})}
+  RFX={brk,rows,pend,note};const same=D._rcptH.length===rows.length&&rows.every((r,i)=>{const o=D._rcptH[i];return o&&o.d===r.d&&o.a===r.a&&o.p===r.p&&o.no===r.no});
+  if(!same){D._rcptH=rows;RC=null;try{B=book()}catch(e){}}}
+const rfixTxt=b=>`${rs(b.a)} on ${dshowY(b.d)} into ${b.ac||'bank or cash'}`;
+// party names exactly as in Tally, for the picker
+function rfixNames(){const m=new Map();const add=n=>{if(!n)return;const k=K(n);if(!m.has(k))m.set(k,tc(n))};for(const p of B.parties||[])add(p.n);for(const p of D.master)add(p.n);if(D.outs)for(const o of D.outs)add(o.n);return[...m.values()].sort((a,b)=>a.localeCompare(b))}
+function rfixMatch(q){const t=K(q||'').trim();if(!t)return[];const L=[];for(const n of rfixNames()){const k=K(n);let r=-1;if(k===t)r=0;else if(k.startsWith(t))r=1;else if(k.split(/[^A-Z0-9]+/).some(w=>w.startsWith(t)))r=2;else if(k.includes(t))r=3;if(r>=0)L.push([r,n])}return L.sort((a,b)=>a[0]-b[0]||a[1].localeCompare(b[1])).slice(0,8).map(x=>x[1])}
+async function rfixSave(k,rec){if(!realA())throw new Error('Only the admin can do this.');let cur=T.rfix||{};
+  if(SBON&&!D.sample){try{const f=await st.db.get('cfg','rfix');if(f&&f.m)cur=f.m}catch(e){}}
+  const out={...cur};if(rec)out[k]=rec;else delete out[k];if(!D.sample&&!st.local)await tput('cfg/rfix',{m:out});T.rfix=out;rfixRun();svLater();show()}
+function sRfix(){const{pend,rows,note}=RFX,F=T.rfix||{};
+  const card=b=>`<div class="rfx" data-rfk="${esc(b.k)}"><p><b>${esc(rfixTxt(b))}</b><span class="sm"> · Excel row ${b.rw}</span></p>
+    <div class="rfxf"><label>Party (as in Tally)<input type="text" autocomplete="off" enterkeyhint="search" data-rfq="${esc(b.k)}" placeholder="Type part of the name"></label><div class="vsug" data-rfs="${esc(b.k)}"></div>
+    <label>Voucher no. (optional)<input type="text" inputmode="numeric" data-rfno="${esc(b.k)}" placeholder="e.g. 3521"></label><button class="pri" data-rfsave="${esc(b.k)}">Save</button></div></div>`;
+  const done=rows.map(r=>{const k=Object.keys(F).find(x=>F[x].p===r.p&&F[x].d===r.d&&Math.abs(F[x].a-r.a)<1),f=F[k]||{};return`<tr><td>${esc(dshowY(r.d))}</td><td class="num">${rs(r.a)}</td><td>${esc(r.ac)}</td><td><b>${esc(r.p)}</b>${r.no?' · no. '+esc(r.no):''}</td><td class="sm">${esc(f.by||'')}${f.at?', '+esc(new Date(f.at).toLocaleString('en-IN',{timeZone:IST,day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})):''}</td><td><button class="mini" data-rfdel="${esc(k||'')}">Undo</button></td></tr>`}).join('');
+  const ST={in:n=>`Now in the Tally file under ${esc(n.f.p)}. Counted from Tally; your entry is not used.`,diff:n=>`Tally now names <b>${esc(tc(n.tp))}</b>; you had picked ${esc(n.f.p)}. Tally's name is used.`,gone:n=>`Not found in the latest file. It is not counted. Check this receipt in Tally.`};
+  return`<h2>Receipts to fix</h2><p class="sm" style="margin:4px 0 14px">Tally's export left out the party name on these receipts, so they count for nobody. Pick the party once; the app remembers it when you upload again. If a later file has the receipt properly, Tally's line is used and your entry stops by itself. Nothing is written to Tally.</p>
+  ${pend.length?`<section class="pane pad2"><h3 style="margin:0 0 8px">Waiting: ${pend.length}</h3>${pend.map(card).join('')}</section>`:'<p class="empty">Nothing waiting. Every receipt in the latest file has a party.</p>'}
+  ${note.length?`<section class="pane pad2" style="margin-top:14px"><h3 style="margin:0 0 8px">Your entries that are no longer used</h3><ul class="rfxn">${note.map(n=>`<li><b>${esc(rfixTxt(n.f))}</b><span>${ST[n.st](n)}</span><button class="mini" data-rfdel="${esc(n.k)}">Remove entry</button></li>`).join('')}</ul></section>`:''}
+  ${rows.length?`<section class="pane" style="margin-top:14px"><header><h2>Added by hand: ${rows.length}</h2></header><div class="scroll"><table class="upl"><thead><tr><th>Date</th><th class="num">Amount</th><th>Into</th><th>Party</th><th>By</th><th></th></tr></thead><tbody>${done}</tbody></table></div></section>`:''}`}
 // ---------- festivals: decorations from 2 days before, greeting popup on the day (every other app open) ----------
 // Yearly ones repeat by month-day (y, ty); the rest have exact dates (f, t). The admin can change the list in Setup → Festivals.
 const FEST_DEF=[
@@ -1119,7 +1161,7 @@ function listen(db){
   T.tasks=[];T.done={};T.people={};
   coll('tasks',d=>{T.tasks=d.map(x=>({id:x.id,...x.data()}))});
   coll('tdone',d=>{T.done=Object.fromEntries(d.map(x=>[x.id,x.data()]))});
-  coll('cfg',d=>{const rvd=d.find(x=>x.id==='rovers');T.rovers=rvd?(rvd.data().codes||[]):[];const fsd=d.find(x=>x.id==='fest');T.fest=fsd?(fsd.data().list||null):null;const acd=d.find(x=>x.id==='acts');T.acts=acd?(acd.data().m||{}):{};const sd=d.find(x=>x.id==='std');if(sd)setStd(sd.data());else if(SBON)st.stdOk=1;const c=d.find(x=>x.id==='cal');T.cal=c?{off:{},on:{},...c.data()}:{off:{},on:{}};T.targets=Object.fromEntries(d.filter(x=>x.id.startsWith('tg_')).map(x=>[x.id.slice(3),x.data().m||{}]));if(T.tgEd)for(const[m,xs]of Object.entries(T.tgEd)){T.targets[m]={...(T.targets[m]||{})};for(const[x,g]of Object.entries(xs))T.targets[m][x]={...(T.targets[m][x]||{}),...g}}});
+  coll('cfg',d=>{const rvd=d.find(x=>x.id==='rovers');T.rovers=rvd?(rvd.data().codes||[]):[];const fsd=d.find(x=>x.id==='fest');T.fest=fsd?(fsd.data().list||null):null;const acd=d.find(x=>x.id==='acts');T.acts=acd?(acd.data().m||{}):{};const rfd=d.find(x=>x.id==='rfix');T.rfix=rfd?(rfd.data().m||{}):{};rfixRun();const sd=d.find(x=>x.id==='std');if(sd)setStd(sd.data());else if(SBON)st.stdOk=1;const c=d.find(x=>x.id==='cal');T.cal=c?{off:{},on:{},...c.data()}:{off:{},on:{}};T.targets=Object.fromEntries(d.filter(x=>x.id.startsWith('tg_')).map(x=>[x.id.slice(3),x.data().m||{}]));if(T.tgEd)for(const[m,xs]of Object.entries(T.tgEd)){T.targets[m]={...(T.targets[m]||{})};for(const[x,g]of Object.entries(xs))T.targets[m][x]={...(T.targets[m][x]||{}),...g}}});
   if(st.admin||st.editor)coll('people',d=>{const p=d.find(x=>x.id==='map');T.people=p?{...(p.data().m||{})}:{}});
 }
 // ---------- live database: sign-in, data, staff ----------
@@ -1378,7 +1420,7 @@ function sortable(root){[...root.querySelectorAll('table')].forEach((tb,i)=>{if(
       const dir=cur?(cur==='ascending'?'descending':'ascending'):num?'descending':'ascending';TSORT[key]=[col,dir];sortTable(tb,col,dir)})});
   if(TSORT[key])sortTable(tb,...TSORT[key])})}
 // mapping boxes (salesman, area, which months): a background redraw must not close an open list or wipe choices not saved yet
-const MAPSEL='[data-as],[data-aa],[data-asc],[data-qs],[data-qm]';
+const MAPSEL='[data-as],[data-aa],[data-asc],[data-qs],[data-qm],[data-rfq],[data-rfno]';
 function show(){const ae=document.activeElement;if(ae&&ae.closest?.('#main')&&ae.matches?.(MAPSEL)){st.showPend=1;return}st.showPend=0;show0()}
 document.addEventListener('focusout',e=>{if(st.showPend&&e.target.matches?.(MAPSEL))setTimeout(()=>{const a=document.activeElement;if(!(a&&a.matches?.(MAPSEL)))show()},0)});
 function mapKeep(){return[...document.querySelectorAll('#main [data-as],#main [data-aa],#main [data-asc],#main [data-qs],#main [data-qm]')].map(e=>{const t=['as','aa','asc','qs','qm'].find(x=>e.hasAttribute('data-'+x));return[t,e.getAttribute('data-'+t),e.value]}).filter(([t,,v])=>v&&!(t==='asc'&&v==='all'))}
@@ -1968,7 +2010,7 @@ function partyDash0(k){const p=B.idx.get(k);if(!p)return'<p class="empty neg">Pa
   <div class="ig2"><section class="pane"><header><h2>${p.ph?'Calls and visits':'Visits'}</h2></header>${vis.length?`<ul class="tlist">${vis.map(v=>`<li class="tk"><div><b>${esc(v.o)}${v.amt?' · '+rs(v.amt):''}</b><span>${dshow(v.d)} · ${v.vb&&v.vb!==v.s?`<b>Visited by ${esc(tc(v.vb))}</b> for ${esc(tc(v.s))}`:esc(tc(v.s))}${v.w?' · with '+esc(tc(v.w)):''}${v.on?' · promised for '+dshow(v.on):''}${v.note?' · '+esc(v.note):''}</span></div></li>`).join('')}</ul>`:'<p class="empty nil">No visits recorded.</p>'}</section>
   <section class="pane"><header><h2>Bounced cheques</h2></header>${bnc.length?`<ul class="tlist">${bnc.map(b=>`<li class="tk"><div><b class="red">${rs(b.amt||0)}</b><span>${dshow(b.d)} · cheque ${esc(b.no||'')} · ${esc(b.st==='cleared'?'Cleared':'Open')}</span></div></li>`).join('')}</ul>`:'<p class="empty">None.</p>'}</section></div>`}
 // party statement: every bill and receipt in the app with its Tally voucher number, balance worked back from today's outstanding
-function pStatement(p,k){const names=new Set();const E=[...D.sales.filter(x=>B.res(x.p)===k).map(x=>(names.add(x.p),{d:x.d,t:x.a<0?'Credit note':'Sale',no:x.no||'',dr:x.a>0?x.a:0,cr:x.a<0?-x.a:0})),...D.rcpt.filter(x=>B.res(x.p)===k).map(x=>(names.add(x.p),{d:x.d,t:'Receipt',no:x.no||'',ac:x.ac||'',dr:0,cr:x.a}))].sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:(a.dr?-1:1));
+function pStatement(p,k){const names=new Set();const E=[...D.sales.filter(x=>B.res(x.p)===k).map(x=>(names.add(x.p),{d:x.d,t:x.a<0?'Credit note':'Sale',no:x.no||'',dr:x.a>0?x.a:0,cr:x.a<0?-x.a:0})),...D.rcpt.filter(x=>B.res(x.p)===k).map(x=>(names.add(x.p),{d:x.d,t:'Receipt',no:x.no||'',ac:(x.ac||'')+(x.man?' · Added by hand (Tally file had no party name)':''),dr:0,cr:x.a}))].sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:(a.dr?-1:1));
   let bal=p.net;for(let i=E.length-1;i>=0;i--){E[i].bal=bal;bal-=E[i].dr-E[i].cr}const open=bal,from=E[0]?.d,all=st.stmAll===k,L=all?E:E.slice(-25),tn=[...new Set([p.n,...names])];
   const fy=today()>=today().slice(0,4)+'-04-01'?today().slice(0,4)+'-04-01':(+today().slice(0,4)-1)+'-04-01',fs=E.filter(e=>e.d>=fy);
   return`<section class="pane stm"><header><h2>Statement</h2><span class="sm">Every bill and receipt in the app, with its Tally voucher number</span></header>
@@ -2597,8 +2639,8 @@ function conflictOf(k,res){if(D.sample)return null;const rows=[];
   if(k==='outs'&&res.asOf&&D.osnap[res.asOf]){const m=new Map();for(const o of res.data){if(EXCL.has(K(o.n)))continue;m.set(K(o.n),(m.get(K(o.n))||0)+o.dr)}
     const w=D.osnap[res.asOf];for(const kk of new Set([...Object.keys(w),...m.keys()])){const a=w[kk]??0,b=m.get(kk)??0;if(Math.abs(a-b)>1)rows.push({t:'Outstanding',what:tc(kk),was:a,now:b})}}
   if((k==='rcpt'||k==='sales')&&res.per){const P=res.per;
-    if(res.hasR){const o=span(D.meta.rp,P);if(o)cmp('Receipt',D._rcpt.filter(x=>x.d>=o.f&&x.d<=o.t),res.data.filter(x=>x.d>=o.f&&x.d<=o.t),x=>x.no+'|'+K(x.p),x=>x.a,x=>`No. ${x.no}, ${tc(x.p)}, ${dshow(x.d)}`)}
-    if(res.hasS){const o=span(D.meta.sp,P);if(o)cmp('Sales',D.sales.filter(x=>x.d>=o.f&&x.d<=o.t),res.sales.filter(x=>x.d>=o.f&&x.d<=o.t),x=>x.no+'|'+K(x.p),x=>x.a,x=>`No. ${x.no}, ${tc(x.p)}, ${dshow(x.d)}`)}}
+    if(res.hasR){const o=span(D.meta.rp,P);if(o)cmp('Receipt',D._rcpt.filter(x=>x.d>=o.f&&x.d<=o.t),res.data.filter(x=>x.d>=o.f&&x.d<=o.t),x=>x.no+'|'+K(x.p),x=>x.a,x=>`${x.no?"No. "+x.no:"No number"}, ${tc(x.p)}, ${dshow(x.d)}`)}
+    if(res.hasS){const o=span(D.meta.sp,P);if(o)cmp('Sales',D.sales.filter(x=>x.d>=o.f&&x.d<=o.t),res.sales.filter(x=>x.d>=o.f&&x.d<=o.t),x=>x.no+'|'+K(x.p),x=>x.a,x=>`${x.no?"No. "+x.no:"No number"}, ${tc(x.p)}, ${dshow(x.d)}`)}}
   return rows.length?{rows,was:sum(rows,r=>r.was||0),now:sum(rows,r=>r.now||0)}:null}
 function confView(k,u){const c=u.res.conf,n=c.rows.length;
   return`<div class="conf"><p><b>Different from saved data: ${n} change${n>1?'s':''}.</b> Nothing is saved until the admin decides.</p>
@@ -2636,6 +2678,10 @@ function adminActions(){if(!A()||st.view||st.viewM)return[];const o=[],t=today()
   // problems found in the latest upload of each kind
   const last={};for(const c of D.meta.checks||[]){if(!last[c.k])last[c.k]=c}
   for(const[k,c]of Object.entries(last))for(const x of(c.iss||[]).filter(x=>issKind(x)==='warn')){const key='up:'+k+':'+hkey(x);if(actHidden(key,c.at))continue;o.push({t:`${KNAME[k]||k} upload: problem to check`,d:x,b:['Open upload','data-tab="setup" data-gosub="up"'],ack:key,cat:c.at,lab:`${KNAME[k]||k}: ${x}`})}
+  // receipts the Tally file gave no party name
+  for(const b of RFX.pend.slice(0,6))o.push({t:`Receipt with no party name: ${rs(b.a)} on ${dshowY(b.d)}`,d:`Into ${b.ac||'bank or cash'}, Excel row ${b.rw}. Tally's file left out the party name, so it counts for nobody. Pick the party.`,b:['Fix now','data-tab="setup" data-gosub="rfix"']});
+  if(RFX.pend.length>6)o.push({t:`${RFX.pend.length-6} more receipts with no party name`,d:'Pick the party for each one.',b:['Fix now','data-tab="setup" data-gosub="rfix"']});
+  for(const n of RFX.note.filter(n=>n.st!=='in'))o.push({t:n.st==='gone'?`Hand entry not found in the new file: ${rs(n.f.a)} on ${dshowY(n.f.d)}`:`Tally now names a different party: ${rs(n.f.a)} on ${dshowY(n.f.d)}`,d:n.st==='gone'?`You had given it to ${n.f.p}. It is no longer counted. Check this receipt in Tally.`:`Tally says ${tc(n.tp)}; you had picked ${n.f.p}. Tally's name is used now.`,b:['Open','data-tab="setup" data-gosub="rfix"']});
   // old data
   const age=d=>d?days(d,t):null,ao=age(D.meta.outs?.asOf),ar=age(H.R);
   if(D.outs&&ao>3)o.push({t:`Outstanding is ${ao} days old`,d:`Last outstanding is as of ${dshowY(D.meta.outs.asOf)}. Upload today's Group Summary.`,b:['Upload','data-tab="setup" data-gosub="up"']});
@@ -2662,12 +2708,12 @@ function sBackup(){const b=st.bk,a=bkAge();
   <button class="pri big2" data-backup="1" style="margin:16px 0">Download backup now</button>
   <ol class="nlist"><li>The file goes to your Downloads folder.</li><li>Copy it to Google Drive or a pen drive. Keep the last 4 to 5 files.</li><li>The app reminds you here and on the Dashboard when 7 days have passed.</li><li>To bring data back from a file, send it to the person who looks after the app. Restoring is not a button, so nobody can overwrite live data by mistake.</li></ol>`}
 // Setup's parts, shared by its chips and the left-menu drop-down
-function setupSubs(){return[['up','Upload data'],...(A()?[['new','New parties']]:[]),['area','Areas'],...(ROUTES_ON?[['routes','Beat routes']]:[]),['bounce','Bounced cheques'],...(A()&&!st.view?[['tgt','Targets'],['stk','Stuck money']]:[]),...(A()?[['team',SBON?'Staff':'Team'],['log',SBON?'Activity log':'Sign-in log']]:[]),...(realA()&&!st.view&&!st.viewM?[['fest','Festivals']]:[]),...(realA()&&SBON&&!st.view&&!st.viewM?[['backup','Backup']]:[])]}
-const subBadge=k=>`${k==='new'&&unmatched().length?` (${unmatched().length})`:''}${k==='team'&&pendingJoin().length?` (${pendingJoin().length})`:''}${k==='backup'&&bkDue()?' (due)':''}${k==='stk'&&A()&&!st.view?(n=>n?` (${n})`:'')(stkCands().L.length):''}`;
-function setup(){const sb=setupSubs();if(st.sub==='fest'&&!(realA()&&!st.view&&!st.viewM))st.sub='up';if(st.sub==='backup'&&!(realA()&&SBON&&!st.view&&!st.viewM))st.sub='up';if(!A()&&(st.sub==='team'||st.sub==='log'||st.sub==='new'||st.sub==='tgt'||st.sub==='stk'))st.sub='up';
-  return`<div class="chips" style="margin-bottom:16px">${sb.map(([k,n])=>`<button data-sub="${k}" aria-pressed="${k===st.sub}">${n}${subBadge(k)}</button>`).join('')}</div>`+({up:sUp,new:sNew,area:sArea,routes:sRoutes,bounce:sBounce,team:SBON?sStaff:sTeam,log:SBON?sAct:sLog,backup:sBackup,tgt:sTargets,stk:sStuck,fest:sFest})[st.sub]()}
+function setupSubs(){return[['up','Upload data'],...(A()?[['new','New parties']]:[]),['area','Areas'],...(ROUTES_ON?[['routes','Beat routes']]:[]),['bounce','Bounced cheques'],...(A()&&!st.view?[['tgt','Targets'],['stk','Stuck money']]:[]),...(realA()&&!st.view&&!st.viewM&&(RFX.pend.length||RFX.rows.length||RFX.note.length||st.sub==='rfix')?[['rfix','Receipts to fix']]:[]),...(A()?[['team',SBON?'Staff':'Team'],['log',SBON?'Activity log':'Sign-in log']]:[]),...(realA()&&!st.view&&!st.viewM?[['fest','Festivals']]:[]),...(realA()&&SBON&&!st.view&&!st.viewM?[['backup','Backup']]:[])]}
+const subBadge=k=>`${k==='new'&&unmatched().length?` (${unmatched().length})`:''}${k==='team'&&pendingJoin().length?` (${pendingJoin().length})`:''}${k==='backup'&&bkDue()?' (due)':''}${k==='rfix'&&RFX.pend.length?` (${RFX.pend.length})`:''}${k==='stk'&&A()&&!st.view?(n=>n?` (${n})`:'')(stkCands().L.length):''}`;
+function setup(){const sb=setupSubs();if((st.sub==='fest'||st.sub==='rfix')&&!(realA()&&!st.view&&!st.viewM))st.sub='up';if(st.sub==='backup'&&!(realA()&&SBON&&!st.view&&!st.viewM))st.sub='up';if(!A()&&(st.sub==='team'||st.sub==='log'||st.sub==='new'||st.sub==='tgt'||st.sub==='stk'))st.sub='up';
+  return`<div class="chips" style="margin-bottom:16px">${sb.map(([k,n])=>`<button data-sub="${k}" aria-pressed="${k===st.sub}">${n}${subBadge(k)}</button>`).join('')}</div>`+({up:sUp,new:sNew,area:sArea,routes:sRoutes,bounce:sBounce,team:SBON?sStaff:sTeam,log:SBON?sAct:sLog,backup:sBackup,tgt:sTargets,stk:sStuck,fest:sFest,rfix:sRfix})[st.sub]()}
 // upload messages are sorted into three kinds so problems stand out
-const ISS_OK=/^(Sales read|Every voucher balances)/,ISS_INFO=/^(Admin replaced|Replaced) \d+ saved figures|zero-value bill|no party line, only a round off line|^(Left out|No Receipt vouchers in this file|Tally's Total row shows .*several parties)|contractors: phone only|only a credit balance|have no real area|different salesman in the app|negative stock|have no cash price|appears twice\. The first row is used|had no prices and/;
+const ISS_OK=/^(Sales read|Every voucher balances)/,ISS_INFO=/^(Admin replaced|Replaced) \d+ saved figures|no party name in the file \(|zero-value bill|no party line, only a round off line|^(Left out|No Receipt vouchers in this file|Tally's Total row shows .*several parties)|contractors: phone only|only a credit balance|have no real area|different salesman in the app|negative stock|have no cash price|appears twice\. The first row is used|had no prices and/;
 const issShow=t=>String(t).replace(/^Admin replaced (\d+) saved figures\./,"Replaced $1 saved figures with this file's figures (admin confirmed).");
 const issKind=t=>ISS_OK.test(t)?'ok':ISS_INFO.test(t)?'info':'warn';
 function upNote(kind,title,items,hint){const ico={err:'alert',warn:'alert',ok:'shield'}[kind];return`<div class="unote un-${kind}" role="${kind==='err'?'alert':'status'}"><div class="unh">${ic(ico,{err:'red',warn:'amber',ok:'green'}[kind])}<b>${title}</b></div>${items.length?`<ul>${items.map(i=>`<li>${esc(i)}</li>`).join('')}</ul>`:''}${hint?`<p class="unhint">${hint}</p>`:''}</div>`}
@@ -2981,6 +3027,13 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button,li[
   else if(d.stky){await stkSet([d.stky],true)}
   else if(d.stkn){await stkSet([d.stkn],false)}
   else if(d.stkrm){if(!confirm('Remove the stuck mark? The party can get credit again.'))return;await stkSet([d.stkrm],false)}
+  else if(d.rfpick){const k=b.closest('[data-rfk]')?.dataset.rfk,i=k&&document.querySelector(`[data-rfq="${CSS.escape(k)}"]`);if(i){i.value=d.rfpick;i.dataset.ok=d.rfpick}const sg=k&&document.querySelector(`[data-rfs="${CSS.escape(k)}"]`);if(sg)sg.innerHTML=''}
+  else if(d.rfsave){const k=d.rfsave,b=RFX.pend.find(x=>x.k===k);if(!b)return;const i=document.querySelector(`[data-rfq="${CSS.escape(k)}"]`),q=(i?.value||'').trim(),names=rfixNames(),exact=names.find(n=>K(n)===K(q)),hits=exact?[exact]:rfixMatch(q);
+    if(hits.length!==1){say(q?(hits.length?'Several parties match. Tap the right one in the list.':'No party with that name. Type part of the name and tap it in the list.'):'Pick the party first.');return}
+    const no=(document.querySelector(`[data-rfno="${CSS.escape(k)}"]`)?.value||'').trim().replace(/[^0-9A-Za-z/-]/g,'').slice(0,20);
+    if(!confirm(`Count ${rfixTxt(b)} for ${hits[0]}?`))return;
+    await rfixSave(k,{p:hits[0],no,d:b.d,a:b.a,ac:b.ac||'',rw:b.rw,by:sess?.n||'',at:new Date().toISOString()});say(`Saved. ${rs(b.a)} now counts for ${hits[0]}.`)}
+  else if(d.rfdel){if(!d.rfdel||!confirm('Remove this hand entry? The receipt will count for nobody again unless Tally has it.'))return;await rfixSave(d.rfdel,null);say('Entry removed.')}
   else if(d.stkall){const L=stkCands().L.map(z=>z.p.k);if(!L.length||!confirm(`Mark all ${L.length} parties as stuck? They will get no more credit.`))return;await stkSet(L,true)}
   else if(d.stkallv){st.stkAll=1;show()}
   else if(d.iscust){if(!A()){say('Only the admin can change this.');return}const ov={...D.ov,[d.iscust]:{...(D.ov[d.iscust]||{}),c:1,x:false}};await saveMap('assign/ov',ov,()=>D.ov=ov);say('Counted as a customer. Map a salesman in Setup, New parties.')}
@@ -3060,7 +3113,8 @@ const capsChk=e=>{const t=e.target;if(!t||t.type!=='password'&&!t.dataset)return
 document.addEventListener('keydown',capsChk);document.addEventListener('keyup',capsChk);
 document.addEventListener('input',e=>{const t=e.target;if(t.id==='stl')t.dataset.t=1;else if(t.id==='stn'){const l=$('stl');if(l&&!l.dataset.t)l.value=(t.value.trim().split(/\s+/)[0]||'').toLowerCase().replace(/[^a-z0-9._-]/g,'')}else if(t.id==='str')stswSet(t.value)});
 document.addEventListener('change',e=>{const t=e.target;if(t.id==='wkm'){st.wkm=t.value;show();return}if(t.id==='str')stswSet(t.value);else if(t.id==='acp'){AC.days=t.value;AC.rows=null;show()}else if(t.id==='acw'){AC.who=t.value;show()}else if(t.id==='acsv'){AC.sv=t.checked;show()}});
-let rqT;document.addEventListener('input',e=>{const t=e.target;if(t.id!=='rq')return;st.rq=t.value;st.rqAll=0;clearTimeout(rqT);rqT=setTimeout(()=>{const p=t.selectionStart;show();const n=$('rq');if(n){n.focus();n.setSelectionRange(p,p)}},250)});
+let rqT,rfT=0;document.addEventListener('input',e=>{const t=e.target;if(!t.dataset||!t.dataset.rfq)return;delete t.dataset.ok;clearTimeout(rfT);rfT=setTimeout(()=>{const k=t.dataset.rfq,sg=document.querySelector(`[data-rfs="${CSS.escape(k)}"]`);if(!sg)return;const L=rfixMatch(t.value);sg.innerHTML=t.value.trim()?(L.length?L.map(n=>`<button type="button" data-rfpick="${esc(n)}"><b>${esc(n)}</b></button>`).join(''):'<p class="sm" style="margin:4px 0">No party with that name.</p>'):''},120)});
+document.addEventListener('input',e=>{const t=e.target;if(t.id!=='rq')return;st.rq=t.value;st.rqAll=0;clearTimeout(rqT);rqT=setTimeout(()=>{const p=t.selectionStart;show();const n=$('rq');if(n){n.focus();n.setSelectionRange(p,p)}},250)});
 let acT;document.addEventListener('input',e=>{const t=e.target;if(t.id!=='acq')return;AC.q=t.value;clearTimeout(acT);acT=setTimeout(()=>{const p=t.selectionStart;show();const n=$('acq');if(n){n.focus();n.setSelectionRange(p,p)}},250)});
 let qt;document.addEventListener('input',e=>{const t=e.target;if(['q','q2','q3','q4','q5','hq'].includes(t.id)){st[t.id]=t.value;if(t.id==='q')st.qOpen=1;clearTimeout(qt);qt=setTimeout(()=>{const pos=t.selectionStart;show();const n=$(t.id);if(n){n.focus();n.setSelectionRange(pos,pos)}},250)}});
 st.admin=true;boot();
