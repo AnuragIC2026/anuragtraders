@@ -46,10 +46,13 @@ GFONT = '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=I
 assert GFONT in src
 
 
+APPV = hashlib.sha256(src.encode()).hexdigest()[:12]
+
+
 def make(live):
     urls = {k: (f"vendor/{f}" if live else f"https://cdn.jsdelivr.net/npm/{pkg}/{p}") for k, (f, pkg, p) in LIBS.items()}
     out = src.replace("__LOGO__", logo).replace("__FAV__", fav)
-    out = out.replace("@@LIVE@@", "true" if live else "false")
+    out = out.replace("@@LIVE@@", "true" if live else "false").replace("@@APPV@@", APPV)
     out = out.replace("/*@@GUARD@@*/", GUARD if live else "")
     out = out.replace("@@LIB@@", json.dumps({k: v for k, v in urls.items() if k != "xlsx"}, separators=(",", ":")))
     out = out.replace("@@SRIMAP@@", json.dumps({urls[k]: hashes[k] for k in urls}, separators=(",", ":")))
@@ -88,4 +91,6 @@ def make(live):
 (here / "index.html").write_text(make(True))
 (app / "index.html").write_text(make(False))
 (here / ".nojekyll").write_text("")
+# the app compares this with its own version and reloads itself when they differ
+(here / "version.txt").write_text(APPV + "\n")
 print("built index.html (live site) and app/index.html (claude.ai copy)")
