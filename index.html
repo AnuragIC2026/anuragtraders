@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-lBJK7lgXOa9dnuOtcWq7zbOQA7SVRtzVRj53GpqK8K4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://jvbbjdocflfpeylpjmyg.supabase.co wss://jvbbjdocflfpeylpjmyg.supabase.co; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-jqmah+T5vdfzRvCyopXMw++gXl4pH0D/PdxlgqSy61M='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://jvbbjdocflfpeylpjmyg.supabase.co wss://jvbbjdocflfpeylpjmyg.supabase.co; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
 <meta name="referrer" content="no-referrer">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#004c86">
@@ -697,7 +697,7 @@ if(SBON&&'serviceWorker' in navigator)addEventListener('load',()=>navigator.serv
 // App updates. Checks for a newer version when the app comes back on screen and every 3 hours, and reloads once
 // after 8 am India time. Never reloads while a popup, form or box is in use, an upload or save is running, or
 // mapping picks are unsaved: it waits until that is done. Sign-in is kept on the device, so nobody is signed out.
-const APPV='59e9388c88f6',UPDON=SBON||/[?&]updtest=1\b/.test(location.search),LOADED=Date.now();let INFL=0,updT=0;
+const APPV='0af7eb49b64e',UPDON=SBON||/[?&]updtest=1\b/.test(location.search),LOADED=Date.now();let INFL=0,updT=0;
 const ist8=(t=Date.now())=>{const d=new Date(t+19800000);return Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate(),8)-19800000};
 function updBusy(){const ae=document.activeElement;return !!(document.querySelector('dialog[open]')||(!document.hidden&&ae&&ae.matches?.('input,textarea,select'))||INFL>0||st.upBusy>0||st.svBusy||(typeof mapKeep==='function'&&mapKeep().length))}
 function updGo(){clearTimeout(updT);if(updBusy()){updT=setTimeout(updGo,20000);return}let last=0;try{last=+localStorage.getItem('at_updtry')||0}catch(e){}if(Date.now()-last<15*60000)return;try{localStorage.setItem('at_updtry',String(Date.now()));sessionStorage.setItem('at_upd','1')}catch(e){}location.reload()}
@@ -1264,7 +1264,7 @@ function listen(db){
   coll('tasks',d=>{T.tasks=d.map(x=>({id:x.id,...x.data()}))});
   coll('tdone',d=>{T.done=Object.fromEntries(d.map(x=>[x.id,x.data()]))});
   coll('cfg',d=>{const rvd=d.find(x=>x.id==='rovers');T.rovers=rvd?(rvd.data().codes||[]):[];const fsd=d.find(x=>x.id==='fest');T.fest=fsd?(fsd.data().list||null):null;const acd=d.find(x=>x.id==='acts');T.acts=acd?(acd.data().m||{}):{};const rfd=d.find(x=>x.id==='rfix');T.rfix=rfd?(rfd.data().m||{}):{};rfixRun();const sd=d.find(x=>x.id==='std');if(sd)setStd(sd.data());else if(SBON)st.stdOk=1;const c=d.find(x=>x.id==='cal');T.cal=c?{off:{},on:{},...c.data()}:{off:{},on:{}};T.targets=Object.fromEntries(d.filter(x=>x.id.startsWith('tg_')).map(x=>[x.id.slice(3),x.data().m||{}]));if(T.tgEd)for(const[m,xs]of Object.entries(T.tgEd)){T.targets[m]={...(T.targets[m]||{})};for(const[x,g]of Object.entries(xs))T.targets[m][x]={...(T.targets[m][x]||{}),...g}}});
-  if(st.admin||st.editor)coll('people',d=>{const p=d.find(x=>x.id==='map');T.people=p?{...(p.data().m||{})}:{}});
+  if(st.admin||st.editor)coll('people',d=>{const p=d.find(x=>x.id==='map');T.people=p?{...(p.data().m||{})}:{};T.peopleBase={...T.people}});
 }
 // ---------- live database: sign-in, data, staff ----------
 async function sbFn(body){const{data,error}=await sbc.functions.invoke('staff',{body});if(error){let m='';try{m=(await error.context.json()).error}catch(e){}throw new Error(m||'Could not reach the server. Check the internet.')}return data}
@@ -1598,6 +1598,9 @@ const STK_MIN=1000;
 const isStk=k=>!!D.ov[k]?.stk,notStk=p=>!isStk(p.k||B.res(p.n));
 const stkTag=p=>isStk(p.k||B.res(p.n))?'<span class="tag r stk">Stuck: cash only</span>':'';
 const mAdd=(m,n)=>{const x=pd(m+'-01');return iso(new Date(x.getFullYear(),x.getMonth()+n,1)).slice(0,7)};
+// the days between from and to that no uploaded period covers, as [first,last] pairs
+function gaps(per,from,to){const G=[];let at=from;for(const q of(per||[]).filter(q=>q.from&&q.to).sort((a,b)=>a.from<b.from?-1:1)){if(q.to<at)continue;if(q.from>at)G.push([at,addD(q.from,-1)<to?addD(q.from,-1):to]);at=addD(q.to,1);if(at>to)return G}if(at<=to)G.push([at,to]);return G}
+const gapTxt=G=>G.map(([a,b])=>a===b?dshowY(a):dshowY(a)+' to '+dshowY(b)).join(', ');
 function covers(per,from,to){let at=from;for(const q of(per||[]).filter(q=>q.from&&q.to).sort((a,b)=>a.from<b.from?-1:1)){if(q.to<at)continue;if(q.from>at)return false;at=addD(q.to,1);if(at>to)return true}return at>to}
 function stkCands(){const m=today().slice(0,7),ws=mAdd(m,-12)+'-01',need=monthEnd(mAdd(m,-1)),H=hist(),ok=!!D.outs&&covers(D.meta.sp,ws,need);
   if(!ok)return{m,ws,need,ok,L:[]};const back=mAdd(m,-6);
@@ -1616,7 +1619,7 @@ function sStuck(){if(!A()||st.view)return'<p class="empty neg">Only the admin ca
   return`<div class="ph"><div><h2>Stuck money</h2><p class="sm">Parties we are closing. They get no more goods on credit, and their old dues have their own target. Salesmen see a red "Stuck: cash only" tag on these parties.</p></div></div>
   ${sold.length?`<div class="warn" style="margin:0 0 14px"><b>Goods sold on credit to a stuck party:</b><ol style="margin:6px 0 0;padding-left:20px">${sold.slice(0,10).map(z=>`<li>${esc(tc(z.p.n))}: ${rs(z.a)} on ${esc(dshowY(z.d))}, ${esc(tc(z.p.s)||'no salesman')}</li>`).join('')}</ol></div>`:''}
   ${sect('amber','alert','Possibly stuck',`Owe ${rs(STK_MIN)} or more, and no sales bill from ${nm(C.ws.slice(0,7))} to today`,C.L.length,
-   !C.ok?`<p class="empty neg">${D.outs?'':'Upload Outstanding first. '}Sales must be uploaded for every day from ${esc(dshowY(C.ws))} to ${esc(dshowY(C.need))}. Upload the missing months in Upload data, then come back.</p>`:
+   !C.ok?`<p class="empty neg">${D.outs?'':'Upload Outstanding first. '}${(()=>{const G=gaps(D.meta.sp,C.ws,C.need);return G.length?`Sales are missing for <b>${esc(gapTxt(G))}</b>. This list needs every day from ${esc(dshowY(C.ws))} to ${esc(dshowY(C.need))}. Export the Sales Register for ${G.length>1?'those dates':'those days'} from Tally and upload it in Upload data. Only those days are replaced.`:`Sales must be uploaded for every day from ${esc(dshowY(C.ws))} to ${esc(dshowY(C.need))}.`})()}</p>`:
    C.L.map(({p,paid,lp})=>`<div class="row stkr stm"><div><h3>${plink(p)}</h3><p class="sm">${esc(tc(p.a)||'No area')} · ${esc(tc(p.s)||'No salesman')}</p><p class="sm" style="margin-top:4px">${paid>0?`Paid ${cr(paid)} since ${esc(nm(C.ws.slice(0,7)))}, last ${esc(dshow(lp))}`:`<span class="pill r">No payment since ${esc(nm(C.ws.slice(0,7)))}</span>`}</p></div><div class="acts" style="justify-content:flex-end"><b class="num nw">${rs(p.net)}</b><button class="pri" data-stky="${esc(p.k)}">Stuck</button><button data-stkn="${esc(p.k)}">Not stuck</button></div></div>`).join('')||'<p class="empty pos">No new parties to check this month.</p>',
    C.L.length>1?sfoot('data-stkall="1"',`Mark all ${C.L.length} as stuck`):'')}
   ${sect('red','wallet','Stuck parties',`Owe ${cr(sum(S,p=>Math.max(0,p.net)))} · collected ${cr(stkPaid(null,f0,t))} this month`,S.length,
@@ -2239,7 +2242,9 @@ function targetsView(){const t=today(),m=st.tgm||t.slice(0,7),P=tgProgress(m),ad
       return`<div class="tgr tot"><div class="tgn"><b>Team</b></div><div><small>Sales${T_.ts>0?', team target':T_.allS?'':', salesmen with targets'}</small>${cell(sD,sG,col(sD,sG))}<small class="nd">${esc(needLine(sD,sG,P.left))}</small></div><div><small>Collection${T_.tr>0?', team target':T_.allR?'':', salesmen with targets'}</small>${cell(rD,rG,col(rD,rG))}<small class="nd">${esc(needLine(rD,rG,P.left))}</small></div><div><small>Stuck money${T_.tk>0?', team target':''}</small>${cell(T_.sk,kG,col(T_.sk,kG))}<small class="nd">${esc(needLine(T_.sk,kG,P.left))}</small></div><div></div></div>`})():''}</div>
    <details class="tgp"><summary>See the message text</summary><textarea readonly rows="12" aria-label="Message text">${esc(admin&&P.rows.length>1?waTeam(P):waTarget(P,P.rows[0]?.x))}</textarea><p class="sm">If Copy does not work on this phone, press and hold in the box, Select all, then Copy.</p></details></section>`}
   <p class="sm">Colours: green when on pace for the target by working days gone, yellow when more than 30% behind that pace, red when nothing yet. Sales count for the party's salesman; collections follow the receipt rules.</p>`}
-function tgSave(m){const at=Date.now();T.tgQ=(T.tgQ||Promise.resolve()).then(async()=>{try{await tput('cfg/tg_'+m,{m:T.targets[m]||{}});if(T.tgEdAt<=at)T.tgEd=null}catch(e){say('Could not save. Try again.')}});return T.tgQ}
+function tgSave(m){const at=Date.now();T.tgQ=(T.tgQ||Promise.resolve()).then(async()=>{try{const ed=(T.tgEd&&T.tgEd[m])||null,fr=await freshM('cfg','tg_'+m);let out=T.targets[m]||{};
+    // only the figures typed on this screen replace the saved ones; other salesmen's targets set elsewhere stay
+    if(fr&&ed){out={...fr};for(const[x,v]of Object.entries(ed))out[x]={...(fr[x]||{}),...v};T.targets[m]=out}await tput('cfg/tg_'+m,{m:out});if(T.tgEdAt<=at)T.tgEd=null}catch(e){say('Could not save. Try again.')}});return T.tgQ}
 
 // ---------- tasks, working days and WhatsApp ----------
 const NH={'01-26':'Republic Day','08-15':'Independence Day','10-02':'Gandhi Jayanti'};
@@ -2377,7 +2382,10 @@ async function calSet(d,kind,name){const c={off:{...(T.cal.off||{})},on:{...(T.c
   else if(kind==='del'){delete c.off[d]}
   T.cal=c;show();try{await tput('cfg/cal',c)}catch(e){say('Could not save. Try again.')}}
 const isWorkBase=d=>!(pd(d).getDay()===0||NH[d.slice(5)]);
-async function pplSave(){try{await tput('people/map',{m:T.people})}catch(e){say('Could not save. Try again.')}}
+// these shared records are saved the safe way: re-read the latest copy, change only the keys edited here
+async function freshM(n,id){if(!SBON||D.sample||st.local)return null;try{const f=await st.db.get(n,id);return f&&f.m&&typeof f.m==='object'?f.m:null}catch(e){return null}}
+async function pplSave(){try{const base=T.peopleBase||{},cur=T.people||{},ch=[...new Set([...Object.keys(base),...Object.keys(cur)])].filter(k=>!sameV(base[k],cur[k]));if(!ch.length)return;
+  const out={...((await freshM('people','map'))||base)};for(const k of ch){if(cur[k]===undefined)delete out[k];else out[k]=cur[k]}await tput('people/map',{m:out});T.people={...out};T.peopleBase={...out};show()}catch(e){say('Could not save. Try again.')}}
 
 // ---------- admin guide: every feature, point by point, searchable ----------
 // Plain sentences. **text** shows in bold. Each item: id, t (title), k (extra search words), w (where), who, p (points), s (steps, optional), d (if in doubt, optional), x (extra html key, optional)
@@ -2782,7 +2790,7 @@ async function doInstall(){if(instEv){const e=instEv;instEv=null;try{await e.pro
 // admin decisions on red items, kept in the app's own database (cfg/acts); nothing goes to Tally or anywhere else
 const hkey=t=>{let h=5381;for(const c of String(t))h=((h<<5)+h+c.charCodeAt(0))|0;return(h>>>0).toString(36)};
 function actHidden(key,lastAt){const r=(T.acts||{})[key];if(!r)return false;if(r.st==='ok')return true;if(r.st==='snz')return today()<r.until&&!(lastAt&&r.cat&&lastAt>r.cat);return false}
-async function actSave(key,rec){T.acts={...(T.acts||{})};if(rec)T.acts[key]=rec;else delete T.acts[key];show();try{await tput('cfg/acts',{m:T.acts})}catch(e){say('Could not save. Try again.')}}
+async function actSave(key,rec){T.acts={...(T.acts||{})};if(rec)T.acts[key]=rec;else delete T.acts[key];show();try{const out={...((await freshM('cfg','acts'))||T.acts)};if(rec)out[key]=rec;else delete out[key];await tput('cfg/acts',{m:out});T.acts=out}catch(e){say('Could not save. Try again.')}}
 function adminActions(){if(!A()||st.view||st.viewM)return[];const o=[],t=today(),H=hist(),m=t.slice(0,7);
   // problems found in the latest upload of each kind
   const last={};for(const c of D.meta.checks||[]){if(!last[c.k])last[c.k]=c}
