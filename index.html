@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-qOu2ksJgCTDgXpTCR9fCPCe7nIJUyque66/rBtLQo8Q='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://jvbbjdocflfpeylpjmyg.supabase.co wss://jvbbjdocflfpeylpjmyg.supabase.co; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-91ql8kYk11kAQwyXkY/1x3fDXa6q21ySp1skmUGzTmU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://jvbbjdocflfpeylpjmyg.supabase.co wss://jvbbjdocflfpeylpjmyg.supabase.co; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
 <meta name="referrer" content="no-referrer">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#004c86">
@@ -611,6 +611,18 @@ input[type=file]{width:100%;font-size:14px;padding:8px}
 .fp-card{position:relative;width:min(340px,100%);background:var(--card);border-radius:18px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.35);transform:scale(.9);transition:transform .35s cubic-bezier(.2,1.4,.4,1)}.festpop.in .fp-card{transform:scale(1)}
 .fsc{display:block;width:100%;height:auto}.fp-b{padding:16px 18px 22px;text-align:center}.fp-b h2{font-size:22px;margin:0 0 6px;color:var(--ink)}.fp-b p{margin:0;color:var(--mute)}.fp-b .fp-from{margin-top:10px;font-size:12.5px;font-weight:700;color:var(--brandtx)}
 .fp-x{position:absolute;top:8px;right:8px;width:36px;height:36px;min-height:0;padding:0;border-radius:50%;border:0;background:rgba(0,0,0,.45);color:#fff;font-size:22px;line-height:1}
+.bdc{position:relative;overflow:hidden;display:grid;grid-template-columns:auto 1fr;gap:6px 14px;align-items:center;padding:16px 18px;margin:0 0 14px;border-radius:18px;background:linear-gradient(120deg,#fff0f6,#eef4ff 55%,#fff8e6);border:1px solid #f6c7da;color:#3a2340}
+.bdc h2{margin:0;font-size:18px;color:#7a1f4f}.bdc p{margin:2px 0 0;font-size:14px;color:#5b4360}.bdc-i{font-size:34px;line-height:1;filter:drop-shadow(0 2px 3px rgba(0,0,0,.12))}
+.bdc-w,.bdc>.bdc-b{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.bdc-b{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 16px;border-radius:999px;border:0;background:#d6336c;color:#fff!important;font-weight:700;font-size:14.5px;text-decoration:none;box-shadow:0 3px 10px rgba(214,51,108,.28)}
+.bdc.me{background:linear-gradient(120deg,#ffe3ef,#fff3d6 60%,#e3f0ff);border-color:#f4a9c6}
+.bdc-c{position:absolute;inset:0;pointer-events:none}.bdc-c i{position:absolute;top:-10px;width:6px;height:10px;border-radius:1px;opacity:.85;animation:bdfall 3.4s linear infinite}
+@keyframes bdfall{0%{transform:translateY(0) rotate(0)}100%{transform:translateY(160px) rotate(260deg);opacity:0}}
+.festpop .fall{animation:fpfall 3s linear infinite}@keyframes fpfall{to{transform:translateY(185px) rotate(220deg)}}
+.fp-card.bd .fp-b h2{color:#b0285e}.fp-bar.bd{animation-duration:8s;background:#d6336c}
+.bdp{display:inline-flex;gap:6px;white-space:nowrap}.bdp>.pkw{flex:none;max-width:none}.bdp>.pkw:first-child{width:90px}.bdp>.pkw:last-child{width:112px}.bdnx{margin:0 0 12px;padding:10px 12px;border-radius:12px;background:#fff0f6;color:#7a1f4f;font-size:14px}
+@media(prefers-color-scheme:dark){.bdc{background:linear-gradient(120deg,#3a1d2e,#1d2740 55%,#3a3018);border-color:#6b3552;color:#f6e6ee}.bdc h2{color:#ffc2da}.bdc p{color:#e6d3dd}.bdnx{background:#3a1d2e;color:#ffc2da}}
+@media(prefers-reduced-motion:reduce){.bdc-c i,.festpop .fall{animation:none;display:none}}
 .fp-bar{position:absolute;left:0;bottom:0;height:3px;width:100%;background:var(--brand);transform-origin:left;animation:fpbar 6.5s linear forwards}@keyframes fpbar{to{transform:scaleX(0)}}
 .fsr{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;display:grid;gap:10px;background:var(--card)}.fsr-a{display:flex;gap:10px;align-items:center}.fsr-a input[data-ff=n]{flex:1;min-width:0;font-weight:700}
 .fsw{width:40px;height:30px;border-radius:6px;overflow:hidden;flex:none;border:1px solid var(--line)}.fsw.th-eid{background:#0b2a3a}.fsw.th-ny{background:#14123a}.fsw.th-diwali{background:#1b1033}
@@ -699,7 +711,7 @@ if(SBON&&'serviceWorker' in navigator)addEventListener('load',()=>navigator.serv
 // App updates. Checks for a newer version when the app comes back on screen and every 3 hours, and reloads once
 // after 8 am India time. Never reloads while a popup, form or box is in use, an upload or save is running, or
 // mapping picks are unsaved: it waits until that is done. Sign-in is kept on the device, so nobody is signed out.
-const APPV='23e6f8b084b3',UPDON=SBON||/[?&]updtest=1\b/.test(location.search),LOADED=Date.now();let INFL=0,updT=0;
+const APPV='5732f099a8bb',UPDON=SBON||/[?&]updtest=1\b/.test(location.search),LOADED=Date.now();let INFL=0,updT=0;
 const ist8=(t=Date.now())=>{const d=new Date(t+19800000);return Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate(),8)-19800000};
 function updBusy(){const ae=document.activeElement;return !!(document.querySelector('dialog[open]')||(!document.hidden&&ae&&ae.matches?.('input,textarea,select'))||INFL>0||st.upBusy>0||st.svBusy||(typeof mapKeep==='function'&&mapKeep().length))}
 function updGo(){clearTimeout(updT);if(updBusy()){updT=setTimeout(updGo,20000);return}let last=0;try{last=+localStorage.getItem('at_updtry')||0}catch(e){}if(Date.now()-last<15*60000)return;try{localStorage.setItem('at_updtry',String(Date.now()));sessionStorage.setItem('at_upd','1')}catch(e){}location.reload()}
@@ -1197,11 +1209,45 @@ function festScene(th){const W=300,H=170;let s='';
   case'flag':s=`<rect width="${W}" height="${H}" fill="#eef4fb"/><rect x="60" y="18" width="5" height="146" fill="#8d6e63"/><g class="wave"><rect x="65" y="22" width="170" height="36" fill="#ff9933"/><rect x="65" y="58" width="170" height="36" fill="#fff" stroke="#e0e0e0"/><rect x="65" y="94" width="170" height="36" fill="#138808"/>
     <g transform="translate(150 76)"><g class="spin"><circle r="15" fill="none" stroke="#000080" stroke-width="2"/>${Array.from({length:24},(_,i)=>`<line x1="0" y1="0" x2="0" y2="15" stroke="#000080" stroke-width=".8" transform="rotate(${i*15})"/>`).join('')}</g></g></g>`;break}
   return`<svg viewBox="0 0 ${W} ${H}" class="fsc" aria-hidden="true">${s}</svg>`}
+// ---------- birthdays: day and month only (no year). Admin/manager enter them in Tasks > People. ----------
+// On a person's birthday they get a poster every other time they open the app; everyone else sees a card on Today
+// with a button to wish them on WhatsApp. Everything happens in the app: nothing goes to any outside service.
+const BMON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sept','Oct','Nov','Dec'],BD_OK=md=>{const m=/^(\d\d)-(\d\d)$/.exec(md||'');if(!m)return false;const mm=+m[1],dd=+m[2];return mm>=1&&mm<=12&&dd>=1&&dd<=[31,29,31,30,31,30,31,31,30,31,30,31][mm-1]};
+const bdShow=md=>BD_OK(md)?`${+md.slice(3)} ${BMON[+md.slice(0,2)-1]}`:'';
+function bdPick(p){const v=T.people[p.k]?.bd||'',d=v.slice(3),m=v.slice(0,2);if(!realA())return v?esc(bdShow(v)):'<span class="sm">Not added</span>';return`<span class="bdp"><select data-bdd="${esc(p.k)}" aria-label="Birthday day for ${esc(p.n)}"><option value="">Day</option>${Array.from({length:31},(_,i)=>{const x=String(i+1).padStart(2,'0');return`<option value="${x}"${x===d?' selected':''}>${i+1}</option>`}).join('')}</select><select data-bdm="${esc(p.k)}" aria-label="Birthday month for ${esc(p.n)}"><option value="">Month</option>${BMON.map((n,i)=>{const x=String(i+1).padStart(2,'0');return`<option value="${x}"${x===m?' selected':''}>${n}</option>`}).join('')}</select></span>`}
+// the birthday list everyone can see: names and day-month only (built for salesmen's own copies too)
+function bdList(){if(!boss())return Array.isArray(T.bdays)?T.bdays:[];const L=[];for(const p of people()){const bd=T.people[p.k]?.bd;if(BD_OK(bd))L.push({k:p.k,n:p.n,bd,...(T.people[p.k]?.staff?{st:1}:{})})}return L}
+function bdToday(){const md=today().slice(5);return bdList().filter(b=>b.bd===md)}
+const bdNm=b=>cap(String(b.n||b.k).split(/\s+/)[0]);
+// salesmen are matched by their salesman code only; office staff by their full name (so two people called Raju never get each other's card)
+function bdIsMe(b){if(!sess)return false;const my=K(sess.s||'');if(!b.st)return!!my&&K(b.k)===my;const nm=K(sess.n||'');return!!nm&&(K(b.n||'')===nm||K(b.k)===nm)}
+function bdNext(){const L=bdList();if(!L.length)return'';const t=today(),y=+t.slice(0,4),nx=L.map(b=>{let d=y+'-'+b.bd;if(d<t)d=(y+1)+'-'+b.bd;return{...b,d,in:days(t,d)}}).filter(b=>b.in<=30).sort((a,b)=>a.in-b.in);
+  return nx.length?`<p class="bdnx">🎂 Coming up: ${nx.map(b=>`<b>${esc(bdNm(b))}</b> ${b.in===0?'today':b.in===1?'tomorrow':esc(bdShow(b.bd))}`).join(' · ')}</p>`:''}
+// the card on Today: for the birthday person a warm hello, for everyone else who to wish
+function bdBar(){const L=bdToday();if(!L.length)return'';const mine=L.find(bdIsMe),oth=L.filter(b=>!bdIsMe(b));let o='';
+  if(mine)o+=`<section class="bdc me" aria-label="Happy birthday"><div class="bdc-c" aria-hidden="true">${bdConfetti()}</div><span class="bdc-i" aria-hidden="true">🎂</span><div><h2>Happy birthday, ${esc(bdNm(mine))}!</h2><p>Everyone at Anurag Traders wishes you a wonderful year full of happiness and success.</p></div><button class="bdc-b" data-bdpop="1">Open your card 🎉</button></section>`;
+  if(oth.length){const names=oth.map(b=>esc(bdNm(b))),who=names.length===1?names[0]:names.slice(0,-1).join(', ')+' and '+names[names.length-1];
+    o+=`<section class="bdc" aria-label="Birthday today"><div class="bdc-c" aria-hidden="true">${bdConfetti()}</div><span class="bdc-i" aria-hidden="true">🎈</span><div><h2>It's ${who}'s birthday today!</h2><p>Make ${oth.length>1?'their':'the'} day special. Send your wishes.</p></div><div class="bdc-w">${oth.map(b=>`<a class="bdc-b" target="_blank" rel="noopener" href="${esc(bdWa(b))}">Wish ${esc(bdNm(b))} on WhatsApp</a>`).join('')}</div></section>`}
+  return o}
+function bdWa(b){const txt=`Happy birthday, ${bdNm(b)}! 🎂🎉 Wishing you a wonderful year full of happiness, good health and success.${sess?.n?' From '+cap(String(sess.n).split(/\s+/)[0]):''}`,ph=boss()?String(T.people[b.k]?.ph||'').replace(/\D/g,''):'',n=ph.length===10?'91'+ph:ph.length===12&&ph.startsWith('91')?ph:'';
+  return`https://wa.me/${n}?text=${encodeURIComponent(txt)}`}
+function bdConfetti(){const C=['#ff6b6b','#ffd93d','#6bcB77','#4d96ff','#c77dff','#ff9f1c'];let s='';for(let i=0;i<14;i++)s+=`<i style="left:${(i*7.3+3)%100}%;background:${C[i%C.length]};animation-delay:${(i%7)*0.35}s"></i>`;return s}
+function bdScene(){const W=300,H=170,C=['#ff6b6b','#ffd93d','#4d96ff','#c77dff','#6bcb77','#ff9f1c'];
+  const bal=[[50,52,0],[95,38,0.5],[210,40,0.2],[255,56,0.8]].map(([x,y,d],i)=>`<g transform="translate(${x} ${y})"><g class="swing" style="animation-delay:${d}s"><path d="M0 26 C -6 40, 6 52, 0 70" stroke="#999" fill="none" stroke-width="1"/><ellipse cx="0" cy="0" rx="17" ry="21" fill="${C[i]}"/><ellipse cx="-6" cy="-7" rx="4" ry="6" fill="#fff" opacity=".45"/><path d="M-3 20 h6 l-3 6z" fill="${C[i]}"/></g></g>`).join('');
+  const conf=Array.from({length:26},(_,i)=>`<rect x="${(i*11.7+6)%294}" y="-10" width="5" height="9" rx="1" fill="${C[i%6]}" class="fall" style="animation-delay:${((i*0.37)%3).toFixed(2)}s;animation-duration:${(2.6+(i%5)*0.35).toFixed(2)}s"/>`).join('');
+  const cake=`<g transform="translate(150 100)"><rect x="-52" y="18" width="104" height="44" rx="8" fill="#f7b2c4"/><path d="M-52 26 q13 10 26 0 t26 0 t26 0 t26 0" fill="#fff" opacity=".9"/><rect x="-38" y="-6" width="76" height="28" rx="7" fill="#ffd6e0"/><path d="M-38 2 q10 8 19 0 t19 0 t19 0 t19 0" fill="#fff" opacity=".9"/>${[-24,0,24].map((x,i)=>`<rect x="${x-3}" y="-26" width="6" height="22" rx="2" fill="${C[i+2]}"/><path d="M${x} -38 q6 8 0 12 q-6 -4 0 -12z" fill="#ffb703" class="pulse"/>`).join('')}</g>`;
+  return`<svg viewBox="0 0 ${W} ${H}" class="fsc" aria-hidden="true"><defs><linearGradient id="bdg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff4f8"/><stop offset="1" stop-color="#e8f1ff"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#bdg)"/>${conf}${bal}${cake}</svg>`}
+function bdPop(b){const e=$('festpop');if(!e)return;clearTimeout(fpT);
+  e.innerHTML=`<div class="fp-card bd" role="dialog" aria-label="Happy birthday">${bdScene()}<div class="fp-b"><h2>Happy Birthday, ${esc(bdNm(b))}! 🎉</h2><p>Wishing you a wonderful year full of happiness, good health and success. Have a great day!</p><p class="fp-from">With love from everyone at Anurag Traders</p></div><button class="fp-x" data-fpx="1" aria-label="Close">×</button><i class="fp-bar bd"></i></div>`;
+  e.hidden=false;requestAnimationFrame(()=>e.classList.add('in'));fpT=setTimeout(festClose,8000)}
+const BPOP_K=()=>`at_bo_${st.uid||'x'}_${today()}`;
+// every other open on the birthday (1st, 3rd...). Returns true when it is your birthday, so the festival greeting waits.
+function bdOpen(){const b=bdToday().find(bdIsMe);if(!b)return false;let n=1;try{n=(+localStorage.getItem(BPOP_K())||0)+1;localStorage.setItem(BPOP_K(),String(n))}catch(e){n=(st.bpN=(st.bpN||0)+1)}if(n%2===1)bdPop(b);return true}
 // every other app open on the festival day: 1st, 3rd, 5th...
 const FPOP_K=()=>`at_fo_${st.uid||'x'}_${today()}`;let fpT=0;
-function festOpen(){if(!sess||st.mustPw)return;const F=festNow();if(!F||!F.on)return;let n=1;try{n=(+localStorage.getItem(FPOP_K())||0)+1;localStorage.setItem(FPOP_K(),String(n))}catch(e){n=(st.fpN=(st.fpN||0)+1)}if(n%2===1)festPop(F)}
+function festOpen(tr){if(!sess||st.mustPw)return;if((boss()?!T.peopleBase:!Array.isArray(T.bdays))&&(tr||0)<6){setTimeout(()=>festOpen((tr||0)+1),1200);return}if(bdOpen())return;const F=festNow();if(!F||!F.on)return;let n=1;try{n=(+localStorage.getItem(FPOP_K())||0)+1;localStorage.setItem(FPOP_K(),String(n))}catch(e){n=(st.fpN=(st.fpN||0)+1)}if(n%2===1)festPop(F)}
 function festPop(F){const e=$('festpop');if(!e)return;const nm=firstName();clearTimeout(fpT);
-  e.innerHTML=`<div class="fp-card th-${F.x.th}" role="dialog" aria-label="${esc(F.x.m)}">${festScene(F.x.th)}<div class="fp-b"><h2>${esc(F.x.m)}${nm?`, ${esc(nm)}`:''}!</h2><p>Wishing you and your family a happy ${esc(F.x.n)}.</p><p class="fp-from">From all of us at Anurag Traders</p></div><button class="fp-x" data-fpx="1" aria-label="Close">×</button><i class="fp-bar"></i></div>`;
+  clearTimeout(fpT);e.innerHTML=`<div class="fp-card th-${F.x.th}" role="dialog" aria-label="${esc(F.x.m)}">${festScene(F.x.th)}<div class="fp-b"><h2>${esc(F.x.m)}${nm?`, ${esc(nm)}`:''}!</h2><p>Wishing you and your family a happy ${esc(F.x.n)}.</p><p class="fp-from">From all of us at Anurag Traders</p></div><button class="fp-x" data-fpx="1" aria-label="Close">×</button><i class="fp-bar"></i></div>`;
   e.hidden=false;requestAnimationFrame(()=>e.classList.add('in'));fpT=setTimeout(festClose,6500)}
 function festClose(){const e=$('festpop');if(!e||e.hidden)return;clearTimeout(fpT);e.classList.remove('in');setTimeout(()=>{e.hidden=true;e.innerHTML=''},300)}
 let fsHid=0,fsDay=today();
@@ -1248,7 +1294,7 @@ function listen(db){
   if(SBON&&role()==='salesman'){const P={};
     const part=k=>Object.keys(P).filter(id=>P[id].k===k).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true})).flatMap(id=>P[id].rows||[]);
     coll('sv',d=>{for(const k in P)delete P[k];for(const x of d)P[x.id]=x.data();const m=Object.values(P).find(x=>x.k==='meta')||{};
-      setStd(m.std||{});D.meta=m.meta||{};D.ov=m.ov||{};D.amap=m.amap||{};D.week=m.week||{};D.routes=m.routes||{};T.cal={off:{},on:{},...(m.cal||{})};T.fest=m.fest||null;st.rover=!!m.rover;if(st.rover)rovLoad();T.targets=m.targets||{};
+      setStd(m.std||{});D.meta=m.meta||{};D.ov=m.ov||{};D.amap=m.amap||{};D.week=m.week||{};D.routes=m.routes||{};T.cal={off:{},on:{},...(m.cal||{})};T.fest=m.fest||null;T.bdays=Array.isArray(m.bdays)?m.bdays.filter(b=>b&&BD_OK(b.bd)).slice(0,300):[];st.rover=!!m.rover;if(st.rover)rovLoad();T.targets=m.targets||{};
       D.master=part('master');D.outs=m.hasOuts?part('outs'):null;D.rcpt=part('rcpt').filter(x=>!NONPARTY.test(x.p||''));D.sales=part('sales').filter(x=>!NONPARTY.test(x.p||''));D.osnap=(Object.values(P).find(x=>x.k==='osnap')||{}).m||{}});
     coll('rates',d=>{D.rates=rows(d)});coll('stockq',d=>{D.stock=stockFrom(d);D.skmap=d.find(x=>x.id==='map')?.data()||{}});coll('bounce',d=>{D.bounce=d.map(x=>({id:x.id,...x.data()}))});coll('route',d=>{D.rt=d.map(x=>x.data())});
     coll('visits',d=>{D.visits=d.map(x=>({id:x.id,...x.data()}))});coll('att',d=>{D.att=d.map(x=>({id:x.id,...x.data()}))});
@@ -1344,7 +1390,7 @@ async function buildViews(){if(!SBON||!boss()||!st.db?.bulk||D.sample)return;if(
     const tg={};for(const[m,x]of Object.entries(T.targets||{}))if(x&&x[s])tg[m]={[s]:x[s]};
     const routes={};for(const[id,r]of Object.entries(D.routes||{}))if(r.s===s)routes[id]=r;
     const pick=o=>Object.fromEntries(Object.entries(o).filter(([k])=>ks.has(k)));
-    P.push(['meta',{k:'meta',meta,ov,amap:D.amap,routes,cal:T.cal,fest:T.fest||null,rover:(T.rovers||[]).includes(s)?1:0,targets:tg,hasOuts:!!D.outs,std:{out:pick(STD_OUT),rcpt:pick(STD_RCPT),hist:pick(STD_HIST),move:MOVE},week:(D.week||{})[s]?{[s]:D.week[s]}:{}}]);
+    P.push(['meta',{k:'meta',meta,ov,amap:D.amap,routes,cal:T.cal,fest:T.fest||null,bdays:bdList(),rover:(T.rovers||[]).includes(s)?1:0,targets:tg,hasOuts:!!D.outs,std:{out:pick(STD_OUT),rcpt:pick(STD_RCPT),hist:pick(STD_HIST),move:MOVE},week:(D.week||{})[s]?{[s]:D.week[s]}:{}}]);
     const ch=(k,a,n)=>chunk(a,n).forEach((c,i)=>P.push([k+'~'+i,{k,rows:c}]));
     ch('master',D.master.filter(p=>inK(p.n)),300);ch('outs',(D.outs||[]).filter(x=>inK(x.n)),300);ch('rcpt',D.rcpt.filter(x=>inK(x.p)),400);ch('sales',D.sales.filter(x=>inK(x.p)),400);
     const os={};for(const[d,m]of Object.entries(D.osnap||{})){const f={};for(const[k,v]of Object.entries(m))if(ks.has(k))f[k]=v;os[d]=f}P.push(['osnap',{k:'osnap',m:os}]);
@@ -1686,7 +1732,7 @@ addEventListener('popstate',()=>{if(st.pfrom&&st.pdash)pBack();else if(st.det)de
 function rovScr(x){if(!st.rovBy)rovLoad();const t=today(),L=rovAll(),q=(st.rq||'').trim().toUpperCase(),fs=arr(st.rqs);
   const S=[...new Set(L.map(p=>p.s))].sort(),M=L.filter(p=>(!fs.length||fs.includes(p.s))&&(!q||p.n.toUpperCase().includes(q)||(p.a||'').toUpperCase().includes(q))),cap_=st.rqAll?600:30;
   const vt=D.visits.filter(v=>v.vb===x&&v.d===t).sort((a,b)=>(b.t||'')<(a.t||'')?-1:1),att=D.att.find(a=>a.s===x&&a.d===t);
-  return qBar()+instBar()+`<section class="hero"><div class="hh"><div><p class="sm">${new Date().toLocaleDateString('en-IN',{timeZone:IST,weekday:'long',day:'numeric',month:'long'})}</p><h1>Hello, ${esc(cap(sess?.n||x))}</h1></div>${att?`<span class="done">✓ In at ${tm_(att)}</span>`:''}</div><p class="sm" style="margin-top:6px">You visit every salesman's parties. A payment you note goes to that party's salesman.</p>
+  return qBar()+bdBar()+instBar()+`<section class="hero"><div class="hh"><div><p class="sm">${new Date().toLocaleDateString('en-IN',{timeZone:IST,weekday:'long',day:'numeric',month:'long'})}</p><h1>Hello, ${esc(cap(sess?.n||x))}</h1></div>${att?`<span class="done">✓ In at ${tm_(att)}</span>`:''}</div><p class="sm" style="margin-top:6px">You visit every salesman's parties. A payment you note goes to that party's salesman.</p>
   ${att?'':`<button class="big cin" data-in="1"><span class="cin-dot" aria-hidden="true"></span><span>Check in for today<small>Tap when you start work</small></span></button>`}</section>
   <section class="sec t-blue"><header><span class="si">${ic('pin','blue')}</span><div><h2>Visit a party</h2><p>Search by party or area. Biggest dues first.</p></div>${st.rqAll&&M.length>30?'<button class="shx" data-rqall="0">Show top 30</button>':''}<span class="cnt">${M.length}</span></header>
   <div class="rovf"><input id="rq" type="search" placeholder="Party or area" value="${esc(st.rq||'')}" aria-label="Search party or area"><select id="rqs" aria-label="Salesman" multiple>${optsM([['','All salesmen'],...S.map(z=>[z,tc(z)])],fs)}</select></div>
@@ -1695,9 +1741,9 @@ function rovScr(x){if(!st.rovBy)rovLoad();const t=today(),L=rovAll(),q=(st.rq||'
   <section class="sec t-teal"><header><span class="si">${ic('check','teal')}</span><div><h2>Your visits today</h2><p>Each one also shows on that salesman's party page.</p></div><span class="cnt">${vt.length}</span></header>
   <div class="prows">${vt.map(v=>`<div class="prow"><div class="pm"><h3>${esc(tc(v.p))}</h3><p class="sm">${esc(v.o||'')}${v.amt?' · '+rs(v.amt):''}${v.note?' · '+esc(v.note):''} <span class="tag t">${esc(tc(v.s))}'s party</span></p></div><span class="sm">${tm_(v)}</span></div>`).join('')||'<p class="empty nil">No visits yet today.</p>'}</div></section>`}
 function todayScr(){
-  const x=me();if(isRover())return rovScr(x);if(st.det==='stk')return stkDetail(x);if(st.det==='sal')return salDetail(x);if(!x&&boss())return teamDay();const nd=noData();if(nd)return qBar()+instBar()+nd;
+  const x=me();if(isRover())return rovScr(x);if(st.det==='stk')return stkDetail(x);if(st.det==='sal')return salDetail(x);if(!x&&boss())return teamDay();const nd=noData();if(nd)return qBar()+bdBar()+instBar()+nd;
   const q=plan(),my=mine(),t=today(),att=D.att.find(a=>a.s===x&&a.d===t),nx=q.pick[0]||(!ROUTES_ON?gapList(x)[0]:null),gaps=gapList(x).length;
-  return qBar()+instBar()+`<section class="hero"><div class="hh"><div><p class="sm">${new Date().toLocaleDateString('en-IN',{timeZone:IST,weekday:'long',day:'numeric',month:'long'})}</p><h1>Hello, ${esc(cap(x))}</h1></div>${att?`<span class="done">✓ In at ${tm_(att)}</span>`:''}</div>
+  return qBar()+bdBar()+instBar()+`<section class="hero"><div class="hh"><div><p class="sm">${new Date().toLocaleDateString('en-IN',{timeZone:IST,weekday:'long',day:'numeric',month:'long'})}</p><h1>Hello, ${esc(cap(x))}</h1></div>${att?`<span class="done">✓ In at ${tm_(att)}</span>`:''}</div>
   ${mtdBox(x)}
   ${att?'':`<button class="big cin" data-in="1"><span class="cin-dot" aria-hidden="true"></span><span>Check in for today<small>Tap when you start work</small></span></button>`}
   ${nx?`<div class="next"><p class="nl">Next stop</p><div class="nx"><div><b>${plink(nx)}</b><span>${esc(tc(nx.a)||'No area')} · ${rs(nx.net)}</span><span class="nw2">${esc(why(nx).replace(/<[^>]+>/g,''))}</span></div><button class="pri" data-visit="${esc(nx.n)}">Record visit</button></div></div>`:''}
@@ -1716,8 +1762,8 @@ function todayScr(){
   ${q.done.length?sect('green','user','Visits done today','',q.done.length,q.done.map(v=>`<div class="row"><div><h3>${esc(tc(v.p))}${vWho(v,x)}</h3><p class="sm">${esc(v.o)}${v.amt?' '+rs(v.amt):''}</p></div><span class="sm">${tm_(v)}</span></div>`).join('')):''}`}
 function teamTable(){const t=today(),rv=new Set(rovS()),ss=[...salesmen(),...rv],m=t.slice(0,7),mv_=(v,x)=>rv.has(x)?v.vb===x:v.s===x;
   return`<div class="scroll"><table><thead><tr><th>Salesman</th>${ROUTES_ON?'<th>Route today</th>':''}<th>Check-in</th><th>Visits today</th><th>This month</th><th>Not visited 7+ d</th><th>Promises due</th><th>They owe</th></tr></thead><tbody>${ss.map(x=>{const a=D.att.find(y=>y.s===x&&y.d===t);return`<tr><td><button class="lnk" data-view="${esc(x)}">${esc(tc(x))}</button></td>${ROUTES_ON?`<td>${esc(routeName(x))||'<span class="sm">Not picked</span>'}</td>`:''}<td>${a?tm_(a):'<span class="red">Not in</span>'}</td><td class="num">${D.visits.filter(v=>mv_(v,x)&&v.d===t).length}</td><td class="num">${D.visits.filter(v=>mv_(v,x)&&v.d.startsWith(m)).length}</td><td class="num">${rv.has(x)?'<span class="sm">Visits all parties</span>':gapList(x).length}</td><td class="num">${promises().filter(v=>v.s===x&&v.on<=t).length}</td><td class="num">${cr(sum(B.parties.filter(p=>p.s===x),p=>Math.max(0,p.net)))}</td></tr>`}).join('')}</tbody></table></div>`}
-function teamDay(){const nd=noData();if(nd)return qBar()+instBar()+`<h2>Team today</h2>`+nd;
-  return qBar()+instBar()+`<section class="hero"><div class="hh"><div><p class="sm">${new Date().toLocaleDateString('en-IN',{timeZone:IST,weekday:'long',day:'numeric',month:'long'})}</p><h1>Team today</h1></div></div>${mtdBox(null)}</section><p class="sm" style="margin:14px 0">Tap a name to open that salesman's own view.</p>${teamTable()}`}
+function teamDay(){const nd=noData();if(nd)return qBar()+bdBar()+instBar()+`<h2>Team today</h2>`+nd;
+  return qBar()+bdBar()+instBar()+`<section class="hero"><div class="hh"><div><p class="sm">${new Date().toLocaleDateString('en-IN',{timeZone:IST,weekday:'long',day:'numeric',month:'long'})}</p><h1>Team today</h1></div></div>${mtdBox(null)}</section><p class="sm" style="margin:14px 0">Tap a name to open that salesman's own view.</p>${teamTable()}`}
 function visits(){const x=me(),t=today(),vt=st.vt||'promise',ob=openBounce().filter(b=>!x||b.s===x).length,gl=gapList(x).length;
   const tabs=[['promise','Promises'],['gap',`Not visited 7+ days (${gl})`],['month','Monthly report'],['log','Visit log'],['bounce',`Bounced cheques${ob?` (${ob})`:''}`]];
   return`<div class="bar" style="margin-top:0"><h2>Visits${x&&boss()?' · '+esc(tc(x)):''}</h2><span class="acts"><button data-bounce="">Report bounced cheque</button><button class="pri" data-visit="">Record visit</button></span></div>
@@ -2340,8 +2386,8 @@ function tCal(){const t0=today(),days=[...Array(90)].map((_,i)=>addD(t0,i)),offs
    <form id="hform" class="hform"><label for="hd">Date<input type="date" id="hd" required></label><label for="hn">Holiday name<input id="hn" placeholder="e.g. Bihu" maxlength="40"></label><button class="pri" type="submit">Add day off</button></form></div></section>
   <section class="pane tp"><header><h2>Next 90 days</h2><span class="sm">Days off and exceptions</span></header><ul class="tlist hl">${offs.map(d=>{const o=offName(d),ex=T.cal.on?.[d]!=null;return`<li><div><b>${pd(d).toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'})}</b><span>${ex?'<em class="gtx">Working day by exception</em>':esc(o)}</span></div>${ex?`<button class="mini" data-toff="${d}">Make day off</button>`:`<button class="mini" data-twork="${d}">Make working</button>`}${T.cal.off?.[d]!=null&&!ex?`<button class="lnk" data-thdel="${d}" aria-label="Remove holiday">Remove</button>`:''}</li>`}).join('')}</ul></section></div>
   ${own.length?`<p class="sm" style="margin-top:10px">Your holidays: ${own.map(([d,n])=>`${dshow(d)} ${esc(n||'Holiday')}`).join(', ')}</p>`:''}`}
-function tPpl(){const P=people();return`<p class="sm" style="margin-bottom:12px">WhatsApp numbers are used to open a chat with the task list ready to send. They are visible to admin and manager only.</p>
-  <div class="scroll"><table class="lt"><thead><tr><th>Name</th><th>Role</th><th>WhatsApp number</th><th></th></tr></thead><tbody>${P.map(p=>`<tr><td><b>${esc(p.n)}</b></td><td>${esc(p.r)}</td><td><input class="phin" data-tph="${esc(p.k)}" inputmode="tel" placeholder="10-digit mobile" value="${esc(T.people[p.k]?.ph||'')}" aria-label="WhatsApp number for ${esc(p.n)}"></td><td>${T.people[p.k]?.staff?`<button class="lnk" data-tpdel="${esc(p.k)}">Remove</button>`:''}</td></tr>`).join('')}</tbody></table></div>
+function tPpl(){const P=people();return`<p class="sm" style="margin-bottom:12px">WhatsApp numbers are used to open a chat with the task list ready to send. They are visible to admin and manager only. Birthdays (day and month, no year; only the admin can add them) let the whole team wish each other. Everyone sees whose birthday it is today.</p>${bdNext()}
+  <div class="scroll"><table class="lt"><thead><tr><th>Name</th><th>Role</th><th>WhatsApp number</th><th>Birthday</th><th></th></tr></thead><tbody>${P.map(p=>`<tr><td><b>${esc(p.n)}</b></td><td>${esc(p.r)}</td><td><input class="phin" data-tph="${esc(p.k)}" inputmode="tel" placeholder="10-digit mobile" value="${esc(T.people[p.k]?.ph||'')}" aria-label="WhatsApp number for ${esc(p.n)}"></td><td>${bdPick(p)}</td><td>${T.people[p.k]?.staff?`<button class="lnk" data-tpdel="${esc(p.k)}">Remove</button>`:''}</td></tr>`).join('')}</tbody></table></div>
   <form id="pform" class="hform" style="margin-top:14px"><label for="pn">Add office staff<input id="pn" placeholder="Name" required maxlength="40"></label><label for="pr">Role<input id="pr" placeholder="e.g. Accounts" maxlength="30"></label><button class="pri" type="submit">Add person</button></form>
   <p class="sm" style="margin-top:8px">Salesmen come from the party sheet. Office staff get tasks on WhatsApp only; mark their tasks done here.</p>`}
 const WA_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.6-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.1 5.1 0 0 0 1.1 2.7 11.7 11.7 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg>';
@@ -2932,7 +2978,7 @@ function sLog(){const ids=[...new Set(D.log.map(l=>l.u||l.by))];const nm=x=>x||'
 // ---------- dashboard ----------
 function hbars(rows,fmt,pal='k',lab){const mx=Math.max(1,...rows.map(r=>sum(r.v,x=>x)));return`<div class="bars">${rows.map(r=>`<div class="row"><b>${esc(tc(r.n))}</b><div class="stk" data-tip="${esc(r.n)}${lab?r.v.map((x,i)=>'&#10;'+lab[i]+': '+(typeof x==='number'&&x>999?rs(x):x)).join(''):''}" style="width:${sum(r.v,x=>x)/mx*100}%">${r.v.map((x,i)=>`<i style="flex:${x};background:var(--${pal}${i})"></i>`).join('')}</div><span class="num nw">${fmt(r)}</span></div>`).join('')}</div>`}
 const key=(l,pal='k')=>`<div class="key">${l.map((n,i)=>`<span><i style="background:var(--${pal}${i})"></i>${n}</span>`).join('')}</div>`;
-function dash(){const nd=noData();if(nd)return actBox()+instBar()+(actBox()?'':bkBar())+`<h2>Dashboard</h2>`+nd;const ss=salesmen(),P=B.parties,t=today();
+function dash(){const nd=noData();if(nd)return actBox()+bdBar()+instBar()+(actBox()?'':bkBar())+`<h2>Dashboard</h2>`+nd;const ss=salesmen(),P=B.parties,t=today();
   const owe=sum(P,p=>Math.max(0,p.net)),over=p=>p.l&&p.net>p.l?p.net-p.l:0,ovr=sum(P,over),ear=sum(P,p=>Math.max(0,p.e||0)),dO=owe-ear;
   const months=[...new Set(D.rcpt.map(r=>r.d?.slice(0,7)).filter(Boolean))].sort(),lm=months[months.length-1],sl=(n,d)=>salOf(n,d);
   const rm=D.rcpt.filter(r=>r.d?.startsWith(lm)),rec=sum(rm,r=>r.a),lastD=rm.reduce((a,r)=>r.d>a?r.d:a,''),dN=+lastD.slice(8,10)||0;
@@ -2998,7 +3044,7 @@ function dash(){const nd=noData();if(nd)return actBox()+instBar()+(actBox()?'':b
    area:`<div><h3>Top 10 areas by outstanding</h3>${hbars(ar,r=>cr(r.v[0]),'t')}</div>`,
    chk:`<div><h3>Check-in times, last 7 days</h3><div class="scroll"><table><thead><tr><th>Salesman</th>${wk.map(d=>`<th>${pd(d).toLocaleDateString('en-IN',{weekday:'short',day:'numeric'})}</th>`).join('')}</tr></thead><tbody>${ss.map(x=>`<tr><td>${esc(tc(x))}</td>${wk.map(d=>{const a=D.att.find(y=>y.s===x&&y.d===d);return`<td class="num">${a?esc(tm_(a)):'<span class="z">—</span>'}</td>`}).join('')}</tr>`).join('')}</tbody></table></div></div>`};
   const ins=`<section class="pane ins"><header><h2>Insights</h2><div class="seg sm2" role="tablist">${tabs.map(([k,n])=>`<button role="tab" data-ins="${k}" aria-selected="${k===it}" aria-pressed="${k===it}">${n}</button>`).join('')}</div></header>${panel[it]}</section>`;
-  return actBox()+instBar()+(actBox()?'':bkBar())+`<div class="ph"><div><h1>Overview</h1><p class="sm">${new Date().toLocaleDateString('en-IN',{timeZone:IST,weekday:'long',day:'numeric',month:'long'})}${D.meta.outs?` · outstanding as of ${esc(dshow(D.meta.outs.asOf))}`:''}</p></div></div>
+  return actBox()+bdBar()+instBar()+(actBox()?'':bkBar())+`<div class="ph"><div><h1>Overview</h1><p class="sm">${new Date().toLocaleDateString('en-IN',{timeZone:IST,weekday:'long',day:'numeric',month:'long'})}${D.meta.outs?` · outstanding as of ${esc(dshow(D.meta.outs.asOf))}`:''}</p></div></div>
   <section class="hero dhero" aria-label="This month, whole team">${mtdBox(null)}</section>
   ${kpi}<div class="dgrid">${team}${attn}</div>${ins}`}
 
@@ -3064,7 +3110,9 @@ async function saveMap(path,m,local){const before=D.ov||{};let out=m;
 document.addEventListener('change',e=>{const t=e.target;
   if(t.dataset?.tgs!=null||t.dataset?.tgr!=null||t.dataset?.tgk!=null){if(T.tgSmp){T.targets={};T.tgSmp=0}const x=t.dataset.tgs??t.dataset.tgr??t.dataset.tgk,k=t.dataset.tgs!=null?'s':t.dataset.tgr!=null?'r':'k',m=st.tgm||today().slice(0,7),raw=String(t.value||'').trim(),v0=parseAmt(raw),v=/^[\d.,]+$/.test(raw)&&v0>0&&v0<1000?Math.round(v0*(k==='k'?1e3:1e5)):v0;if(isNaN(v)){say('Use a number like 5L, 80k or 500000');t.classList.add('bad');return}T.targets[m]={...(T.targets[m]||{})};T.targets[m][x]={...(T.targets[m][x]||{}),[k]:v};T.tgEd=T.tgEd||{};T.tgEd[m]=T.tgEd[m]||{};T.tgEd[m][x]={...(T.tgEd[m][x]||{}),[k]:v};T.tgEdAt=Date.now();show();tgSave(m);say(v?'Saved '+cr(v)+' for '+(x===TEAMK?'the team':tc(x)):'Target cleared');return}
   if(t.id==='tdate'&&t.value){st.tday=t.value;show()}
-  else if(t.dataset?.tph){const k=t.dataset.tph,v=t.value.replace(/[^\d+ ]/g,'').trim();T.people[k]={...(T.people[k]||{}),ph:v};pplSave();say(v?'Number saved':'Number removed')}});
+  else if(t.dataset?.tph){const k=t.dataset.tph,v=t.value.replace(/[^\d+ ]/g,'').trim();T.people[k]={...(T.people[k]||{}),ph:v};pplSave();say(v?'Number saved':'Number removed')}
+  else if(t.dataset.bdd||t.dataset.bdm){if(!realA())return;const k=t.dataset.bdd||t.dataset.bdm,r=t.closest('.bdp'),d=r.querySelector('[data-bdd]').value,m=r.querySelector('[data-bdm]').value,o={...(T.people[k]||{})};
+    if(d&&m){const md=m+'-'+d;if(!BD_OK(md)){say('That date does not exist. Pick another.');return}o.bd=md}else delete o.bd;const was=T.people[k]?.bd||'';T.people[k]=o;if((o.bd||'')!==was)pplSave().then(()=>svLater());say(d&&m?`Birthday saved: ${bdShow(o.bd)}`:(!d&&!m?'Birthday removed':'Pick both day and month'))}});
 document.addEventListener('submit',e=>{const f=e.target;
   if(f.id==='hform'){e.preventDefault();const d=$('hd').value;if(d)calSet(d,'add',$('hn').value.trim())}
   else if(f.id==='pform'){e.preventDefault();const n=$('pn').value.trim();if(!n)return;const k='STAFF:'+n.toUpperCase();T.people[k]={...(T.people[k]||{}),n,role:$('pr').value.trim()||'Staff',staff:1};show();pplSave();say(n+' added')}});
@@ -3153,6 +3201,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button,li[
   else if(d.stky){await stkSet([d.stky],true)}
   else if(d.stkn){await stkSet([d.stkn],false)}
   else if(d.stkrm){if(!confirm('Remove the stuck mark? The party can get credit again.'))return;await stkSet([d.stkrm],false)}
+  else if(d.bdpop){const b=bdToday().find(bdIsMe);if(b)bdPop(b)}
   else if(d.rfpick){const k=b.closest('[data-rfk]')?.dataset.rfk,i=k&&document.querySelector(`[data-rfq="${CSS.escape(k)}"]`);if(i){i.value=d.rfpick;i.dataset.ok=d.rfpick}const sg=k&&document.querySelector(`[data-rfs="${CSS.escape(k)}"]`);if(sg)sg.innerHTML=''}
   else if(d.rfsave){const k=d.rfsave,b=RFX.pend.find(x=>x.k===k);if(!b)return;const i=document.querySelector(`[data-rfq="${CSS.escape(k)}"]`),q=(i?.value||'').trim(),names=rfixNames(),exact=names.find(n=>K(n)===K(q)),hits=exact?[exact]:rfixMatch(q);
     if(hits.length!==1){say(q?(hits.length?'Several parties match. Tap the right one in the list.':'No party with that name. Type part of the name and tap it in the list.'):'Pick the party first.');return}
