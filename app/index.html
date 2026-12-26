@@ -607,18 +607,19 @@ input[type=file]{width:100%;font-size:14px;padding:8px}
 .fp-card{position:relative;width:min(340px,100%);background:var(--card);border-radius:18px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.35);transform:scale(.9);transition:transform .35s cubic-bezier(.2,1.4,.4,1)}.festpop.in .fp-card{transform:scale(1)}
 .fsc{display:block;width:100%;height:auto}.fp-b{padding:16px 18px 22px;text-align:center}.fp-b h2{font-size:22px;margin:0 0 6px;color:var(--ink)}.fp-b p{margin:0;color:var(--mute)}.fp-b .fp-from{margin-top:10px;font-size:12.5px;font-weight:700;color:var(--brandtx)}
 .fp-x{position:absolute;top:8px;right:8px;width:36px;height:36px;min-height:0;padding:0;border-radius:50%;border:0;background:rgba(0,0,0,.45);color:#fff;font-size:22px;line-height:1}
-.bdc{position:relative;overflow:hidden;display:grid;grid-template-columns:auto 1fr;gap:6px 14px;align-items:center;padding:16px 18px;margin:0 0 14px;border-radius:18px;background:linear-gradient(120deg,#fff0f6,#eef4ff 55%,#fff8e6);border:1px solid #f6c7da;color:#3a2340}
-.bdc h2{margin:0;font-size:18px;color:#7a1f4f}.bdc p{margin:2px 0 0;font-size:14px;color:#5b4360}.bdc-i{font-size:34px;line-height:1;filter:drop-shadow(0 2px 3px rgba(0,0,0,.12))}
+@media(max-width:640px){.pplt thead{display:none}.pplt,.pplt tbody{display:block}.pplt tr{display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center;padding:10px 2px;border-bottom:1px solid var(--line)}.pplt td{display:block;padding:0;border:0}.pplt td:nth-child(2){justify-self:end;font-size:13px;color:var(--mute)}.pplt td:nth-child(3),.pplt td:nth-child(4){grid-column:1/-1}.pplt td:nth-child(5):empty{display:none}.pplt td:nth-child(5){grid-column:1/-1}.pplt .phin{width:100%}}
+.bdc{position:relative;overflow:hidden;display:grid;grid-template-columns:auto 1fr;gap:6px 14px;align-items:center;padding:16px 18px;margin:0 0 14px;border-radius:18px;background:linear-gradient(120deg,#fff7e0,#eaf3fc 60%,#e6f6f3);border:1px solid #f0d78c;color:#1d2b3a}
+.bdc h2{margin:0;font-size:18px;color:var(--brand)}.bdc p{margin:2px 0 0;font-size:14px;color:#3d4b5c}.bdc-i{font-size:34px;line-height:1;filter:drop-shadow(0 2px 3px rgba(0,0,0,.12))}
 .bdc-w,.bdc>.bdc-b{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
-.bdc-b{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 16px;border-radius:999px;border:0;background:#d6336c;color:#fff!important;font-weight:700;font-size:14.5px;text-decoration:none;box-shadow:0 3px 10px rgba(214,51,108,.28)}
-.bdc.me{background:linear-gradient(120deg,#ffe3ef,#fff3d6 60%,#e3f0ff);border-color:#f4a9c6}
+.bdc-b{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 16px;border-radius:999px;border:0;background:var(--brand);color:#fff!important;font-weight:700;font-size:14.5px;text-decoration:none;box-shadow:0 3px 10px rgba(0,76,134,.25);cursor:pointer}
+.bdc-b:hover{filter:brightness(1.12)}.bdc-b:focus-visible{outline:3px solid #f2b705;outline-offset:2px}
+.bdc.me{background:linear-gradient(120deg,#ffefc2,#fff8e6 50%,#e3eefb);border-color:#e9c45a}
 .bdc-c{position:absolute;inset:0;pointer-events:none}.bdc-c i{position:absolute;top:-10px;width:6px;height:10px;border-radius:1px;opacity:.85;animation:bdfall 3.4s linear infinite}
 @keyframes bdfall{0%{transform:translateY(0) rotate(0)}100%{transform:translateY(160px) rotate(260deg);opacity:0}}
 .festpop .fall{animation:fpfall 3s linear infinite}@keyframes fpfall{to{transform:translateY(185px) rotate(220deg)}}
-.fp-card.bd .fp-b h2{color:#b0285e}.fp-bar.bd{animation-duration:8s;background:#d6336c}
-@media(max-width:640px){.pplt thead{display:none}.pplt,.pplt tbody{display:block}.pplt tr{display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center;padding:10px 2px;border-bottom:1px solid var(--line)}.pplt td{display:block;padding:0;border:0}.pplt td:nth-child(2){justify-self:end;font-size:13px;color:var(--mute)}.pplt td:nth-child(3),.pplt td:nth-child(4){grid-column:1/-1}.pplt td:nth-child(5):empty{display:none}.pplt td:nth-child(5){grid-column:1/-1}.pplt .phin{width:100%}}
-.bdp{display:inline-flex;gap:6px;white-space:nowrap}.bdp>.pkw{flex:none;max-width:none}.bdp>.pkw:first-child{width:90px}.bdp>.pkw:last-child{width:112px}.bdnx{margin:0 0 12px;padding:10px 12px;border-radius:12px;background:#fff0f6;color:#7a1f4f;font-size:14px}
-@media(prefers-color-scheme:dark){.bdc{background:linear-gradient(120deg,#3a1d2e,#1d2740 55%,#3a3018);border-color:#6b3552;color:#f6e6ee}.bdc h2{color:#ffc2da}.bdc p{color:#e6d3dd}.bdnx{background:#3a1d2e;color:#ffc2da}}
+.fp-card.bd .fp-b h2{color:var(--brand)}.fp-bar.bd{animation-duration:8s;background:var(--brand)}
+.bdp{display:inline-flex;gap:6px;white-space:nowrap}.bdp>.pkw{flex:none;max-width:none}.bdp>.pkw:first-child{width:90px}.bdp>.pkw:last-child{width:112px}.bdnx{margin:0 0 12px;padding:10px 12px;border-radius:12px;background:#fff7e0;border:1px solid #f0d78c;color:#5a4300;font-size:14px}
+@media(prefers-color-scheme:dark){.bdc{background:linear-gradient(120deg,#33290f,#16263a 60%,#11302c);border-color:#6b5520;color:#eef2f6}.bdc.me{background:linear-gradient(120deg,#3d300c,#2a2414 50%,#16263a)}.bdc p{color:#d5dde6}.bdnx{background:#33290f;border-color:#6b5520;color:#f5d985}}
 @media(prefers-reduced-motion:reduce){.bdc-c i,.festpop .fall{animation:none;display:none}}
 .fp-bar{position:absolute;left:0;bottom:0;height:3px;width:100%;background:var(--brand);transform-origin:left;animation:fpbar 6.5s linear forwards}@keyframes fpbar{to{transform:scaleX(0)}}
 .fsr{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;display:grid;gap:10px;background:var(--card)}.fsr-a{display:flex;gap:10px;align-items:center}.fsr-a input[data-ff=n]{flex:1;min-width:0;font-weight:700}
@@ -708,7 +709,7 @@ if(SBON&&'serviceWorker' in navigator)addEventListener('load',()=>navigator.serv
 // App updates. Checks for a newer version when the app comes back on screen and every 3 hours, and reloads once
 // after 8 am India time. Never reloads while a popup, form or box is in use, an upload or save is running, or
 // mapping picks are unsaved: it waits until that is done. Sign-in is kept on the device, so nobody is signed out.
-const APPV='0107c1e00a7a',UPDON=SBON||/[?&]updtest=1\b/.test(location.search),LOADED=Date.now();let INFL=0,updT=0;
+const APPV='eaa051fa7365',UPDON=SBON||/[?&]updtest=1\b/.test(location.search),LOADED=Date.now();let INFL=0,updT=0;
 const ist8=(t=Date.now())=>{const d=new Date(t+19800000);return Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate(),8)-19800000};
 function updBusy(){const ae=document.activeElement;return !!(document.querySelector('dialog[open]')||(!document.hidden&&ae&&ae.matches?.('input,textarea,select'))||INFL>0||st.upBusy>0||st.svBusy||(typeof mapKeep==='function'&&mapKeep().length))}
 function updGo(){clearTimeout(updT);if(updBusy()){updT=setTimeout(updGo,20000);return}let last=0;try{last=+localStorage.getItem('at_updtry')||0}catch(e){}if(Date.now()-last<15*60000)return;try{localStorage.setItem('at_updtry',String(Date.now()));sessionStorage.setItem('at_upd','1')}catch(e){}location.reload()}
@@ -1214,11 +1215,13 @@ const bdShow=md=>BD_OK(md)?`${+md.slice(3)} ${BMON[+md.slice(0,2)-1]}`:'';
 function bdPick(p){const v=T.people[p.k]?.bd||'',d=v.slice(3),m=v.slice(0,2);if(!realA())return v?esc(bdShow(v)):'<span class="sm">Not added</span>';return`<span class="bdp"><select data-bdd="${esc(p.k)}" aria-label="Birthday day for ${esc(p.n)}"><option value="">Day</option>${Array.from({length:31},(_,i)=>{const x=String(i+1).padStart(2,'0');return`<option value="${x}"${x===d?' selected':''}>${i+1}</option>`}).join('')}</select><select data-bdm="${esc(p.k)}" aria-label="Birthday month for ${esc(p.n)}"><option value="">Month</option>${BMON.map((n,i)=>{const x=String(i+1).padStart(2,'0');return`<option value="${x}"${x===m?' selected':''}>${n}</option>`}).join('')}</select></span>`}
 // the birthday list everyone can see: names and day-month only (built for salesmen's own copies too)
 function bdList(){if(!boss())return Array.isArray(T.bdays)?T.bdays:[];const L=[];for(const p of people()){const bd=T.people[p.k]?.bd;if(BD_OK(bd))L.push({k:p.k,n:p.n,bd,...(T.people[p.k]?.staff?{st:1}:{})})}return L}
-function bdToday(){const md=today().slice(5);return bdList().filter(b=>b.bd===md)}
+// 29 Feb birthdays are wished on 28 Feb in years without a 29 Feb
+const leapY=y=>y%4===0&&(y%100!==0||y%400===0),bdOn=(bd,y)=>bd==='02-29'&&!leapY(y)?'02-28':bd;
+function bdToday(){const t=today(),md=t.slice(5),y=+t.slice(0,4);return bdList().filter(b=>bdOn(b.bd,y)===md)}
 const bdNm=b=>cap(String(b.n||b.k).split(/\s+/)[0]);
 // salesmen are matched by their salesman code only; office staff by their full name (so two people called Raju never get each other's card)
-function bdIsMe(b){if(!sess)return false;const my=K(sess.s||'');if(!b.st)return!!my&&K(b.k)===my;const nm=K(sess.n||'');return!!nm&&(K(b.n||'')===nm||K(b.k)===nm)}
-function bdNext(){const L=bdList();if(!L.length)return'';const t=today(),y=+t.slice(0,4),nx=L.map(b=>{let d=y+'-'+b.bd;if(d<t)d=(y+1)+'-'+b.bd;return{...b,d,in:days(t,d)}}).filter(b=>b.in<=30).sort((a,b)=>a.in-b.in);
+function bdIsMe(b){if(!sess)return false;const my=K(sess.s||'');if(!b.st)return!!my&&K(b.k)===my;if(my)return false;const nm=K(sess.n||'');return!!nm&&(K(b.n||'')===nm||K(b.k)===nm)}
+function bdNext(){const L=bdList();if(!L.length)return'';const t=today(),y=+t.slice(0,4),nx=L.map(b=>{let d=y+'-'+bdOn(b.bd,y);if(d<t)d=(y+1)+'-'+bdOn(b.bd,y+1);return{...b,d,in:days(t,d)}}).filter(b=>b.in<=30).sort((a,b)=>a.in-b.in);
   return nx.length?`<p class="bdnx">🎂 Coming up: ${nx.map(b=>`<b>${esc(bdNm(b))}</b> ${b.in===0?'today':b.in===1?'tomorrow':esc(bdShow(b.bd))}`).join(' · ')}</p>`:''}
 // the card on Today: for the birthday person a warm hello, for everyone else who to wish
 function bdBar(){const L=bdToday();if(!L.length)return'';const mine=L.find(bdIsMe),oth=L.filter(b=>!bdIsMe(b));let o='';
@@ -1228,12 +1231,12 @@ function bdBar(){const L=bdToday();if(!L.length)return'';const mine=L.find(bdIsM
   return o}
 function bdWa(b){const txt=`Happy birthday, ${bdNm(b)}! 🎂🎉 Wishing you a wonderful year full of happiness, good health and success.${sess?.n?' From '+cap(String(sess.n).split(/\s+/)[0]):''}`,ph=boss()?String(T.people[b.k]?.ph||'').replace(/\D/g,''):'',n=ph.length===10?'91'+ph:ph.length===12&&ph.startsWith('91')?ph:'';
   return`https://wa.me/${n}?text=${encodeURIComponent(txt)}`}
-function bdConfetti(){const C=['#ff6b6b','#ffd93d','#6bcB77','#4d96ff','#c77dff','#ff9f1c'];let s='';for(let i=0;i<14;i++)s+=`<i style="left:${(i*7.3+3)%100}%;background:${C[i%C.length]};animation-delay:${(i%7)*0.35}s"></i>`;return s}
-function bdScene(){const W=300,H=170,C=['#ff6b6b','#ffd93d','#4d96ff','#c77dff','#6bcb77','#ff9f1c'];
+function bdConfetti(){const C=['#f2b705','#2f7fc6','#1fa187','#ff9f1c','#004c86','#e8590c'];let s='';for(let i=0;i<14;i++)s+=`<i style="left:${(i*7.3+3)%100}%;background:${C[i%C.length]};animation-delay:${(i%7)*0.35}s"></i>`;return s}
+function bdScene(){const W=300,H=170,C=['#2f7fc6','#f2b705','#1fa187','#004c86','#e8590c','#ff9f1c'];
   const bal=[[50,52,0],[95,38,0.5],[210,40,0.2],[255,56,0.8]].map(([x,y,d],i)=>`<g transform="translate(${x} ${y})"><g class="swing" style="animation-delay:${d}s"><path d="M0 26 C -6 40, 6 52, 0 70" stroke="#999" fill="none" stroke-width="1"/><ellipse cx="0" cy="0" rx="17" ry="21" fill="${C[i]}"/><ellipse cx="-6" cy="-7" rx="4" ry="6" fill="#fff" opacity=".45"/><path d="M-3 20 h6 l-3 6z" fill="${C[i]}"/></g></g>`).join('');
   const conf=Array.from({length:26},(_,i)=>`<rect x="${(i*11.7+6)%294}" y="-10" width="5" height="9" rx="1" fill="${C[i%6]}" class="fall" style="animation-delay:${((i*0.37)%3).toFixed(2)}s;animation-duration:${(2.6+(i%5)*0.35).toFixed(2)}s"/>`).join('');
-  const cake=`<g transform="translate(150 100)"><rect x="-52" y="18" width="104" height="44" rx="8" fill="#f7b2c4"/><path d="M-52 26 q13 10 26 0 t26 0 t26 0 t26 0" fill="#fff" opacity=".9"/><rect x="-38" y="-6" width="76" height="28" rx="7" fill="#ffd6e0"/><path d="M-38 2 q10 8 19 0 t19 0 t19 0 t19 0" fill="#fff" opacity=".9"/>${[-24,0,24].map((x,i)=>`<rect x="${x-3}" y="-26" width="6" height="22" rx="2" fill="${C[i+2]}"/><path d="M${x} -38 q6 8 0 12 q-6 -4 0 -12z" fill="#ffb703" class="pulse"/>`).join('')}</g>`;
-  return`<svg viewBox="0 0 ${W} ${H}" class="fsc" aria-hidden="true"><defs><linearGradient id="bdg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff4f8"/><stop offset="1" stop-color="#e8f1ff"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#bdg)"/>${conf}${bal}${cake}</svg>`}
+  const cake=`<g transform="translate(150 100)"><rect x="-52" y="18" width="104" height="44" rx="8" fill="#8b5a2b"/><path d="M-52 26 q13 10 26 0 t26 0 t26 0 t26 0" fill="#fff" opacity=".9"/><rect x="-38" y="-6" width="76" height="28" rx="7" fill="#c68b4e"/><path d="M-38 2 q10 8 19 0 t19 0 t19 0 t19 0" fill="#fff" opacity=".9"/>${[-24,0,24].map((x,i)=>`<rect x="${x-3}" y="-26" width="6" height="22" rx="2" fill="${C[i+2]}"/><path d="M${x} -38 q6 8 0 12 q-6 -4 0 -12z" fill="#ffb703" class="pulse"/>`).join('')}</g>`;
+  return`<svg viewBox="0 0 ${W} ${H}" class="fsc" aria-hidden="true"><defs><linearGradient id="bdg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff8e6"/><stop offset="1" stop-color="#e6f0fb"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#bdg)"/>${conf}${bal}${cake}</svg>`}
 function bdPop(b){const e=$('festpop');if(!e)return;clearTimeout(fpT);
   e.innerHTML=`<div class="fp-card bd" role="dialog" aria-label="Happy birthday">${bdScene()}<div class="fp-b"><h2>Happy Birthday, ${esc(bdNm(b))}! 🎉</h2><p>Wishing you a wonderful year full of happiness, good health and success. Have a great day!</p><p class="fp-from">With love from everyone at Anurag Traders</p></div><button class="fp-x" data-fpx="1" aria-label="Close">×</button><i class="fp-bar bd"></i></div>`;
   e.hidden=false;requestAnimationFrame(()=>e.classList.add('in'));fpT=setTimeout(festClose,8000)}
