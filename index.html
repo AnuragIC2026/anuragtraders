@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-D+sBpEOdozJCWA9cB4TumWpukS3FN4CxL0FxNoBxYxs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://jvbbjdocflfpeylpjmyg.supabase.co wss://jvbbjdocflfpeylpjmyg.supabase.co; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-qOu2ksJgCTDgXpTCR9fCPCe7nIJUyque66/rBtLQo8Q='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://jvbbjdocflfpeylpjmyg.supabase.co wss://jvbbjdocflfpeylpjmyg.supabase.co; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
 <meta name="referrer" content="no-referrer">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#004c86">
@@ -133,6 +133,7 @@ main{padding:24px 28px 48px;max-width:1240px}
 .sec .row{background:none;border:0;border-top:1px solid var(--line);border-radius:0!important;padding:12px 14px}.sec .sbody>.row:first-child{border-top:0}
 .sec .tlist{margin:0;padding:4px 6px}.sec .tlist .tk{border-radius:10px}
 .sec .sbody>.empty{margin:0;border:0;border-radius:0}
+.n3o{display:block;margin-top:6px;font-size:13px;color:var(--mute)}
 .shx{flex:none;min-height:34px;padding:0 12px;border-radius:999px;font-size:13.5px;font-weight:700;border:1px solid var(--line);background:var(--card);color:var(--brand);white-space:nowrap}
 .sfoot{display:flex;width:100%;justify-content:center;align-items:center;gap:6px;min-height:48px;border:0;border-top:1px solid var(--line);border-radius:0;background:none;font-weight:700;font-size:14.5px;color:var(--brandtx,#004c86);cursor:pointer}.sfoot span{font-size:20px;line-height:1}
 .sec.t-amber .sh{background:var(--amber-bg)}.sec.t-amber .scnt{color:var(--amber-ic)}.sec.t-amber{border-color:color-mix(in srgb,var(--amber-ic) 22%,var(--line))}
@@ -698,7 +699,7 @@ if(SBON&&'serviceWorker' in navigator)addEventListener('load',()=>navigator.serv
 // App updates. Checks for a newer version when the app comes back on screen and every 3 hours, and reloads once
 // after 8 am India time. Never reloads while a popup, form or box is in use, an upload or save is running, or
 // mapping picks are unsaved: it waits until that is done. Sign-in is kept on the device, so nobody is signed out.
-const APPV='c85bbf2e6807',UPDON=SBON||/[?&]updtest=1\b/.test(location.search),LOADED=Date.now();let INFL=0,updT=0;
+const APPV='23e6f8b084b3',UPDON=SBON||/[?&]updtest=1\b/.test(location.search),LOADED=Date.now();let INFL=0,updT=0;
 const ist8=(t=Date.now())=>{const d=new Date(t+19800000);return Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate(),8)-19800000};
 function updBusy(){const ae=document.activeElement;return !!(document.querySelector('dialog[open]')||(!document.hidden&&ae&&ae.matches?.('input,textarea,select'))||INFL>0||st.upBusy>0||st.svBusy||(typeof mapKeep==='function'&&mapKeep().length))}
 function updGo(){clearTimeout(updT);if(updBusy()){updT=setTimeout(updGo,20000);return}let last=0;try{last=+localStorage.getItem('at_updtry')||0}catch(e){}if(Date.now()-last<15*60000)return;try{localStorage.setItem('at_updtry',String(Date.now()));sessionStorage.setItem('at_upd','1')}catch(e){}location.reload()}
@@ -1573,9 +1574,13 @@ const prow=p=>`<div class="row"><div><h3>${plink(p)}${stkTag(p)}</h3><p class="s
 const tm_=v=>esc(new Date(v.t).toLocaleTimeString('en-IN',{timeZone:IST,hour:'numeric',minute:'2-digit'}));
 // three lists under the Today box: no payment this month (top 5), biggest dues (top 5), no payment for 3 months or more (all)
 function noPay3(x){const H=hist(),R_=H.R;if(!R_)return{L:[],ok:false};const w0=addD(R_,-89),rp=D.meta.rp||[],rTo=rp.reduce((m,q)=>q.to&&q.to>m?q.to:m,'');
-  // admin's rule: the party owes money and has paid nothing in the last 3 months. Only outstanding and receipts count; needs receipts for the whole 3 months.
-  if(!rTo||!covers(rp,w0,rTo))return{L:[],ok:false,w0};
-  const L=B.parties.filter(p=>p.s===x&&p.net>=1000).map(p=>{const lp=lastIn(H.r.get(p.k),R_);return{...p,lp:lp?lp[0]:null}}).filter(p=>!p.lp||p.lp<w0).sort((a,b)=>b.net-a.net);return{L,ok:true,w0}}
+  // admin's rule (26 Dec): an invoice from before the 3 months is still unpaid, and nothing was paid in the 3 months.
+  // Tally's outstanding gives only a total, so old dues = outstanding minus the bills of the last 3 months.
+  // Needs receipts and sales for every day of the 3 months; listed when old dues are Rs 1,000 or more, biggest old dues first.
+  if(!rTo||!covers(rp,w0,rTo))return{L:[],ok:false,w0,why:'r'};
+  if(!covers(D.meta.sp,w0,R_))return{L:[],ok:false,w0,why:'s'};
+  const L=B.parties.filter(p=>p.s===x&&p.net>=1000).map(p=>{const lp=lastIn(H.r.get(p.k),R_),nb=(H.s.get(p.k)||[]).reduce((t,[d,a])=>d>=w0&&d<=R_?t+a:t,0);return{...p,lp:lp?lp[0]:null,nb,old:Math.round(p.net-Math.max(0,nb))}})
+    .filter(p=>(!p.lp||p.lp<w0)&&p.old>=1000).sort((a,b)=>b.old-a.old);return{L,ok:true,w0}}
 const lrow=(p,amt,note,noTag)=>`<div class="row"><div><h3>${plink(p)}${noTag?'':stkTag(p)}</h3><p class="sm">${esc(tc(p.a)||'No area')}</p><p class="sm" style="margin-top:4px">${note}</p></div><div class="acts" style="justify-content:flex-end"><b class="num nw">${rs(amt)}</b><button data-visit="${esc(p.n)}">Visit</button></div></div>`;
 // one Today section: tinted header (icon, title, one-line hint, count) + rows + a full-width "See all" footer
 // close: [attrs] of the button that shows only the top rows again; shown in the header while the list is open
@@ -1591,7 +1596,8 @@ function todayLists(x){const t=today(),months=[...new Set(D.rcpt.map(r=>r.d?.sli
   const O=B.parties.filter(p=>p.s===x&&p.net>0&&notStk(p)).sort((a,b)=>b.net-a.net);
   o+=sect('blue','up','Highest outstanding',`Your 5 biggest dues ${sTot(O,p=>p.net)}`,O.length,O.slice(0,5).map(p=>lrow(p,p.net,p.l&&p.net>p.l?`<span class="pill r">${rs(p.net-p.l)} over limit</span>`:p.l?`Limit ${rs(p.l)}`:'No credit limit set')).join('')||'<p class="empty pos">None of your parties owe money.</p>',O.length>5?sfoot('data-tab="outs"',`See all ${O.length} parties`):'');
   const N0=noPay3(x),N={...N0,L:N0.L.filter(notStk)},cap_=st.n3All?1e4:5;
-  if(N.ok){o+=sect('red','clock','Not paid for 3 months',`${st.n3All&&N.L.length>5?`All ${N.L.length}`:'Top 5'}. No payment since ${esc(dshowY(N.w0))}, biggest dues first `+sTot(N.L,p=>p.net),N.L.length,N.L.slice(0,cap_).map(p=>lrow(p,p.net,`<span class="pill r">${p.lp?`Last paid ${esc(dshow(p.lp))}, ${days(p.lp,t)} days ago`:`No payment since ${esc(dshowY(N.w0))}`}</span>`)).join('')||'<p class="empty pos">Every party with dues has paid in the last 3 months.</p>',N.L.length>5?sfoot(`data-n3all="${st.n3All?0:1}"`,st.n3All?'Show only the top 5':`See all ${N.L.length} parties`):'',st.n3All&&N.L.length>5?'data-n3all="0"':'')}
+  if(N.ok){o+=sect('red','clock','Not paid for 3 months',`${st.n3All&&N.L.length>5?`All ${N.L.length}`:'Top 5'}. Bills from before ${esc(dshowY(N.w0))} still unpaid, nothing paid since. Biggest old dues first `+sTot(N.L,p=>p.old),N.L.length,N.L.slice(0,cap_).map(p=>lrow(p,p.old,`<span class="pill r">${p.lp?`Last paid ${esc(dshow(p.lp))}, ${days(p.lp,t)} days ago`:`No payment since ${esc(dshowY(N.w0))}`}</span><span class="n3o">${rs(p.old)} older than 3 months${p.old<p.net?` · owes ${rs(p.net)} in all`:''}</span>`)).join('')||'<p class="empty pos">No party has unpaid bills older than 3 months without a payment since.</p>',N.L.length>5?sfoot(`data-n3all="${st.n3All?0:1}"`,st.n3All?'Show only the top 5':`See all ${N.L.length} parties`):'',st.n3All&&N.L.length>5?'data-n3all="0"':'')}
+  else if(N.w0){const H=hist(),G=gaps(N.why==='s'?D.meta.sp:D.meta.rp,N.w0,H.R);if(G.length)o+=sect('red','clock','Not paid for 3 months','',`–`,`<p class="empty">This list needs ${N.why==='s'?'sales':'receipts'} for every day since ${esc(dshowY(N.w0))}. Missing: <b>${esc(gapTxt(G))}</b>. ${boss()?`Upload the ${N.why==='s'?'Sales':'Receipt'} Register for those days in Setup, Upload data.`:'The office needs to upload them.'}</p>`)}
   return o}
 // ---------- stuck money: parties we are closing (cash only, no credit) ----------
 // A candidate owes STK_MIN or more and has no sales bill in the 12 whole months before this month, nor this month.
