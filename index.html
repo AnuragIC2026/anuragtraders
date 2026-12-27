@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-LIjWEA1Hmd53W6Wd0q6SPOBQxZHliP2qNiRMDxX4taI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://jvbbjdocflfpeylpjmyg.supabase.co wss://jvbbjdocflfpeylpjmyg.supabase.co; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-MTGVcc9zdvf4eLxXUNS2qoRs9XM23VVH5QXtZQ1lzZg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://jvbbjdocflfpeylpjmyg.supabase.co wss://jvbbjdocflfpeylpjmyg.supabase.co; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
 <meta name="referrer" content="no-referrer">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#004c86">
@@ -612,6 +612,11 @@ input[type=file]{width:100%;font-size:14px;padding:8px}
 .fsc{display:block;width:100%;height:auto}.fp-b{padding:16px 18px 22px;text-align:center}.fp-b h2{font-size:22px;margin:0 0 6px;color:var(--ink)}.fp-b p{margin:0;color:var(--mute)}.fp-b .fp-from{margin-top:10px;font-size:12.5px;font-weight:700;color:var(--brandtx)}
 .fp-x{position:absolute;top:8px;right:8px;width:36px;height:36px;min-height:0;padding:0;border-radius:50%;border:0;background:rgba(0,0,0,.45);color:#fff;font-size:22px;line-height:1}
 @media(max-width:640px){.pplt thead{display:none}.pplt,.pplt tbody{display:block}.pplt tr{display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center;padding:10px 2px;border-bottom:1px solid var(--line)}.pplt td{display:block;padding:0;border:0}.pplt td:nth-child(2){justify-self:end;font-size:13px;color:var(--mute)}.pplt td:nth-child(3),.pplt td:nth-child(4){grid-column:1/-1}.pplt td:nth-child(5):empty{display:none}.pplt td:nth-child(5){grid-column:1/-1}.pplt .phin{width:100%}}
+/* view-only admin: everything that changes data is hidden (the database refuses it anyway) */
+body.ro #main::before{content:'View only: you can see everything. Changes are switched off for your login.';display:block;margin:0 0 12px;padding:8px 12px;border-radius:10px;background:var(--tint,#eef4fb);color:var(--brand);font-size:13.5px;font-weight:600}
+.robar{margin:0 0 12px;padding:8px 12px;border-radius:10px;background:#eef4fb;color:var(--brand);font-size:13.5px;font-weight:600}
+body.ro :is([data-acko],[data-acks],[data-ackx],[data-ackc],[data-ackl],[data-alias],[data-ex],[data-save],[data-saveall],[data-chs],[data-chsave],[data-chundo],[data-clr],[data-confok],[data-askok],[data-pub],[data-puball],[data-fadd],[data-fdel],[data-freset],[data-hideadd],[data-hidedel],[data-in],[data-lksave],[data-radd],[data-rdel],[data-unmerge],[data-merge],[data-stky],[data-stkn],[data-stkrm],[data-svgo],[data-tgcopy],[data-tdelete],[data-tdone],[data-tedit],[data-tok],[data-tpdel],[data-thdel],[data-toff],[data-twork],[data-wksave],[data-stadd],[data-stedit],[data-stsave],[data-stact],[data-stpin],[data-stpi],[data-rfpick],[data-rfsave],[data-rfdel],[data-backup],[data-tnew],[data-bounce],[data-map],[data-visit],[data-vqsend]){display:none!important}
+body.ro :is(.actbox,.bkbar,.card:has(> [data-stadd]),.card:has([data-stadd]),.acts:has(> [data-stpin])){display:none!important}
 .bdc{position:relative;overflow:hidden;display:grid;grid-template-columns:auto 1fr;gap:6px 14px;align-items:center;padding:16px 18px;margin:0 0 14px;border-radius:18px;background:linear-gradient(120deg,#fff7e0,#eaf3fc 60%,#e6f6f3);border:1px solid #f0d78c;color:#1d2b3a}
 .bdc h2{margin:0;font-size:18px;color:var(--brand)}.bdc p{margin:2px 0 0;font-size:14px;color:#3d4b5c}.bdc-i{font-size:34px;line-height:1;filter:drop-shadow(0 2px 3px rgba(0,0,0,.12))}
 .bdc-w,.bdc>.bdc-b{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
@@ -713,7 +718,7 @@ if(SBON&&'serviceWorker' in navigator)addEventListener('load',()=>navigator.serv
 // App updates. Checks for a newer version when the app comes back on screen and every 3 hours, and reloads once
 // after 8 am India time. Never reloads while a popup, form or box is in use, an upload or save is running, or
 // mapping picks are unsaved: it waits until that is done. Sign-in is kept on the device, so nobody is signed out.
-const APPV='eaa051fa7365',UPDON=SBON||/[?&]updtest=1\b/.test(location.search),LOADED=Date.now();let INFL=0,updT=0;
+const APPV='75390604696d',UPDON=SBON||/[?&]updtest=1\b/.test(location.search),LOADED=Date.now();let INFL=0,updT=0;
 const ist8=(t=Date.now())=>{const d=new Date(t+19800000);return Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate(),8)-19800000};
 function updBusy(){const ae=document.activeElement;return !!(document.querySelector('dialog[open]')||(!document.hidden&&ae&&ae.matches?.('input,textarea,select'))||INFL>0||st.upBusy>0||st.svBusy||(typeof mapKeep==='function'&&mapKeep().length))}
 function updGo(){clearTimeout(updT);if(updBusy()){updT=setTimeout(updGo,20000);return}let last=0;try{last=+localStorage.getItem('at_updtry')||0}catch(e){}if(Date.now()-last<15*60000)return;try{localStorage.setItem('at_updtry',String(Date.now()));sessionStorage.setItem('at_upd','1')}catch(e){}location.reload()}
@@ -726,10 +731,10 @@ if(UPDON){document.addEventListener('visibilitychange',()=>{if(!document.hidden)
 let sbc=null;if(SBON)sess=null;
 const lsGet=k=>{try{return localStorage.getItem(k)||''}catch(e){return''}},lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const devName=()=>/Android/i.test(navigator.userAgent)?'Android phone':/iPhone|iPad/i.test(navigator.userAgent)?'iPhone':'Computer';
-const realA=()=>sess?.r==='admin',role=()=>sess?(realA()&&st.viewM?'manager':sess.r):'none',A=()=>role()==='admin',boss=()=>role()==='admin'||role()==='manager';
+const isAdm=()=>sess?.r==='admin',RO=()=>isAdm()&&!!sess.ro,realA=()=>isAdm()&&!sess.ro,role=()=>sess?(isAdm()&&st.viewM?'manager':sess.r):'none',A=()=>role()==='admin',boss=()=>role()==='admin'||role()==='manager';
 // a manager can also be a salesman (his own parties in Today, Visits, Outstanding, Receipts) while keeping uploads and tasks
-const stswSet=v=>{$('stsw').hidden=v==='admin';const l=$('stsl');if(l)l.textContent=v==='manager'?'Salesman name in Tally (only if he also sells)':'Salesman name in Tally'};
-const mgrSal=()=>role()!=='manager'?'':realA()?(st.viewMS||''):(sess?.s||'');
+const stswSet=v=>{$('stsw').hidden=v==='admin'||v==='viewer';const l=$('stsl');if(l)l.textContent=v==='manager'?'Salesman name in Tally (only if he also sells)':'Salesman name in Tally'};
+const mgrSal=()=>role()!=='manager'?'':isAdm()?(st.viewMS||''):(sess?.s||'');
 const me=()=>A()?st.view:role()==='manager'?mgrSal():(sess?.r==='salesman'?sess.s:'');
 
 // ---------- derived book ----------
@@ -1077,7 +1082,9 @@ function pkWrap(s){if(s.dataset.pk||!s.parentNode)return;s.dataset.pk='1';const 
   const b=document.createElement('button');b.type='button';b.className='pkb';b.setAttribute('aria-haspopup','listbox');b.setAttribute('aria-expanded','false');
   b.innerHTML=`<span class="pkt"></span>${s.multiple?'<span class="pkn" hidden></span>':''}<svg class="pkc" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>`;
   s.tabIndex=-1;s.setAttribute('aria-hidden','true');w.appendChild(b);pkPaint(s);s.addEventListener('change',()=>pkPaint(s))}
-let pkQ=0;function pkScan(){pkQ=0;for(const s of document.querySelectorAll('select:not([data-pk])'))pkWrap(s);for(const s of document.querySelectorAll('select[data-pk]'))pkPaint(s)}
+let pkQ=0;const RO_OK='#q,#os,#es,#rqs,#acw,#acp,#acsv,#rf,#rt,#rm,#rs,#vm,#wkm,#who,#lf,#tdate,#tgmS,[data-ff],[type=search],[data-rk],[data-skq],[id^=pw]';
+function roLock(){if(!RO()||st.mustPw||st.pwOpen)return;for(const e of document.querySelectorAll('#main input,#main select,#main textarea,dialog input,dialog select,dialog textarea'))if(!e.disabled&&!e.matches(RO_OK)){e.disabled=true;e.title='View only'}}
+function pkScan(){pkQ=0;roLock();for(const s of document.querySelectorAll('select:not([data-pk])'))pkWrap(s);for(const s of document.querySelectorAll('select[data-pk]'))pkPaint(s)}
 new MutationObserver(()=>{if(!pkQ){pkQ=1;queueMicrotask(pkScan)}}).observe(document.documentElement,{childList:true,subtree:true});queueMicrotask(pkScan);
 function pkOpen(b){const s=b.parentNode.querySelector('select');if(!s||s.disabled)return;pkClose(false);
   const multi=s.multiple,lab=pkLab(s),opts=[...s.options].filter(o=>!(multi&&o.value==='')&&!o.hidden),sel=new Set(opts.filter(o=>o.selected).map(o=>o.value));
@@ -1305,7 +1312,7 @@ function listen(db){
     T.tasks=[];T.done={};T.people={};coll('tasks',d=>{T.tasks=d.map(x=>({id:x.id,...x.data()}))});coll('tdone',d=>{T.done=Object.fromEntries(d.map(x=>[x.id,x.data()]))});
     return}
   coll('book',d=>{const m=d.find(x=>x.id==='meta');D.meta=m?{...m.data()}:{};setRaw()});
-  coll('master',d=>{D.master=rows(d)});coll('outs',d=>{D.outs=d.length?rows(d):null});coll('rcpt',d=>{RAWD.rcpt=d;setRaw()});coll('sales',d=>{RAWD.sales=d;setRaw()});coll('osnap',d=>{D.osnap=Object.fromEntries(d.map(x=>[x.id,x.data().m||{}]))});coll('rates',d=>{D.rates=rows(d)});coll('stockq',d=>{D.stock=stockFrom(d);D.skmap=d.find(x=>x.id==='map')?.data()||{}});if(realA())coll('stockv',d=>{const m=d.find(x=>x.id==='meta');D.stockv=m?{meta:m.data(),m:Object.assign({},...d.filter(x=>x.id[0]==='v').map(x=>x.data().m||{}))}:null});
+  coll('master',d=>{D.master=rows(d)});coll('outs',d=>{D.outs=d.length?rows(d):null});coll('rcpt',d=>{RAWD.rcpt=d;setRaw()});coll('sales',d=>{RAWD.sales=d;setRaw()});coll('osnap',d=>{D.osnap=Object.fromEntries(d.map(x=>[x.id,x.data().m||{}]))});coll('rates',d=>{D.rates=rows(d)});coll('stockq',d=>{D.stock=stockFrom(d);D.skmap=d.find(x=>x.id==='map')?.data()||{}});if(isAdm())coll('stockv',d=>{const m=d.find(x=>x.id==='meta');D.stockv=m?{meta:m.data(),m:Object.assign({},...d.filter(x=>x.id[0]==='v').map(x=>x.data().m||{}))}:null});
   coll('assign',d=>{const o=d.find(x=>x.id==='ov'),a=d.find(x=>x.id==='area'),ro=d.find(x=>x.id==='routes'),wk=d.find(x=>x.id==='week');D.ov=o?{...(o.data().m||{})}:{};D.amap=a?{...(a.data().m||{})}:{};D.routes=ro?{...(ro.data().m||{})}:{};D.week=wk?{...(wk.data().m||{})}:{}});
   coll('bounce',d=>{D.bounce=d.map(x=>({id:x.id,...x.data()}))});coll('route',d=>{D.rt=d.map(x=>x.data())});
   coll('team',d=>{const m=d.find(x=>x.id==='map'),pz=d.find(x=>x.id==='pins');D.pins=pz?{...(pz.data().m||{})}:{};D.team=m?{...(m.data().m||{})}:{};});
@@ -1326,9 +1333,9 @@ async function sbBoot(){st.local=false;st.sbWait=1;banner('');show();
   if(ses){await sbStart(ses.user);return}
   try{st.sbSetup=!!(await sbFn({action:'status'})).setup}catch(e){}
   st.sbWait=0;show()}
-async function sbStart(u){let p=null;try{p=(await sbc.from('profiles').select('name,role,salesman,active').eq('id',u.id).maybeSingle()).data}catch(e){}
+async function sbStart(u){let p=null;try{p=(await sbc.from('profiles').select('name,role,salesman,active,ro').eq('id',u.id).maybeSingle()).data}catch(e){}
   if(!p||!p.active){try{await sbc.auth.signOut({scope:'local'})}catch(e){}st.sbWait=0;lg={u:null,p:'',err:p?'This login is switched off. Ask the admin.':'This login has no staff profile. Ask the admin.'};show();return}
-  sess={k:'U:'+u.id,n:p.name,r:p.role,s:p.salesman||''};st.uid=u.id;st.admin=p.role==='admin';st.editor=p.role==='manager';st.view='';
+  sess={k:'U:'+u.id,n:p.name,r:p.role,s:p.salesman||'',ro:p.role==='admin'&&!!p.ro};st.uid=u.id;st.admin=p.role==='admin';st.editor=p.role==='manager';st.view='';
   st.tab=p.role==='admin'?'dash':p.role==='manager'&&!p.salesman?'setup':'today';st.sub='up';
   st.db=sbDb(sbc);st.user={profiles:async ids=>{const{data}=await sbc.from('profiles').select('id,name').in('id',ids);return Object.fromEntries((data||[]).map(x=>[x.id,{name:x.name}]))}};
   st.sbWait=0;listen(st.db);show();setTimeout(()=>vqFlush(),3000);
@@ -1355,6 +1362,7 @@ async function pwSave(btn,forced){const n=$('pwn').value,n2=$('pwn2').value,cur=
   const bad=pwLocal(n,login);if(bad)return lerr(bad);if(n!==n2)return lerr('The two passwords do not match.');if(!forced&&!cur)return lerr('Enter your current password.');
   btn.disabled=true;btn.textContent='Saving…';try{await sbFn({action:'mypw',password:n,current:cur});st.mustPw=false;st.pwOpen=false;say('Password saved');show()}catch(e){btn.disabled=false;btn.textContent='Save password';lerr(e.message)}}
 // the app's data calls (collection, doc) mapped onto the docs table, with live updates
+const ROMSG='View only: your login cannot change anything.',roStop=()=>{if(RO())throw new Error(ROMSG)};
 function sbDb(c){const mem=new Map(),subs=new Map(),tmr={};
   const snap=n=>({docs:[...(mem.get(n)||new Map()).entries()].map(([id,v])=>({id,data:()=>v}))});
   const emit=n=>{clearTimeout(tmr[n]);tmr[n]=setTimeout(()=>{for(const[f]of subs.get(n)||[])try{f(snap(n))}catch(e){console.error(e)}},40)};
@@ -1366,12 +1374,12 @@ function sbDb(c){const mem=new Map(),subs=new Map(),tmr={};
   document.addEventListener('visibilitychange',()=>{if(document.hidden)hid=Date.now();else if(hid&&Date.now()-hid>120000)all()});
   const collection=n=>{const o={orderBy:()=>o,limit:()=>o,onSnapshot(f,e){if(!subs.has(n))subs.set(n,[]);subs.get(n).push([f,e]);load(n).catch(err=>e&&e(err));return()=>{}}};return o};
   const doc=path=>{const i=path.indexOf('/'),n=path.slice(0,i),id=path.slice(i+1);return{
-    async set(obj){if(n==='join')return;if(n==='log'){const{error}=await c.from('signin_log').insert({name:obj.u||sess?.n||'',role:obj.r||'',device:obj.dev||''});if(error)throw error;return}
+    async set(obj){if(n==='join')return;if(n!=='log')roStop();if(n==='log'){const{error}=await c.from('signin_log').insert({name:obj.u||sess?.n||'',role:obj.r||'',device:obj.dev||''});if(error)throw error;return}
       INFL++;let error;try{({error}=await c.from('docs').upsert({coll:n,id,data:obj,updated_at:new Date().toISOString()},{onConflict:'coll,id'}))}finally{INFL--}if(error)throw new Error(error.message||'Could not save');const m=mem.get(n);if(m){m.set(id,obj);emit(n)}fed(n)},
-    async delete(){if(n==='join'||n==='log')return;INFL++;let error;try{({error}=await c.from('docs').delete().eq('coll',n).eq('id',id))}finally{INFL--}if(error)throw new Error(error.message||'Could not delete');const m=mem.get(n);if(m){m.delete(id);emit(n)}fed(n)}}};
+    async delete(){if(n==='join'||n==='log')return;roStop();INFL++;let error;try{({error}=await c.from('docs').delete().eq('coll',n).eq('id',id))}finally{INFL--}if(error)throw new Error(error.message||'Could not delete');const m=mem.get(n);if(m){m.delete(id);emit(n)}fed(n)}}};
   const fed=n=>{if(SV_FEED.has(n))svLater()};
-  const bulk=async(n,rows)=>{for(const p of chunk(rows,40)){const{error}=await c.from('docs').upsert(p.map(r=>({coll:n,id:r.id,data:r.data,owner:r.owner})),{onConflict:'coll,id'});if(error)throw new Error(error.message||'Could not save')}};
-  const bulkDel=async(n,ids)=>{for(const p of chunk(ids,80)){if(!p.length)continue;const{error}=await c.from('docs').delete().eq('coll',n).in('id',p);if(error)throw new Error(error.message||'Could not delete')}};
+  const bulk=async(n,rows)=>{roStop();for(const p of chunk(rows,40)){const{error}=await c.from('docs').upsert(p.map(r=>({coll:n,id:r.id,data:r.data,owner:r.owner})),{onConflict:'coll,id'});if(error)throw new Error(error.message||'Could not save')}};
+  const bulkDel=async(n,ids)=>{roStop();for(const p of chunk(ids,80)){if(!p.length)continue;const{error}=await c.from('docs').delete().eq('coll',n).in('id',p);if(error)throw new Error(error.message||'Could not delete')}};
   const get=async(n,id)=>{const{data}=await c.from('docs').select('data').eq('coll',n).eq('id',id).maybeSingle();return data?.data||null};
   return{collection,doc,refresh:n=>load(n).catch(()=>{}),bulk,bulkDel,get}}
 // ---------- each salesman's own copy ----------
@@ -1379,7 +1387,7 @@ function sbDb(c){const mem=new Map(),subs=new Map(),tmr={};
 // manager, the app rebuilds each salesman's copy: his parties' party-sheet rows, outstanding, receipts, sales,
 // snapshots, assignments, routes and his own targets. Nothing about other salesmen goes into it.
 const SV_FEED=new Set(['book','master','outs','rcpt','sales','osnap','assign','cfg']);
-let svT;function svLater(){if(!SBON||!boss()||D.sample)return;clearTimeout(svT);st.svBusy=1;svT=setTimeout(()=>buildViews().catch(e=>{st.svErr=e.message||'failed';st.svBusy=0;show()}),5000)}
+let svT;function svLater(){if(!SBON||!boss()||RO()||D.sample)return;clearTimeout(svT);st.svBusy=1;svT=setTimeout(()=>buildViews().catch(e=>{st.svErr=e.message||'failed';st.svBusy=0;show()}),5000)}
 function svParties(){const S=salesmen(),own=new Map(S.map(x=>[x,new Set()])),add=(x,k)=>{const o=own.get(x);if(o&&k)o.add(k)};
   for(const p of B.parties){add(p.s,p.k);add(p.ms,p.k)}
   for(const k of new Set([...Object.keys(D.ov),...Object.keys(STD_HIST),...Object.keys(STD_RCPT),...Object.keys(STD_OUT)])){const o=ovOf(k);add(o.s,k);for(const h of histOf(k))add(h.s,k);for(const v of Object.values(o.per||{}))add(v,k);if(STD_RCPT[k])add(STD_RCPT[k],k)}
@@ -1449,18 +1457,18 @@ function rovBox(){if(!st.staff)return'';const U=st.staff.filter(u=>u.role==='sal
   <div class="card" style="padding:4px 16px">${U.map(u=>{const c=String(u.salesman).toUpperCase();return`<label class="rovt"><input type="checkbox" data-rov="${esc(c)}"${R.has(c)?' checked':''}> <b>${esc(u.name)}</b> <span class="sm">Tally name ${esc(c)}</span></label>`}).join('')}</div>`}
 const sStaff=()=>sStaff0()+rovBox();
 function sStaff0(){if(!st.staff&&!st.stBusy){st.stBusy=1;st.stErr='';sbFn({action:'list'}).then(r=>{st.staff=r.staff;st.stMe=r.me}).catch(e=>{st.stErr=e.message}).finally(()=>{st.stBusy=0;show()})}
-  const ss=salesmen().length?salesmen():KNOWN,RL={admin:'Admin',manager:'Manager',salesman:'Salesman'},ft=t=>t?new Date(t).toLocaleString('en-IN',{timeZone:IST,day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'Never';
-  return`<h2>Staff logins</h2><p class="sm" style="margin:4px 0 14px">Only admin sees this page. Each person signs in with a user ID and a password. The password you give is temporary: at first sign-in they must choose their own, which nobody else ever sees, including you. If someone forgets theirs, set a new temporary one here.</p>
+  const ss=salesmen().length?salesmen():KNOWN,RL={admin:'Admin',viewer:'View only admin',manager:'Manager',salesman:'Salesman'},rOf=u=>u.role==='admin'&&u.ro?'viewer':u.role,ft=t=>t?new Date(t).toLocaleString('en-IN',{timeZone:IST,day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'Never';
+  return`<h2>Staff logins</h2>${RO()?'<p class="robar">You can see the team. Only the main admin can add or change logins.</p>':''}<p class="sm" style="margin:4px 0 14px"${RO()?' hidden':''}>Only admin sees this page. Each person signs in with a user ID and a password. The password you give is temporary: at first sign-in they must choose their own, which nobody else ever sees, including you. If someone forgets theirs, set a new temporary one here.</p>
   <datalist id="sml">${ss.map(x=>`<option value="${esc(x)}">`).join('')}</datalist>
   <div class="card"><h3>Add a person</h3><div class="sbform g2"><label class="sbf">Name<input id="stn" maxlength="60" autocomplete="off"></label>
-  <label class="sbf">Role<select id="str"><option value="salesman">Salesman</option><option value="manager">Manager</option><option value="admin">Admin</option></select><small class="sm" style="display:block;margin-top:4px;font-weight:400">Salesman sees only his parties. Manager uploads and runs tasks (add a Tally name if he also sells). Admin sees everything.</small></label>
+  <label class="sbf">Role<select id="str"><option value="salesman">Salesman</option><option value="manager">Manager</option><option value="admin">Admin</option><option value="viewer">View only admin</option></select><small class="sm" style="display:block;margin-top:4px;font-weight:400">Salesman sees only his parties. Manager uploads and runs tasks (add a Tally name if he also sells). Admin sees and changes everything. View only admin sees everything but cannot change anything.</small></label>
   <label class="sbf" id="stsw"><span id="stsl">Salesman name in Tally</span><input id="sts" list="sml" maxlength="40" autocapitalize="characters" placeholder="e.g. DEBASISH"></label>
   <label class="sbf">User ID<input id="stl" maxlength="30" autocapitalize="none" autocomplete="off" placeholder="e.g. debasish"></label>
   ${pwField('stp','Temporary password','new-password')}</div>
   <p class="sm">${PWHELP} Give the user ID and temporary password to the person directly, in person or on a call. Avoid WhatsApp groups.</p><div><button class="pri" data-stadd="1">Add login</button></div></div>
   <div class="bar"><h2>Team</h2><span class="sm">${st.staff?st.staff.length+(st.staff.length===1?' login':' logins'):''}</span></div>
-  ${st.stErr?`<p class="red">${esc(st.stErr)}</p>`:''}${!st.staff?(st.stErr?'':'<p class="sm">Loading…</p>'):st.staff.map(u=>{const me=u.id===st.stMe;return`<div class="row st1"><div><h3>${esc(u.name)}<span class="tag">${RL[u.role]}</span>${u.active?'':'<span class="tag r">Switched off</span>'}${me?'<span class="tag g">You</span>':''}</h3><p class="sm">User ID <b>${esc(u.login)}</b>${u.salesman?' · Tally name '+esc(u.salesman):''} · Last sign-in ${esc(ft(u.last))}</p>
-  ${st.stEd===u.id?`<div class="acts" style="justify-content:flex-start;margin-top:8px"><input data-ein="${u.id}" value="${esc(u.name)}" aria-label="Name" style="width:150px"><select data-eir="${u.id}" aria-label="Role">${['salesman','manager','admin'].map(r=>`<option value="${r}"${r===u.role?' selected':''}>${RL[r]}</option>`).join('')}</select><input data-eis="${u.id}" list="sml" value="${esc(u.salesman||'')}" placeholder="Tally name" aria-label="Salesman name in Tally" style="width:140px"><button class="pri" data-stsave="${u.id}">Save</button><button data-stedit="">Cancel</button></div>`:''}</div>
+  ${st.stErr?`<p class="red">${esc(st.stErr)}</p>`:''}${!st.staff?(st.stErr?'':'<p class="sm">Loading…</p>'):st.staff.map(u=>{const me=u.id===st.stMe;return`<div class="row st1"><div><h3>${esc(u.name)}<span class="tag">${RL[rOf(u)]}</span>${u.active?'':'<span class="tag r">Switched off</span>'}${me?'<span class="tag g">You</span>':''}</h3><p class="sm">User ID <b>${esc(u.login)}</b>${u.salesman?' · Tally name '+esc(u.salesman):''} · Last sign-in ${esc(ft(u.last))}</p>
+  ${st.stEd===u.id?`<div class="acts" style="justify-content:flex-start;margin-top:8px"><input data-ein="${u.id}" value="${esc(u.name)}" aria-label="Name" style="width:150px"><select data-eir="${u.id}" aria-label="Role">${['salesman','manager','admin','viewer'].map(r=>`<option value="${r}"${r===rOf(u)?' selected':''}>${RL[r]}</option>`).join('')}</select><input data-eis="${u.id}" list="sml" value="${esc(u.salesman||'')}" placeholder="Tally name" aria-label="Salesman name in Tally" style="width:140px"><button class="pri" data-stsave="${u.id}">Save</button><button data-stedit="">Cancel</button></div>`:''}</div>
   <div class="acts" style="justify-content:flex-end"><input data-stpi="${u.id}" type="password" maxlength="64" placeholder="New password" aria-label="New temporary password for ${esc(u.name)}" autocomplete="new-password" style="width:200px"><button data-stpin="${u.id}">Set password</button>${st.stEd===u.id?'':`<button data-stedit="${u.id}">Edit</button>`}${me?'':`<button data-stact="${u.id}" data-on="${u.active?0:1}">${u.active?'Switch off':'Switch on'}</button>`}</div></div>`}).join('')}`}
 // ---------- activity log (admin) ----------
 const AC={days:'7',who:'',type:'',q:'',sv:false,rows:null,busy:0,err:''};
@@ -1545,7 +1553,7 @@ function setFav(k){const el=document.getElementById('fav');if(!el)return;let h=F
 const NAVK=['tab','sub','rk','rv','ovw','pdash','sdash','view','viewM','viewMS','rm','co','cat','skf'];
 function navSave(){try{if(sess)sessionStorage.setItem('at_nav',JSON.stringify({u:sess.k,...Object.fromEntries(NAVK.map(k=>[k,st[k]??null]))}))}catch(e){}}
 function navLoad(){if(st.navDone||!sess)return;st.navDone=1;try{const n=JSON.parse(sessionStorage.getItem('at_nav')||'null');if(!n||n.u!==sess.k)return;
-  for(const k of NAVK)if(n[k]!=null&&n[k]!=='')st[k]=n[k];if((st.view||st.viewM)&&!realA()){st.view='';st.viewM='';st.viewMS=''}}catch(e){}}
+  for(const k of NAVK)if(n[k]!=null&&n[k]!=='')st[k]=n[k];if((st.view||st.viewM)&&!isAdm()){st.view='';st.viewM='';st.viewMS=''}}catch(e){}}
 // ---------- sortable tables: every table header gets a button with an up/down arrow; tap to sort, tap again to flip ----------
 let SOBS=null;function sortWatch(){if(SOBS||!$('main'))return;let q=0;SOBS=new MutationObserver(()=>{if(q)return;q=1;requestAnimationFrame(()=>{q=0;sortable($('main'))})});SOBS.observe($('main'),{childList:true,subtree:true})}
 const TSORT={},SMON={jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11};
@@ -1586,13 +1594,13 @@ function show0(){
   if(SBON&&st.mustPw){$('me').textContent=sess.n;pwScr(true);return}
   document.body.classList.remove('lgm');
   $('me').textContent=sess.n;document.querySelector('[data-signout]').hidden=false;instSync();document.querySelector('[data-mypw]').hidden=!SBON;
-  $('acctav').textContent=sess.n.split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();$('acctn').textContent=sess.n;$('acctr').textContent={admin:'Admin',manager:'Manager',salesman:'Salesman'}[sess.r]||'';
+  $('acctav').textContent=sess.n.split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();$('acctn').textContent=sess.n;$('acctr').textContent=RO()?'View only admin':{admin:'Admin',manager:'Manager',salesman:'Salesman'}[sess.r]||'';
   if(SBON&&st.pwOpen){pwScr(false);return}
   festBand();if(!st.fpDone){st.fpDone=1;setTimeout(festOpen,900)}
   if(false){$('nav').innerHTML='';$('main').innerHTML=`<h2>Almost there</h2><p style="margin-top:10px">Your login is not linked to a salesman yet. Ask the owner to open Setup, then Team, and link you.</p>`;return}
   if(isRover()&&!['today','visits','rates','tasks'].includes(st.tab))st.tab='today';
   if(st.view&&(st.tab==='setup'||st.tab==='dash'))st.tab='today';if(!boss()&&st.tab==='setup'||!A()&&(st.tab==='dash'||st.tab==='notes')||st.view&&st.tab==='notes')st.tab='today';if(role()==='manager'&&!mgrSal()&&!['setup','tasks'].includes(st.tab))st.tab='setup';
-  $('vw').hidden=!realA();if(realA())$('who').innerHTML=viewOpts();
+  $('vw').hidden=!isAdm();if(isAdm())$('who').innerHTML=viewOpts();document.body.classList.toggle('ro',RO());
   const mo=D.meta.outs;const upAt=mo?new Date(mo.at).toLocaleString('en-IN',{timeZone:IST,day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'';$('asof').innerHTML=mo?`Data as of <b>${esc(dshow(mo.asOf)||'—')}</b><span class="upl"> · uploaded ${esc(upAt)}</span>`:'No data uploaded yet';$('fresh').title=mo?`Outstanding as of ${dshow(mo.asOf)}, uploaded ${upAt}`:'';
   const old=mo&&mo.asOf&&days(mo.asOf,today())>1;$('fresh').classList.toggle('old',!!old||!mo);const SM='Sample data: invented parties and amounts so you can see the app working. Upload your files in Setup to replace them.';if(D.sample)banner(SM);else if($('bant').textContent===SM)banner(st.local?'Demo mode: data stays on this device only and is not shared with other phones.':'');if(!D.sample&&old&&!$('bant').textContent.startsWith('Demo mode'))banner(`Old data: dues are from ${dshow(mo.asOf)} (${days(mo.asOf,today())} days ago).`);
   $('nav').innerHTML=tabs().map(([k,n])=>{const sub=navSubs(k),open=sub.length&&(st.navOpen?.[k]??k===st.tab);
@@ -1968,7 +1976,7 @@ function navSubs(k){const t=st.tab===k;
   if(k==='rcpt')return[['tg','Targets',t&&st.rv==='tg'],['rec','Received',t&&(!st.rv||st.rv==='rec')],['exp','Expected',t&&st.rv==='exp'],['prom','Promises',t&&st.rv==='prom'],['rep','Receipt report',t&&st.rv==='rep'],['pend','No payment this month',t&&st.rv==='pend']];
   return[]}
 function setView(v){if(v.startsWith('m:')){st.viewM=v.slice(2);st.viewMS=(st.prof||[]).find(x=>x.role==='manager'&&x.name===st.viewM)?.salesman||'';st.view='';st.tab=st.viewMS?'today':'setup';st.sub='up'}else if(v.startsWith('s:')){st.view=v.slice(2);st.viewM='';st.viewMS='';st.tab='today'}else{st.view='';st.viewM='';st.viewMS='';st.tab='dash'}st.pdash=null;st.sdash=null;show()}
-function viewBar(){if(!realA()||!(st.view||st.viewM))return'';const who=st.viewM||((st.prof||[]).find(x=>x.role==='salesman'&&x.salesman?.toUpperCase()===st.view)?.name||tc(st.view));
+function viewBar(){if(!isAdm()||!(st.view||st.viewM))return'';const who=st.viewM||((st.prof||[]).find(x=>x.role==='salesman'&&x.salesman?.toUpperCase()===st.view)?.name||tc(st.view));
   return`<div class="vbar" role="status">${ic('eye','blue')}<span>Viewing as <b>${esc(who)}</b><span class="vlong"> (${st.viewM?'manager':'salesman'}). This is exactly what ${st.viewM?'they':'he'} see${st.viewM?'':'s'}. Anything you change here is saved under your name.</span></span><button data-viewback="1">Back to admin</button></div>`}
 function acctMenu(open){const m=$('acctm'),b=document.querySelector('[data-acct]');if(!m)return;m.hidden=!open;b.setAttribute('aria-expanded',String(open));if(open)m.querySelector('button:not([hidden])')?.focus()}
 document.addEventListener('click',e=>{const m=$('acctm');if(m&&!m.hidden&&!e.target.closest('.acct'))acctMenu(false);if(m&&!m.hidden&&e.target.closest('.acct-m button'))setTimeout(()=>acctMenu(false),0)},true);
@@ -1997,7 +2005,7 @@ function rkSeg(){return D.stock||boss()?`<div class="seg" role="group" aria-labe
 function rates(){if(st.rk==='stock')return rkSeg()+stockView();return rkSeg()+rates0()}
 const fq=(q,u)=>(Math.round((q||0)*100)/100).toLocaleString('en-IN')+(u?' '+u:'');
 function stockView(){const S=D.stock;if(!S?.rows?.length)return`<h2>Stock</h2><p class="empty neg">${boss()?'Upload the Stock Summary from Tally in Setup → Upload.':'No stock uploaded yet.'}</p>`;
-  const V=realA()&&!st.view?D.stockv:null,vm=V?.m||{},showV=!!V&&V.meta?.asOf===S.meta.asOf;
+  const V=isAdm()&&!st.view?D.stockv:null,vm=V?.m||{},showV=!!V&&V.meta?.asOf===S.meta.asOf;
   if(st.sklink&&boss())return skLinkView();
   const dates=Object.keys(S.hist).sort(),prevD=dates.filter(d=>d<S.meta.asOf).pop(),pm=prevD?S.hist[prevD]:null;
   const cut=iso(new Date(pd(S.meta.asOf).getTime()-30*864e5)),baseD=dates.filter(d=>d<=cut).pop(),win=baseD?dates.filter(d=>d>=baseD):null;
@@ -2264,7 +2272,7 @@ function tgProgress(m){const H=hist(),t=today(),me_=me(),ss=me_?[me_]:salesmen()
     return{x,st:g.s||0,rt:g.r||0,kt:g.k||0,sa,rc,sk,ss:st_(sa,g.s),rs:st_(rc,g.r),ks:st_(sk,g.k)}});
   return{m,rows,wd:wd.length,gone,left,upto,tg,tot:{st:sum(rows,r=>r.st),rt:sum(rows,r=>r.rt),kt:sum(rows,r=>r.kt),sk:sum(rows,r=>r.sk),sa:sum(rows,r=>r.sa),rc:sum(rows,r=>r.rc),saT:sum(rows.filter(r=>r.st>0),r=>r.sa),rcT:sum(rows.filter(r=>r.rt>0),r=>r.rc),allS:rows.every(r=>r.st>0),allR:rows.every(r=>r.rt>0),ts:me_||!teamSee()?0:+tg[TEAMK]?.s||0,tr:me_||!teamSee()?0:+tg[TEAMK]?.r||0,tk:me_||!teamSee()?0:+tg[TEAMK]?.k||0}}}
 // team target: set by the admin for the whole team; when empty, the salesmen's targets are added up
-const TEAMK='_TEAM',teamSee=()=>realA()&&!st.view&&!st.viewM,teamT=(tg,k)=>{const v=teamSee()?+tg?.[TEAMK]?.[k]||0:0;return v>0?v:Object.entries(tg||{}).filter(([x])=>x!==TEAMK).reduce((a,[,g])=>a+(+g?.[k]||0),0)};
+const TEAMK='_TEAM',teamSee=()=>isAdm()&&!st.view&&!st.viewM,teamT=(tg,k)=>{const v=teamSee()?+tg?.[TEAMK]?.[k]||0:0;return v>0?v:Object.entries(tg||{}).filter(([x])=>x!==TEAMK).reduce((a,[,g])=>a+(+g?.[k]||0),0)};
 const pctOf=(a,b)=>b>0?Math.round(a/b*100):null;
 function needLine(done,tgt,left){if(!(tgt>0))return'';const r=tgt-done;if(r<=0)return'Target reached.';return left>0?`Still to do: ${rs(r)} in ${left} working day${left>1?'s':''}, about ${rs(Math.ceil(r/left/10)*10)} a day.`:`Short by ${rs(r)}.`}
 function waTarget(P,x){const r=P.rows.find(z=>z.x===x);if(!r)return'';const up=P.upto?dshow(P.upto):'';
@@ -2380,7 +2388,7 @@ function tDay(){const d=st.tday||today(),off=offName(d),P=people(),t0=today();
     ${L.length?`${O.length?'<p class="tdh">For this day</p>':''}<ul class="tlist">${L.map(z=>tRow(z,d)).join('')}</ul>`:''}
     <footer class="waf"><a class="wa" href="${esc(waLink(p.k,d))}" target="_blank" rel="noopener">${WA_SVG}Send on WhatsApp</a><button data-tcopy="${esc(p.k)}" data-td="${d}">Copy text</button>${n?`<span class="sm">+${n.slice(0,2)} ${n.slice(2)}</span>`:`<button class="lnk" data-tsub="ppl">Add WhatsApp number</button>`}</footer></section>`}).join('')}</div>
   ${!has.length?`<p class="empty">No tasks for this day. Use New task to add one.</p>`:''}
-  ${none.length?`<p class="sm" style="margin-top:14px">No tasks: ${none.map(r=>`<button class="lnk" data-tnew="${esc(r.p.k)}">${esc(r.p.n)}</button>`).join(', ')}</p>`:''}`}
+  ${none.length?`<p class="sm" style="margin-top:14px">No tasks: ${none.map(r=>RO()?esc(r.p.n):`<button class="lnk" data-tnew="${esc(r.p.k)}">${esc(r.p.n)}</button>`).join(', ')}</p>`:''}`}
 function tAll(){const L=[...T.tasks].sort((a,b)=>pName(a.who).localeCompare(pName(b.who))||(a.rep==='once')-(b.rep==='once')||(a.d<b.d?-1:1)),t0=today();
   const act=L.filter(t=>!(t.rep==='once'&&t.d<t0&&isDone(t,t.d))&&!(t.stop&&t.stop<t0)),old=L.length-act.length;
   return act.length?`<div class="scroll"><table class="lt"><thead><tr><th>Task</th><th>Person</th><th>When</th><th>Starts</th><th></th></tr></thead><tbody>${act.map(t=>`<tr><td><b>${esc(t.t)}</b>${t.note?`<br><span class="sm">${esc(t.note)}</span>`:''}</td><td>${esc(pName(t.who))}</td><td>${esc(ruleText(t))}${t.rep==='once'&&t.d<t0?' <span class="pill r">Overdue</span>':''}</td><td>${t.rep==='once'?'':dshow(t.d)}</td><td>${t.smp?'<span class="sm">Sample</span>':`<button class="lnk" data-tedit="${esc(t.id)}">Edit</button>`}</td></tr>`).join('')}</tbody></table></div>${old?`<p class="sm" style="margin-top:8px">${old} finished one-off task${old>1?'s':''} hidden.</p>`:''}`:'<p class="empty">No tasks yet.</p>'}
@@ -2868,7 +2876,7 @@ function adminActions(){if(!A()||st.view||st.viewM)return[];const o=[],t=today()
   const pj=pendingJoin().length;if(pj)o.push({t:`${pj} sign-in request${pj>1?'s':''} waiting`,d:'Approve or remove them in Staff.',b:['Open Staff','data-tab="setup" data-gosub="team"']});
   if(bkDue()){const a=bkAge();o.push({t:'Backup due',d:a===null?'No backup taken yet. Keep one every week.':`Last backup ${a} days ago. Keep one every week.`,b:['Download backup','data-backup="1"']})}
   return o}
-function actBox(){const L=adminActions();if(!L.length)return'';return`<section class="actbox" role="alert" aria-label="Action needed"><header>${ic('alert','red')}<div><h2>Action needed: ${L.length}</h2><p>Only you can do these. They stay here until done.</p></div></header><ul>${L.map(a=>`<li><div><b>${esc(a.t)}</b><span>${esc(a.d)}</span>${a.ack?`<span class="ackb"><button data-acko="${esc(a.ack)}" data-ackl="${esc(a.lab||a.t)}">✓ Checked, ignore it</button><button data-acks="${esc(a.ack)}" data-ackc="${esc(a.cat||'')}" data-ackl="${esc(a.lab||a.t)}">Fixing in Tally</button></span>`:''}</div><button class="pri" ${a.b[1]}>${esc(a.b[0])}</button></li>`).join('')}</ul></section>`}
+function actBox(){if(RO())return'';const L=adminActions();if(!L.length)return'';return`<section class="actbox" role="alert" aria-label="Action needed"><header>${ic('alert','red')}<div><h2>Action needed: ${L.length}</h2><p>Only you can do these. They stay here until done.</p></div></header><ul>${L.map(a=>`<li><div><b>${esc(a.t)}</b><span>${esc(a.d)}</span>${a.ack?`<span class="ackb"><button data-acko="${esc(a.ack)}" data-ackl="${esc(a.lab||a.t)}">✓ Checked, ignore it</button><button data-acks="${esc(a.ack)}" data-ackc="${esc(a.cat||'')}" data-ackl="${esc(a.lab||a.t)}">Fixing in Tally</button></span>`:''}</div><button class="pri" ${a.b[1]}>${esc(a.b[0])}</button></li>`).join('')}</ul></section>`}
 function bkBar(){if(!bkDue())return'';const a=bkAge();return`<div class="offb bkbar">${ic('shield','amber')}<span><b>Backup due.</b> ${a===null?'No backup taken yet.':`Last backup ${a} days ago.`} Keep one every week.</span><button class="pri" data-backup="1">Download backup</button></div>`}
 async function dlBackup(){if(!realA())throw new Error('Only the admin can take a backup.');const out=[];
   const{data:cs,error:e0}=await sbc.from('docs').select('coll').limit(10000);if(e0)throw new Error(e0.message);
@@ -2883,9 +2891,9 @@ function sBackup(){const b=st.bk,a=bkAge();
   <button class="pri big2" data-backup="1" style="margin:16px 0">Download backup now</button>
   <ol class="nlist"><li>The file goes to your Downloads folder.</li><li>Copy it to Google Drive or a pen drive. Keep the last 4 to 5 files.</li><li>The app reminds you here and on the Dashboard when 7 days have passed.</li><li>To bring data back from a file, send it to the person who looks after the app. Restoring is not a button, so nobody can overwrite live data by mistake.</li></ol>`}
 // Setup's parts, shared by its chips and the left-menu drop-down
-function setupSubs(){return[['up','Upload data'],...(A()?[['new','New parties']]:[]),['area','Areas'],...(ROUTES_ON?[['routes','Beat routes']]:[]),['bounce','Bounced cheques'],...(A()&&!st.view?[['tgt','Targets'],['stk','Stuck money']]:[]),...(realA()&&!st.view&&!st.viewM&&(RFX.pend.length||RFX.rows.length||RFX.note.length||st.sub==='rfix')?[['rfix','Receipts to fix']]:[]),...(A()?[['team',SBON?'Staff':'Team'],['log',SBON?'Activity log':'Sign-in log']]:[]),...(realA()&&!st.view&&!st.viewM?[['fest','Festivals']]:[]),...(realA()&&SBON&&!st.view&&!st.viewM?[['backup','Backup']]:[])]}
+function setupSubs(){if(RO())return[['tgt','Targets'],['stk','Stuck money'],['bounce','Bounced cheques'],['team','Staff'],['log','Activity log']];return[['up','Upload data'],...(A()?[['new','New parties']]:[]),['area','Areas'],...(ROUTES_ON?[['routes','Beat routes']]:[]),['bounce','Bounced cheques'],...(A()&&!st.view?[['tgt','Targets'],['stk','Stuck money']]:[]),...(realA()&&!st.view&&!st.viewM&&(RFX.pend.length||RFX.rows.length||RFX.note.length||st.sub==='rfix')?[['rfix','Receipts to fix']]:[]),...(A()?[['team',SBON?'Staff':'Team'],['log',SBON?'Activity log':'Sign-in log']]:[]),...(realA()&&!st.view&&!st.viewM?[['fest','Festivals']]:[]),...(realA()&&SBON&&!st.view&&!st.viewM?[['backup','Backup']]:[])]}
 const subBadge=k=>`${k==='new'&&unmatched().length?` (${unmatched().length})`:''}${k==='team'&&pendingJoin().length?` (${pendingJoin().length})`:''}${k==='backup'&&bkDue()?' (due)':''}${k==='rfix'&&RFX.pend.length?` (${RFX.pend.length})`:''}${k==='stk'&&A()&&!st.view?(n=>n?` (${n})`:'')(stkCands().L.length):''}`;
-function setup(){const sb=setupSubs();if((st.sub==='fest'||st.sub==='rfix')&&!(realA()&&!st.view&&!st.viewM))st.sub='up';if(st.sub==='backup'&&!(realA()&&SBON&&!st.view&&!st.viewM))st.sub='up';if(!A()&&(st.sub==='team'||st.sub==='log'||st.sub==='new'||st.sub==='tgt'||st.sub==='stk'))st.sub='up';
+function setup(){const sb=setupSubs();if(RO()&&!sb.some(x=>x[0]===st.sub))st.sub='tgt';if((st.sub==='fest'||st.sub==='rfix')&&!(realA()&&!st.view&&!st.viewM))st.sub='up';if(st.sub==='backup'&&!(realA()&&SBON&&!st.view&&!st.viewM))st.sub='up';if(!A()&&(st.sub==='team'||st.sub==='log'||st.sub==='new'||st.sub==='tgt'||st.sub==='stk'))st.sub='up';
   return`<div class="chips" style="margin-bottom:16px">${sb.map(([k,n])=>`<button data-sub="${k}" aria-pressed="${k===st.sub}">${n}${subBadge(k)}</button>`).join('')}</div>`+({up:sUp,new:sNew,area:sArea,routes:sRoutes,bounce:sBounce,team:SBON?sStaff:sTeam,log:SBON?sAct:sLog,backup:sBackup,tgt:sTargets,stk:sStuck,fest:sFest,rfix:sRfix})[st.sub]()}
 // upload messages are sorted into three kinds so problems stand out
 const ISS_OK=/^(Sales read|Every voucher balances)/,ISS_INFO=/^(Admin replaced|Replaced) \d+ saved figures|no party name in the file \(|zero-value bill|no party line, only a round off line|^(Left out|No Receipt vouchers in this file|Tally's Total row shows .*several parties)|contractors: phone only|only a credit balance|have no real area|different salesman in the app|negative stock|have no cash price|appears twice\. The first row is used|had no prices and/;
@@ -3248,13 +3256,13 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button,li[
   else if(d.sbretry)location.reload();
   else if(d.pwshow){const i=$(d.pwshow);if(i){const show=i.type==='password';i.type=show?'text':'password';b.innerHTML=show?EYEOFF:EYE;b.setAttribute('aria-pressed',String(show));b.setAttribute('aria-label',show?'Hide password':'Show password');i.focus()}}
   else if(d.mypw){st.pwOpen=true;show()}else if(d.pwcancel){st.pwOpen=false;show()}
-  else if(d.stadd){const v=i=>$(i).value.trim(),r=v('str'),x={action:'add',name:v('stn'),role:r,salesman:r!=='admin'?v('sts').toUpperCase():'',login:v('stl').toLowerCase(),password:$('stp').value};
+  else if(d.stadd){const v=i=>$(i).value.trim(),r=v('str'),x={action:'add',name:v('stn'),role:r,salesman:r!=='admin'&&r!=='viewer'?v('sts').toUpperCase():'',login:v('stl').toLowerCase(),password:$('stp').value};
     if(!x.name)say('Enter a name.');else if(r==='salesman'&&!x.salesman)say('Enter the salesman name used in Tally.');else if(!/^[a-z0-9][a-z0-9._-]{2,29}$/.test(x.login))say('User ID: 3 to 30 letters or numbers, no spaces.');else if(pwLocal(x.password,x.login))say(pwLocal(x.password,x.login));
     else stDo(b,x,x.name+' added. User ID: '+x.login+'. They choose their own password at first sign-in.')}
   else if(d.stpin){const pw=document.querySelector(`[data-stpi="${CSS.escape(d.stpin)}"]`).value,u=(st.staff||[]).find(x=>x.id===d.stpin),bad=pwLocal(pw,u?.login);if(bad)say(bad);else stDo(b,{action:'pw',id:d.stpin,password:pw},'Temporary password set for '+(u?.name||'them')+'. They choose their own at next sign-in.')}
   else if(d.stact){const u=(st.staff||[]).find(x=>x.id===d.stact);stDo(b,{action:'active',id:d.stact,active:d.on==='1'},(u?.name||'Login')+(d.on==='1'?' can sign in again.':' can no longer sign in.'))}
   else if(d.stedit!==undefined){st.stEd=d.stedit||null;show()}
-  else if(d.stsave){const q=a=>document.querySelector(`[data-${a}="${CSS.escape(d.stsave)}"]`).value.trim(),r=q('eir'),x={action:'edit',id:d.stsave,name:q('ein'),role:r,salesman:r!=='admin'?q('eis').toUpperCase():''};
+  else if(d.stsave){const q=a=>document.querySelector(`[data-${a}="${CSS.escape(d.stsave)}"]`).value.trim(),r=q('eir'),x={action:'edit',id:d.stsave,name:q('ein'),role:r,salesman:r!=='admin'&&r!=='viewer'?q('eis').toUpperCase():''};
     if(!x.name)say('Enter a name.');else if(r==='salesman'&&!x.salesman)say('Enter the salesman name used in Tally.');else{if(d.stsave===st.uid)sess.n=x.name;stDo(b,x,'Saved.')}}
   else if(d.lu){lg={u:d.lu,p:'',err:''};show()}else if(d.lback){lg={u:null,p:'',err:''};show()}else if(d.key)pinKey(d.key);
   else if(d.ex){if(!A()){say('Only the admin can map parties.');return}const ov={...D.ov,[d.ex]:{x:1}};await saveMap('assign/ov',ov,()=>D.ov=ov);say('Hidden')}

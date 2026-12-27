@@ -9,7 +9,10 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 
 const ORIGINS = ["https://app.anuragtraders.com", "https://anuragic2026.github.io", "http://localhost:8080", "http://127.0.0.1:8080"];
 const DOMAIN = "staff.anuragtraders.com"; // sign-in names only; no email is ever sent
-const ROLES = ["admin", "manager", "salesman"];
+const ROLES = ["admin", "viewer", "manager", "salesman"];
+// "viewer" is a view-only admin: stored as role admin with ro = true. Sees everything, changes nothing.
+const roOf = (role) => role === "viewer";
+const dbRole = (role) => (role === "viewer" ? "admin" : role);
 const enc = new TextEncoder();
 let pepperKey = null;
 
@@ -127,7 +130,7 @@ export async function handle(req, sb, signer) {
       return { error: /already|registered|exists/i.test(m) ? "That user ID is already taken." : "Could not create the login." };
     }
     const id = data.user.id;
-    const { error: pe } = await sb.from("profiles").insert({ id, name, role, salesman: role === "admin" ? null : (salesman || null), active: true });
+    const { error: pe } = await sb.from("profiles").insert({ id, name, role: dbRole(role), ro: roOf(role), salesman: dbRole(role) === "admin" ? null : (salesman || null), active: true });
     if (pe) { await sb.auth.admin.deleteUser(id); return { error: "Could not save the staff profile." }; }
     return { id };
   }
@@ -153,7 +156,7 @@ export async function handle(req, sb, signer) {
   const { data: who } = token ? await sb.auth.getUser(token) : { data: null };
   const uid = who?.user?.id;
   if (!uid) return out({ error: "Please sign in again." }, 401);
-  const { data: me } = await sb.from("profiles").select("role,active,salesman").eq("id", uid).maybeSingle();
+  const { data: me } = await sb.from("profiles").select("role,active,salesman,ro").eq("id", uid).maybeSingle();
   if (!me || !me.active) return out({ error: "This login is switched off. Ask the admin." }, 403);
 
   // anyone signed in: change own password
@@ -203,18 +206,22 @@ export async function handle(req, sb, signer) {
   if (me.role !== "admin") return out({ error: "Only the admin can manage staff." }, 403);
 
   if (act === "list") {
-    const { data: ps, error } = await sb.from("profiles").select("id,name,role,salesman,active,created_at").order("created_at");
+    const { data: ps, error } = await sb.from("profiles").select("id,name,role,salesman,active,created_at,ro").order("created_at");
     if (error) return out({ error: "Could not load staff." }, 500);
     const { data: us } = await sb.auth.admin.listUsers({ page: 1, perPage: 500 });
     const by = new Map((us?.users || []).map((u) => [u.id, u]));
     return out({
       me: uid,
+      ro: !!me.ro,
       staff: ps.map((p) => {
         const u = by.get(p.id);
         return { ...p, login: (u?.email || "").split("@")[0], last: u?.last_sign_in_at || null };
       }),
     });
   }
+
+  // a view-only admin can see the staff list but cannot add, change or switch off anyone
+  if (me.ro) return out({ error: "View only: your login cannot change anything." }, 403);
 
   if (act === "add") {
     const name = clean.name(b.name), login = clean.login(b.login), pin = pwOf(b), role = String(b.role || "");
@@ -224,7 +231,7 @@ export async function handle(req, sb, signer) {
     if (!ROLES.includes(role)) return out({ error: "Pick a role." }, 400);
     if (role === "salesman" && !salesman) return out({ error: "Pick the salesman name used in Tally." }, 400);
     const r = await create(name, login, pin, role, salesman, true);
-    if (!r.error) await log(uid, "staff_added", `${name}, ${role}${role !== "admin" && salesman ? " (" + salesman + ")" : ""}, user ID ${login}`);
+    if (!r.error) await log(uid, "staff_added", `${name}, ${role === "viewer" ? "view only admin" : role}${dbRole(role) !== "admin" && salesman ? " (" + salesman + ")" : ""}, user ID ${login}`);
     return r.error ? out(r, 400) : out({ ok: true, id: r.id });
   }
 
@@ -264,8 +271,8 @@ export async function handle(req, sb, signer) {
     if (role === "salesman" && !salesman) return out({ error: "Pick the salesman name used in Tally." }, 400);
     if (id === uid && role !== "admin") return out({ error: "You cannot remove your own admin role." }, 400);
     const before = await nameOf(id);
-    const { error } = await sb.from("profiles").update({ name, role, salesman: role === "admin" ? null : (salesman || null) }).eq("id", id);
-    if (!error) await log(uid, "staff_edited", `${before} is now: ${name}, ${role}${role !== "admin" && salesman ? " (" + salesman + ")" : ""}`);
+    const { error } = await sb.from("profiles").update({ name, role: dbRole(role), ro: roOf(role), salesman: dbRole(role) === "admin" ? null : (salesman || null) }).eq("id", id);
+    if (!error) await log(uid, "staff_edited", `${before} is now: ${name}, ${role === "viewer" ? "view only admin" : role}${dbRole(role) !== "admin" && salesman ? " (" + salesman + ")" : ""}`);
     return error ? out({ error: "Could not update." }, 500) : out({ ok: true });
   }
 
