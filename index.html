@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-O6KVQUnSqJWGxkRjNzRxswO5FxJIWipkQ7t92ubRkzM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://jvbbjdocflfpeylpjmyg.supabase.co wss://jvbbjdocflfpeylpjmyg.supabase.co; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-lu37oAca/eyTlLywtipzukD5/G15k67Bjs2yL7XMcpM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://jvbbjdocflfpeylpjmyg.supabase.co wss://jvbbjdocflfpeylpjmyg.supabase.co; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
 <meta name="referrer" content="no-referrer">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#004c86">
@@ -750,7 +750,7 @@ if(SBON&&'serviceWorker' in navigator)addEventListener('load',()=>navigator.serv
 // App updates. Checks for a newer version when the app comes back on screen and every 3 hours, and reloads once
 // after 8 am India time. Never reloads while a popup, form or box is in use, an upload or save is running, or
 // mapping picks are unsaved: it waits until that is done. Sign-in is kept on the device, so nobody is signed out.
-const APPV='e1950f6212c4',UPDON=SBON||/[?&]updtest=1\b/.test(location.search),LOADED=Date.now();let INFL=0,updT=0;
+const APPV='5d81d5bc36a1',UPDON=SBON||/[?&]updtest=1\b/.test(location.search),LOADED=Date.now();let INFL=0,updT=0;
 const ist8=(t=Date.now())=>{const d=new Date(t+19800000);return Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate(),8)-19800000};
 function updBusy(){const ae=document.activeElement;return !!(st.piEd||document.querySelector('dialog[open]')||(!document.hidden&&ae&&ae.matches?.('input,textarea,select'))||INFL>0||st.upBusy>0||st.svBusy||(typeof mapKeep==='function'&&mapKeep().length))}
 function updGo(){clearTimeout(updT);if(updBusy()){updT=setTimeout(updGo,20000);return}let last=0;try{last=+localStorage.getItem('at_updtry')||0}catch(e){}if(Date.now()-last<15*60000)return;try{localStorage.setItem('at_updtry',String(Date.now()));sessionStorage.setItem('at_upd','1')}catch(e){}location.reload()}
@@ -2406,7 +2406,9 @@ function health(p){const H=hist();if(HC.p.has(p.k))return HC.p.get(p.k);const R_
   // payment
   if(p.net<=0){pay='g';wp.push(['g','Nothing due'])}
   else{const span=p.ph?180:90,w0=addD(R_,-(span-1)),lp=lastIn(rk,R_);m.lp=lp;
-    if(H.rc&&H.rc<=w0&&(!lp||lp[0]<w0)){pay='r';wp.push(['r',`No payment in ${p.ph?'6 months':'90 days'}${lp?`, last paid ${dshow(lp[0])}`:''}`])}
+    // only bills older than the window count: a party whose dues are all new bills is not "no payment in 90 days"
+    const nb=(sk||[]).reduce((t,[d,a])=>d>=w0&&d<=R_?t+a:t,0),old=Math.round(p.net-Math.max(0,nb));m.old=old;
+    if(H.rc&&H.rc<=w0&&(!lp||lp[0]<w0)&&old>301){pay='r';wp.push(['r',`No payment in ${p.ph?'6 months':'90 days'}${lp?`, last paid ${dshow(lp[0])}`:''}`])}
     else{let exp=null,got=0;
       if(p.ph){const a=addD(R_,-359),b=addD(R_,-180);if(H.sc&&H.sc<=a){exp=sumIn(sk,a,b);got=sumIn(rk,addD(R_,-179),R_)}}
       else{const[pf,pt]=mwin(R_,1),[cf]=mwin(R_,0);got=sumIn(rk,cf,R_);if(H.sc&&H.sc<=pf)exp=sumIn(sk,pf,pt)}

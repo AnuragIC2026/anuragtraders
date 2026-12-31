@@ -2402,7 +2402,9 @@ function health(p){const H=hist();if(HC.p.has(p.k))return HC.p.get(p.k);const R_
   // payment
   if(p.net<=0){pay='g';wp.push(['g','Nothing due'])}
   else{const span=p.ph?180:90,w0=addD(R_,-(span-1)),lp=lastIn(rk,R_);m.lp=lp;
-    if(H.rc&&H.rc<=w0&&(!lp||lp[0]<w0)){pay='r';wp.push(['r',`No payment in ${p.ph?'6 months':'90 days'}${lp?`, last paid ${dshow(lp[0])}`:''}`])}
+    // only bills older than the window count: a party whose dues are all new bills is not "no payment in 90 days"
+    const nb=(sk||[]).reduce((t,[d,a])=>d>=w0&&d<=R_?t+a:t,0),old=Math.round(p.net-Math.max(0,nb));m.old=old;
+    if(H.rc&&H.rc<=w0&&(!lp||lp[0]<w0)&&old>301){pay='r';wp.push(['r',`No payment in ${p.ph?'6 months':'90 days'}${lp?`, last paid ${dshow(lp[0])}`:''}`])}
     else{let exp=null,got=0;
       if(p.ph){const a=addD(R_,-359),b=addD(R_,-180);if(H.sc&&H.sc<=a){exp=sumIn(sk,a,b);got=sumIn(rk,addD(R_,-179),R_)}}
       else{const[pf,pt]=mwin(R_,1),[cf]=mwin(R_,0);got=sumIn(rk,cf,R_);if(H.sc&&H.sc<=pf)exp=sumIn(sk,pf,pt)}
