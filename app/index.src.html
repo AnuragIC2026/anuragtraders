@@ -822,7 +822,12 @@ const myV=(v,x)=>!x||v.s===x||v.vb===x||v.w===x;
 const rovS=()=>{const ss=new Set(salesmen());return(T.rovers||[]).map(x=>String(x).toUpperCase()).filter(x=>x&&!ss.has(x)).sort()};
 const salesmen=()=>[...new Set([...D.master.map(p=>p.s),...Object.values(D.ov).map(o=>o.s),...Object.values(STD_OUT).map(x=>x[0])].filter(Boolean).map(x=>mv(x,curM())))].sort();
 const lastVisit=k=>{let t=null;for(const v of D.visits)if(K(v.p)===k&&(!t||v.d>t))t=v.d;return t};
-function promises(){const by=new Map();for(const v of [...D.visits].sort((a,b)=>a.t<b.t?-1:1))by.set(K(v.p),v);return [...by.values()].filter(v=>v.o==='Promised payment'&&v.on)}
+// A promise stays open until: a new visit is recorded for the party, receipts after the visit reach 70% of it
+// (also when paid after the promised date), or admin or a manager cancels it.
+const PROM_PAID=.7;
+const promGot=v=>sumIn(hist().r.get(B.res(v.p)),v.d,'9999-12-31');
+const pcanOf=v=>v&&v.id&&D.pcan?D.pcan[v.id]:null;
+function promises(){const by=new Map();for(const v of [...D.visits].sort((a,b)=>a.t<b.t?-1:1))by.set(K(v.p),v);return [...by.values()].filter(v=>v.o==='Promised payment'&&v.on&&!pcanOf(v)&&!((v.amt||0)>0&&promGot(v)>=PROM_PAID*v.amt))}
 
 // ---------- parsers ----------
 const rowsOf=(wb,name)=>XLSX.utils.sheet_to_json(wb.Sheets[name],{header:1,raw:true,defval:null,blankrows:false});
@@ -1336,7 +1341,7 @@ function listen(db){
       setStd(m.std||{});D.meta=m.meta||{};D.ov=m.ov||{};D.amap=m.amap||{};D.week=m.week||{};D.routes=m.routes||{};T.cal={off:{},on:{},...(m.cal||{})};T.fest=m.fest||null;T.bdays=Array.isArray(m.bdays)?m.bdays.filter(b=>b&&BD_OK(b.bd)).slice(0,300):[];st.rover=!!m.rover;if(st.rover)rovLoad();T.targets=m.targets||{};D.bflag=m.bflag&&typeof m.bflag==='object'?m.bflag:{};
       D.master=part('master');D.outs=m.hasOuts?part('outs'):null;D.rcpt=part('rcpt').filter(x=>!NONPARTY.test(x.p||''));D.sales=part('sales').filter(x=>!NONPARTY.test(x.p||''));D.osnap=(Object.values(P).find(x=>x.k==='osnap')||{}).m||{}});
     coll('rates',d=>{D.rates=rows(d)});coll('stockq',d=>{D.stock=stockFrom(d);D.skmap=d.find(x=>x.id==='map')?.data()||{}});coll('bounce',d=>{D.bounce=d.map(x=>({id:x.id,...x.data()}))});coll('route',d=>{D.rt=d.map(x=>x.data())});
-    coll('visits',d=>{D.visits=d.map(x=>({id:x.id,...x.data()}))});coll('att',d=>{D.att=d.map(x=>({id:x.id,...x.data()}))});
+    coll('visits',d=>{D.visits=d.map(x=>({id:x.id,...x.data()}))});coll('pcan',d=>{const m={};for(const x of d){const v=x.data();if(v&&v.vid)m[v.vid]=v}D.pcan=m});coll('att',d=>{D.att=d.map(x=>({id:x.id,...x.data()}))});
     T.tasks=[];T.done={};T.people={};coll('tasks',d=>{T.tasks=d.map(x=>({id:x.id,...x.data()}))});coll('tdone',d=>{T.done=Object.fromEntries(d.map(x=>[x.id,x.data()]))});
     return}
   coll('book',d=>{const m=d.find(x=>x.id==='meta');D.meta=m?{...m.data()}:{};setRaw()});
@@ -1345,7 +1350,7 @@ function listen(db){
   coll('bounce',d=>{D.bounce=d.map(x=>({id:x.id,...x.data()}))});coll('route',d=>{D.rt=d.map(x=>x.data())});
   coll('team',d=>{const m=d.find(x=>x.id==='map'),pz=d.find(x=>x.id==='pins');D.pins=pz?{...(pz.data().m||{})}:{};D.team=m?{...(m.data().m||{})}:{};});
   try{db.collection('log').orderBy('t','desc').limit(300).onSnapshot(s=>{D.log=s.docs.map(x=>({id:x.id,...x.data()}));if(st.sub==='log')show()},()=>{})}catch(e){}
-  coll('visits',d=>{D.visits=d.map(x=>({id:x.id,...x.data()}))});coll('att',d=>{D.att=d.map(x=>({id:x.id,...x.data()}))});
+  coll('visits',d=>{D.visits=d.map(x=>({id:x.id,...x.data()}))});coll('pcan',d=>{const m={};for(const x of d){const v=x.data();if(v&&v.vid)m[v.vid]=v}D.pcan=m});coll('att',d=>{D.att=d.map(x=>({id:x.id,...x.data()}))});
   coll('join',d=>{D.join=d.map(x=>({id:x.id,...x.data()}))});
   T.tasks=[];T.done={};T.people={};
   coll('tasks',d=>{T.tasks=d.map(x=>({id:x.id,...x.data()}))});
@@ -1902,6 +1907,9 @@ async function bchkSave(ks){ks=[].concat(ks).filter(k=>misOf(k));if(!ks.length||
   try{await Promise.all(O.map(o=>st.db.doc('bchk/'+pledId(o.k)).set(o)))}catch(e){say(e.message||'Could not save. Check the internet and try again.');return}
   D.bchk={...(D.bchk||{})};for(const o of O)D.bchk[o.k]=o;for(const k of ks)st.bsel?.delete(k);BMc=null;svLater();show();
   sayU(O.length>1?`${O.length} parties marked as checked`:`${tc(O[0].n)} marked as checked`,'Undo',()=>bchkUndo(ks))}
+async function pcanSave(id){const v=D.visits.find(x=>x.id===id);if(!v||!boss()||RO())return;const o={vid:id,p:v.p,s:v.s||'',amt:v.amt||0,on:v.on,by:sess?.n||'',at:new Date().toISOString()};
+  try{await st.db.doc('pcan/'+id).set(o)}catch(e){say(e.message||'Could not save. Check the internet and try again.');return}
+  D.pcan={...(D.pcan||{}),[id]:o};show();sayU(`Promise from ${tc(v.p)} cancelled`,'Undo',async()=>{try{await st.db.doc('pcan/'+id).delete();const m={...D.pcan};delete m[id];D.pcan=m;show();say('Promise back')}catch(e){say(e.message||'Could not undo.')}})}
 async function bchkUndo(ks){if(!boss()||RO())return;ks=[].concat(ks).filter(k=>D.bchk?.[k]);if(!ks.length)return;
   try{await Promise.all(ks.map(k=>st.db.doc('bchk/'+pledId(k)).delete()))}catch(e){say(e.message||'Could not undo.');return}
   const m={...D.bchk};for(const k of ks)delete m[k];D.bchk=m;BMc=null;svLater();show();say(ks.length>1?`Undone for ${ks.length} parties`:'Check undone')}
@@ -1966,7 +1974,7 @@ function plan(){const x=me(),t=today(),pr=new Map(promises().map(v=>[K(v.p),v]))
   const taken=new Set([...due,...bnc].map(p=>p.k));
   const route=rt?my.filter(p=>!p.ph&&areas.has(K(p.a))&&!taken.has(p.k)&&!vt.has(p.k)).map(deco).sort((a,b)=>(((b.gap??99)>=7)-((a.gap??99)>=7))||b.net-a.net):[];
   return{due,bnc,route,rt,routes:rs_,done:D.visits.filter(v=>v.d===t&&myV(v,x)),pick:[...due,...bnc,...route]}}
-function why(p){const t=today();if(p.b)return`<span class="pill r">Cheque bounced ${rs(p.b.amt||0)}</span>`;if(p.v&&p.v.on<=t)return`<span class="pill a">Promised ${rs(p.v.amt||0)} for ${dshow(p.v.on)}</span>`;if(p.l&&p.net>p.l)return`<span class="pill r">${rs(p.net-p.l)} over credit limit</span>`;return p.lv?(days(p.lv,t)>=7?`<span class="pill t">Not visited for ${days(p.lv,t)} days</span>`:`Last visit ${dshow(p.lv)}`):'<span class="pill t">Never visited</span>'}
+function why(p){const t=today();if(p.b)return`<span class="pill r">Cheque bounced ${rs(p.b.amt||0)}</span>`;if(p.v&&p.v.on<=t){const g=promGot(p.v);return`<span class="pill a">Promised ${rs(p.v.amt||0)} for ${dshow(p.v.on)}${g>0?`, ${rs(g)} paid`:''}</span>`}if(p.l&&p.net>p.l)return`<span class="pill r">${rs(p.net-p.l)} over credit limit</span>`;return p.lv?(days(p.lv,t)>=7?`<span class="pill t">Not visited for ${days(p.lv,t)} days</span>`:`Last visit ${dshow(p.lv)}`):'<span class="pill t">Never visited</span>'}
 const plink=p=>`<button class="plink" data-pdash="${esc(p.k||B.res(p.n))}">${esc(tc(p.n))}<span aria-hidden="true">›</span></button>`;
 const prow=p=>`<div class="row"><div><h3>${plink(p)}${stkTag(p)}</h3><p class="sm">${why(p)}${p.vc?` · ${p.vc} visit${p.vc>1?'s':''} this month`:''}</p></div><div class="acts" style="justify-content:flex-end">${p.net>0?`<b class="num nw">${rs(p.net)}</b>`:p.adv>0?`<span class="tag g">Advance ${rs(p.adv)}</span>`:'<span class="sm">No dues</span>'}<button data-visit="${esc(p.n)}">Visit</button></div></div>`;
 const tm_=v=>esc(new Date(v.t).toLocaleTimeString('en-IN',{timeZone:IST,hour:'numeric',minute:'2-digit'}));
@@ -2121,7 +2129,7 @@ function visits(){const x=me(),t=today(),vt=st.vt||'promise',ob=openBounce().fil
   return`<div class="bar" style="margin-top:0"><h2>Visits${x&&boss()?' · '+esc(tc(x)):''}</h2><span class="acts"><button data-bounce="">Report bounced cheque</button><button class="pri" data-visit="">Record visit</button></span></div>
   <div class="chips" style="margin-bottom:14px">${tabs.map(([k,n])=>`<button data-vt="${k}" aria-pressed="${k===vt}">${n}</button>`).join('')}</div>`+({promise:vPromise,gap:vGap,month:vMonth,log:vLog,bounce:vBounce})[vt](x,t)}
 function vPromise(x,t){const pr=promises().filter(v=>!x||v.s===x).sort((a,b)=>a.on<b.on?-1:1);
-  return pr.map(v=>`<div class="row"><div><h3>${esc(tc(v.p))}</h3><p class="sm">${x?'':esc(tc(v.s))+', '}promised on ${dshow(v.d)}${v.note?'. '+esc(v.note):''}</p></div><div><b class="num nw">${rs(v.amt||0)}</b><p class="nw" style="margin-top:2px">${v.on<t?`<span class="pill r">Missed ${dshow(v.on)}</span>`:v.on===t?'<span class="pill a">Due today</span>':`<span class="sm">Due ${dshow(v.on)}</span>`}</p></div></div>`).join('')||'<p class="empty">No open promises.</p>'}
+  return pr.map(v=>`<div class="row"><div><h3>${esc(tc(v.p))}</h3><p class="sm">${x?'':esc(tc(v.s))+', '}promised on ${dshow(v.d)}${v.note?'. '+esc(v.note):''}${(g=>g>0?`. <b>Part paid ${rs(g)} of ${rs(v.amt||0)}</b>`:'')(promGot(v))}</p>${boss()&&!RO()&&v.id?`<button class="mini" data-pcan="${esc(v.id)}" style="margin-top:6px">Cancel promise</button>`:''}</div><div><b class="num nw">${rs(v.amt||0)}</b><p class="nw" style="margin-top:2px">${v.on<t?`<span class="pill r">Missed ${dshow(v.on)}</span>`:v.on===t?'<span class="pill a">Due today</span>':`<span class="sm">Due ${dshow(v.on)}</span>`}</p></div></div>`).join('')||'<p class="empty">No open promises.</p>'}
 function vGap(x){const l=gapList(x);
   return`<p class="sm" style="margin-bottom:10px">Parties with dues and no visit in the last 7 days. Biggest dues first.</p>`+(l.map(p=>`<div class="row"><div><h3>${esc(tc(p.n))}</h3><p class="sm">${esc(tc(p.a)||'No area')}${x?'':', '+esc(tc(p.s))} · ${p.lv?`<span class="pill t">Last visit ${dshow(p.lv)}, ${p.gap} days ago</span>`:'<span class="pill t">Never visited</span>'}</p></div><b class="num nw">${rs(p.net)}</b></div>`).join('')||'<p class="empty pos">Every party with dues was visited this week.</p>')}
 function vMonth(x,t){const ms=[...new Set([t.slice(0,7),...D.visits.map(v=>v.d.slice(0,7))])].sort().reverse();if(!st.vm||!ms.includes(st.vm))st.vm=ms[0];const m=st.vm,V=D.visits.filter(v=>v.d.startsWith(m));
@@ -2587,19 +2595,21 @@ function expectedView(){const H=hist(),R_=H.R,m=R_.slice(0,7),pm=iso(new Date(pd
   <section class="pane tp" ${!s&&by.length>1?'':'style="margin-top:14px"'}><header><h2>Parties, most still to come first</h2><span class="sm">${ps.filter(r=>r.left>0).length} still to pay</span></header><div class="prows">${ps.slice(0,st.pAll?2000:150).map(r=>`<button class="prw" data-pdash="${esc(r.p.k)}">${dots(health(r.p))}<span class="pn"><b>${esc(tc(r.p.n))}</b><small>${esc(tc(r.p.a)||'No area')}${s?'':' · '+esc(tc(r.p.s)||'Not assigned')} · bought ${cr(r.sl)} in ${esc(mOnly(pm))} · paid ${cr(r.rc)}</small></span><span class="pa"><b class="num">${r.left>0?rs(r.left):'Paid'}</b><small class="${r.left>0?'':'gtx'}">${r.left>0?'still to come':'✓ '+cr(r.rc)}</small></span></button>`).join('')||'<p class="empty">Nothing expected.</p>'}</div>${ps.length>150&&!st.pAll?`<button class="lnk" data-pall="1" style="margin:8px 18px 14px">Show all ${ps.length}</button>`:''}</section>`}
 
 // promises: what was promised on a visit, and what actually came by the date (2 days' grace)
-const PST={kept:['Kept','g'],part:['Part paid','y'],missed:['Missed','r'],due:['Not due yet','n'],wait:['Waiting for receipts','n']};
+const PST={kept:['Kept','g'],late:['Paid late','y'],part:['Part paid','y'],missed:['Missed','r'],due:['Not due yet','n'],wait:['Waiting for receipts','n'],cancel:['Cancelled','n']};
 function promStatus(v){const H=hist(),R_=H.R,k=B.res(v.p),to=addD(v.on,2),got=sumIn(H.r.get(k),v.d,to<R_?to:R_),amt=v.amt||0;
-  let s_;if(amt>0&&got>=.95*amt)s_='kept';else if(to<=R_)s_=got>0?'part':'missed';else if(v.on>today())s_=got>0?'part':'due';else s_=got>0?'part':'wait';return{s:s_,got:Math.min(got,amt||got),amt}}
+  if(pcanOf(v))return{s:'cancel',got:Math.min(got,amt||got),amt};
+  const all=sumIn(H.r.get(k),v.d,R_);
+  let s_;if(amt>0&&got>=PROM_PAID*amt)s_='kept';else if(to<=R_)s_=amt>0&&all>=PROM_PAID*amt?'late':got>0?'part':'missed';else if(v.on>today())s_=got>0?'part':'due';else s_=got>0?'part':'wait';return{s:s_,got:s_==='late'?Math.min(all,amt||all):Math.min(got,amt||got),amt}}
 function promisesView(){const s=me(),m=st.pm||today().slice(0,7),H=hist(),prevM=iso(new Date(pd(m+'-01').getFullYear(),pd(m+'-01').getMonth()-1,1)).slice(0,7),nextM=iso(new Date(pd(m+'-01').getFullYear(),pd(m+'-01').getMonth()+1,1)).slice(0,7);
   const L=D.visits.filter(v=>v.o==='Promised payment'&&v.on&&v.on.startsWith(m)&&(!s||v.s===s)).map(v=>({v,...promStatus(v)})).sort((a,b)=>a.v.on<b.v.on?1:-1),fs=st.pf||'';
-  const cnt=k=>L.filter(x=>x.s===k).length,decided=L.filter(x=>['kept','part','missed'].includes(x.s));
-  const by=(s?[s]:salesmen()).map(x=>{const Q=L.filter(y=>y.v.s===x),D_=Q.filter(y=>['kept','part','missed'].includes(y.s));return{x,n:Q.length,k:Q.filter(y=>y.s==='kept').length,p:Q.filter(y=>y.s==='part').length,mi:Q.filter(y=>y.s==='missed').length,o:Q.filter(y=>y.s==='due'||y.s==='wait').length,a:sum(Q,y=>y.amt),g:sum(Q,y=>y.got),dn:D_.length}}).filter(r=>r.n);
+  const cnt=k=>L.filter(x=>x.s===k).length,decided=L.filter(x=>['kept','late','part','missed'].includes(x.s));
+  const by=(s?[s]:salesmen()).map(x=>{const Q=L.filter(y=>y.v.s===x),D_=Q.filter(y=>['kept','late','part','missed'].includes(y.s));return{x,n:Q.length,k:Q.filter(y=>y.s==='kept').length,p:Q.filter(y=>y.s==='part').length,mi:Q.filter(y=>y.s==='missed').length,o:Q.filter(y=>y.s==='due'||y.s==='wait').length,a:sum(Q,y=>y.amt),g:sum(Q,y=>y.got),dn:D_.length}}).filter(r=>r.n);
   const LL=fs?L.filter(x=>x.s===fs):L;
-  return`<div class="ph"><div><h1>${esc(mLong(m))} promises</h1><p class="sm">Payments promised on visits, falling due this month. Kept if the party paid at least 95% between the visit and 2 days after the promised date. Receipts to ${dshow(H.R)}.</p></div><div class="dnav"><button data-pm="${prevM}" aria-label="Previous month">‹</button><button data-pm="${nextM}" aria-label="Next month">›</button></div></div>
+  return`<div class="ph"><div><h1>${esc(mLong(m))} promises</h1><p class="sm">Payments promised on visits, falling due this month. Kept if the party paid at least 70% between the visit and 2 days after the promised date; paid late if it came after that. Receipts to ${dshow(H.R)}.</p></div><div class="dnav"><button data-pm="${prevM}" aria-label="Previous month">‹</button><button data-pm="${nextM}" aria-label="Next month">›</button></div></div>
   <section class="kpis"><div class="kp hero"><span class="kl">${ic('down','green')}Promised</span><b class="kv">${cr(sum(L,x=>x.amt))}</b><p class="kc"><span>${L.length} promise${L.length===1?'':'s'} · ${cr(sum(L,x=>x.got))} received against them</span></p></div>
    ${kpi('Kept',String(cnt('kept')),decided.length?`<span class="dl ${cnt('kept')>=.7*decided.length?'gd':'bd'}">${pctOf(cnt('kept'),decided.length)}%</span> <span>of those due</span>`:'<span>None due yet</span>','user','green')}${kpi('Part paid',String(cnt('part')),`<span>${cr(sum(L.filter(x=>x.s==='part'),x=>x.amt-x.got))} short</span>`,'clock','amber')}${kpi('Missed',String(cnt('missed')),`<span>${cr(sum(L.filter(x=>x.s==='missed'),x=>x.amt))} promised</span>`,'alert','red')}</section>
   ${!s&&by.length?`<section class="pane tp" style="margin-top:14px"><header><h2>By salesman</h2></header><div class="scroll"><table class="lt"><thead><tr><th>Salesman</th><th>Promises</th><th>Kept</th><th>Part</th><th>Missed</th><th>Not due</th><th>Promised</th><th>Received</th><th>Kept rate</th></tr></thead><tbody>${by.map(r=>`<tr><td><b>${esc(tc(r.x))}</b></td><td class="num">${r.n}</td><td class="num">${r.k}</td><td class="num">${r.p}</td><td class="num">${r.mi?`<span class="red">${r.mi}</span>`:0}</td><td class="num">${r.o}</td><td class="num">${cr(r.a)}</td><td class="num">${cr(r.g)}</td><td class="num">${r.dn?`<span class="w${r.k>=.7*r.dn?'g':r.k>0?'y':'r'}">${pctOf(r.k,r.dn)}%</span>`:'<span class="z">—</span>'}</td></tr>`).join('')}</tbody></table></div></section>`:''}
-  <section class="pane tp" ${!s&&by.length?'':'style="margin-top:14px"'}><header><h2>Each promise</h2></header><div class="fchips">${[['','All'],['missed','Missed'],['part','Part paid'],['kept','Kept'],['due','Not due yet'],['wait','Waiting for receipts']].map(([k,n])=>`<button class="chip" data-pf="${k}" aria-pressed="${fs===k}">${n}${k?` · ${cnt(k)}`:''}</button>`).join('')}</div>
+  <section class="pane tp" ${!s&&by.length?'':'style="margin-top:14px"'}><header><h2>Each promise</h2></header><div class="fchips">${[['','All'],['missed','Missed'],['part','Part paid'],['late','Paid late'],['kept','Kept'],['due','Not due yet'],['wait','Waiting for receipts'],['cancel','Cancelled']].map(([k,n])=>`<button class="chip" data-pf="${k}" aria-pressed="${fs===k}">${n}${k?` · ${cnt(k)}`:''}</button>`).join('')}</div>
    <div class="prows">${LL.map(x=>{const[lab,c]=PST[x.s];return`<button class="prw" data-pdash="${esc(B.res(x.v.p))}"><span class="hds"><i class="hd h${c}"></i></span><span class="pn"><b>${esc(tc(x.v.p))}<em class="tag ${c==='g'?'g':c==='r'?'r':c==='y'?'a':''}">${lab}</em></b><small>Promised on ${dshow(x.v.d)} for ${dshow(x.v.on)}${s?'':' · '+esc(tc(x.v.s))}${x.got>0?' · received '+cr(x.got):''}</small></span><span class="pa"><b class="num">${rs(x.amt)}</b>${x.s==='part'?`<small class="red">${cr(x.amt-x.got)} short</small>`:''}</span></button>`}).join('')||'<p class="empty">No promises falling due this month.</p>'}</div></section>`}
 
 // ---------- monthly targets: set by admin, progress for everyone, text to copy into WhatsApp ----------
@@ -2960,7 +2970,8 @@ const GUIDE=[
    'Needs last month\'s sales. Until those Day Books are uploaded it says so.']},
   {id:'promises',t:'Promises kept',k:'promise kept missed part paid visit commitment',w:'Receipts, Promises',who:'Admin; salesmen see their own',p:[
    'Every payment promised on a visit, by the month it falls due.',
-   '**Kept:** at least 95% paid between the visit and 2 days after the promised date.',
+   '**Kept:** at least 70% paid between the visit and 2 days after the promised date. **Paid late:** 70% came, but after that.',
+   '**Open promises** clear by themselves once 70% is paid (also when paid late), or when a new visit is recorded. Admin and managers can cancel a promise in Visits, Promises.',
    '**Part paid, Missed, Not due yet,** or **Waiting for receipts** when the Day Book has not reached that date.',
    'Each salesman gets a kept rate. Filter by status with the chips.']},
   {id:'rreport',t:'Receipt report',k:'receipt report date range pdf excel gaps unassigned',w:'Receipts, Receipt report',who:'Admin',p:[
@@ -3570,7 +3581,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button,li[
   else if(d.stkn){await stkSet([d.stkn],false)}
   else if(d.stkrm){if(!confirm('Remove the stuck mark? The party can get credit again.'))return;await stkSet([d.stkrm],false)}
   else if(d.pledup){if(!boss()||RO())return;st.pledFor=d.pledup;let f=$('fpled1');if(!f){f=document.createElement('input');f.type='file';f.id='fpled1';f.accept='.xlsx,.xlsm,.xls';f.hidden=true;f.setAttribute('aria-label',"Choose this party's ledger");document.body.appendChild(f)}f.value='';f.click()}
-  else if(d.bchkmany!==undefined){bchkSave([...(st.bsel||[])])}else if(d.bchk){bchkSave(d.bchk)}else if(d.bchkdel){bchkDel(d.bchkdel)}else if(d.pledsave){pledSave()}else if(d.pleddel){pledDel(d.pleddel)}else if(d.pmall!=null){st.pmAll=d.pmall==='1';show0()}
+  else if(d.pcan){pcanSave(d.pcan)}else if(d.bchkmany!==undefined){bchkSave([...(st.bsel||[])])}else if(d.bchk){bchkSave(d.bchk)}else if(d.bchkdel){bchkDel(d.bchkdel)}else if(d.pledsave){pledSave()}else if(d.pleddel){pledDel(d.pleddel)}else if(d.pmall!=null){st.pmAll=d.pmall==='1';show0()}
   else if(d.pinew!=null){if(!piCan())return;st.piEd=piBlank(d.pinew||'');st.piOpen='';st.tab='pi';show0();scrollTo(0,0)}
   else if(d.piadd){if(!st.piEd||st.piEd.L.length>=PI_MAXL)return;st.piEd.L.push(piLine());show0();const L=document.querySelectorAll('[data-pf$=".n"][list="pi-il"]');L[L.length-1]?.focus()}
   else if(d.pidel!=null){const P=st.piEd;if(!P)return;P.L.splice(+d.pidel,1);if(!P.L.length)P.L.push(piLine());show0()}
