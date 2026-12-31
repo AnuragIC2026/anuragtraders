@@ -1990,7 +1990,7 @@ function todayTasks(x){const t=today(),L=tasksOn(x,t),O=overdue(x,t);if(!L.lengt
 const sTot=(L,f)=>L.length?`<span class="stot">Total ${cr(sum(L,f))}</span>`:'';
 function todayLists(x){const t=today(),months=[...new Set(D.rcpt.map(r=>r.d?.slice(0,7)).filter(Boolean))].sort().reverse(),m=months[0];let o='';
   if(m){const P=pendingReport(m).pending.filter(p=>p.s===x&&notStk(p)).sort((a,b)=>b.bal-a.bal);
-    o+=sect('amber','wallet',`Not paid in ${esc(MNAME(m).split(' ')[0])}`,`Biggest 5 with no payment this month ${sTot(P,p=>p.bal)}`,P.length,P.slice(0,5).map(p=>{const H=hist(),lp=lastIn(H.r.get(p.k),H.R);return lrow(p,p.bal,lp?`Last paid ${esc(dshow(lp[0]))}`:'No payment on record')}).join('')||'<p class="empty pos">Every party owing more than ₹301 has paid this month.</p>',P.length>5?sfoot('data-navsub="rcpt" data-v="pend"',`See all ${P.length} parties`):'')}
+    o+=sect('amber','wallet',`Not paid in ${esc(MNAME(m).split(' ')[0])}`,`Biggest 5 with no payment this month ${sTot(P,p=>p.bal)}`,P.length,P.slice(0,5).map(p=>{const H=hist(),lp=lastIn(H.r.get(p.k),H.R);return lrow(p,p.bal,lp?`Last paid ${esc(dshow(lp[0]))}`:'No payment on record')}).join('')||'<p class="empty pos">Every party with old dues over ₹301 has paid this month.</p>',P.length>5?sfoot('data-navsub="rcpt" data-v="pend"',`See all ${P.length} parties`):'')}
   const O=B.parties.filter(p=>p.s===x&&p.net>0&&notStk(p)).sort((a,b)=>b.net-a.net);
   o+=sect('blue','up','Highest outstanding',`Your 5 biggest dues ${sTot(O,p=>p.net)}`,O.length,O.slice(0,5).map(p=>lrow(p,p.net,p.l&&p.net>p.l?`<span class="pill r">${rs(p.net-p.l)} over limit</span>`:p.l?`Limit ${rs(p.l)}`:'No credit limit set')).join('')||'<p class="empty pos">None of your parties owe money.</p>',O.length>5?sfoot('data-tab="outs"',`See all ${O.length} parties`):'');
   const N0=noPay3(x),N={...N0,L:N0.L.filter(notStk)},cap_=st.n3All?1e4:5;
@@ -2232,7 +2232,9 @@ function pendingReport(m){const L=D.rcpt.filter(r=>r.d&&r.d.startsWith(m)&&r.a>0
   const tx=L.map(r=>{const k=B.res(r.p),p=B.idx.get(k);return{...r,k,s:rcptSal(k,r.d).s,inM:!!p?.inM,area:p?.a||''}});
   const paid=new Map();for(const t of tx){const e=paid.get(t.k)||{k:t.k,n:t.p,a:0,c:0,s:t.s,inM:t.inM,area:t.area};e.a+=t.a;e.c++;paid.set(t.k,e)}
   const unassigned=[...paid.values()].filter(e=>!e.s).sort((a,b)=>b.a-a.a);
-  const pending=B.parties.filter(p=>p.inM&&balOf(p)>301&&!paid.has(p.k)).map(p=>({k:p.k,n:p.n,a:p.a,s:p.s||'',bal:balOf(p)}));
+  // only dues from before this month count: a party whose balance is all bills of this month was not due to pay yet
+  const H=hist(),oldOf=p=>balOf(p)-Math.max(0,sumIn(H.s.get(p.k),m+'-01',m+'-31'));
+  const pending=B.parties.filter(p=>p.inM&&balOf(p)>301&&oldOf(p)>301&&!paid.has(p.k)).map(p=>({k:p.k,n:p.n,a:p.a,s:p.s||'',bal:balOf(p)}));
   const ss=[...new Set([...salesmen(),...tx.map(t=>t.s).filter(Boolean)])];
   const rows=ss.map(x=>{const pt=tx.filter(t=>t.s===x),pp=pending.filter(p=>p.s===x).sort((a,b)=>a.n.localeCompare(b.n));return{s:x,rec:sum(pt,t=>t.a),payers:new Set(pt.map(t=>t.k)).size,pc:pp.length,po:sum(pp,p=>p.bal),list:pp}}).sort((a,b)=>b.rec-a.rec||a.s.localeCompare(b.s));
   const tTot=sum(tx,t=>t.a),pTot=sum([...paid.values()],e=>e.a),sTot=sum(rows,r=>r.rec)+sum(unassigned,e=>e.a);
@@ -2291,7 +2293,7 @@ async function dlReceipts(kind){const x=me(),Q=receiptReport(st.rf,st.rt),rows=x
   saveBlob(doc.output('blob'),base+'.pdf');say('PDF downloaded')}
 function rcptPending(months){const x=me(),R=pendingReport(st.rm),rows=x?R.rows.filter(r=>r.s===x):R.rows,blocked=R.unassigned.length||R.noSales.length;
   const tot=sum(rows,r=>r.pc),po=sum(rows,r=>r.po);
-  return`<div class="bar" style="margin-top:0"><div><h2>${tot} part${tot===1?'y':'ies'} with no payment in ${esc(MNAME(R.m))}</h2><p class="sm">Owing more than ₹301 and no receipt recorded ${R.cutoff?'up to '+dshow(R.cutoff):'this month'}. Balances: ${esc(R.src)}.</p></div><select id="rm" aria-label="Month">${months.map(m=>`<option value="${m}"${m===st.rm?' selected':''}>${esc(MNAME(m))}</option>`).join('')}</select></div>
+  return`<div class="bar" style="margin-top:0"><div><h2>${tot} part${tot===1?'y':'ies'} with no payment in ${esc(MNAME(R.m))}</h2><p class="sm">Owing more than ₹301 from bills before ${esc(MNAME(R.m).split(' ')[0])} and no receipt recorded ${R.cutoff?'up to '+dshow(R.cutoff):'this month'}. Balances: ${esc(R.src)}.</p></div><select id="rm" aria-label="Month">${months.map(m=>`<option value="${m}"${m===st.rm?' selected':''}>${esc(MNAME(m))}</option>`).join('')}</select></div>
   ${blocked&&!x?`<div class="warn" style="margin:0 0 14px"><b>Assign these before downloading the report.</b> ${R.unassigned.length?`${R.unassigned.length} paying part${R.unassigned.length>1?'ies have':'y has'} no salesman: `+R.unassigned.slice(0,6).map(e=>`${esc(tc(e.n))} (${rs(e.a)})`).join(', ')+(R.unassigned.length>6?` and ${R.unassigned.length-6} more`:'')+'. ':''}${R.noSales.length?`${R.noSales.length} pending part${R.noSales.length>1?'ies have':'y has'} no salesman in the party sheet. `:''}${A()?`<button class="lnk" data-tab="setup" data-gosub="new">Assign them</button>`:' The admin maps them in Setup.'}</div>`:''}
   <div class="tiles"><div class="tile tn-amber"><span>${ic('cal','amber')}Pending parties</span><b>${tot}</b><em>${cr(po)} outstanding</em></div><div class="tile tn-green"><span>${ic('down','green')}Received</span><b>${cr(sum(rows,r=>r.rec))}</b><em>${sum(rows,r=>r.payers)} paying parties</em></div>${x?'':`<div class="tile tn-${R.ok?'green':'red'}"><span>${ic(R.ok?'down':'alert',R.ok?'green':'red')}Totals check</span><b>${R.ok?'Matches':'Mismatch'}</b><em>Receipts ${rs(R.tTot)} = parties ${rs(R.pTot)} = salesmen ${rs(R.sTot)}</em></div>`}</div>
   <div class="acts" style="margin:14px 0 4px"><button class="pri" data-dl="pdf"${blocked&&!x?' disabled':''}>Download PDF</button>${x?'':`<button data-dl="xlsx"${blocked?' disabled':''}>Download Excel</button>`}</div>
@@ -2378,7 +2380,7 @@ function rates0(){if(!D.rates.length)return`<h2>Rate list</h2><p class="empty ne
    <div class="rcd"><div><small>15 days</small><span>${c(r.p15)}</span></div><div><small>30 days</small><span>${c(r.p30)}</span></div><div><small>60 days</small><span>${c(r.p60)}</span></div><div><small>60+ days</small><span>${c(r.p6p)}</span></div></div></div>`}).join('')||'<p class="empty nil">No products match.</p>'}</div>${l.length>120&&!st.rcAll?`<button class="lnk" data-rcall="1" style="margin:10px 0">Show all ${l.length}</button>`:''}`:`<div class="scroll stick" style="margin-top:12px"><table><thead><tr><th>Product</th><th>MRP</th><th>Invoice price</th><th>Cash</th><th>15 days</th><th>30 days</th><th>60 days</th><th>60+ days</th></tr></thead><tbody>${l.map(r=>`<tr><td><b>${esc(r.n)}</b>${r.v?`<br><span class="sm">${esc(r.v)}</span>`:''}${(sk=>sk?`<br><span class="tag ${sk.q>0?'g':'r'}">${sk.q>0?'In stock '+fq(sk.q,sk.u)+(sk.k>1?` (${sk.k} items)`:''):'Out of stock'}</span>`:'')(stockOfRate(r))}${q||!st.cat?`<br><span class="sm">${esc(q?coOf(r)+' · ':'')}${esc(catOf(r))}</span>`:''}</td><td class="num">${c(r.mrp)}</td><td class="num">${c(r.pp||D.cost[r.i]?.[0])}</td><td class="num"><b>${c(r.cash)}</b></td><td class="num">${c(r.p15)}</td><td class="num">${c(r.p30)}</td><td class="num">${c(r.p60)}</td><td class="num">${c(r.p6p)}</td></tr>`).join('')||'<tr><td colspan="8" class="empty nil">No products match.</td></tr>'}</tbody></table></div>`}`}
 
 // ---------- health: red, yellow, green for parties and salesmen ----------
-// Payment: owing and nothing paid in 90 days (contractors: 6 months) is red. Paid this month less than 70% of last month's sales to the same date is yellow (contractors: last 6 months against the 6 months before).
+// Payment: owing bills older than 90 days (contractors: 6 months) and nothing paid in that time is red. Paid this month less than 70% of last month's sales to the same date is yellow (contractors: last 6 months against the 6 months before).
 // Sales: this month to date against the 3-month average and against the same month last year, to the same date. Nothing is red, 30% or more down is yellow.
 const HC={};
 function hist(){const n=D.rcpt.length+':'+D.sales.length+':'+(D.meta.rp||[]).length+':'+(D.meta.sp||[]).length;if(HC.b===B&&HC.n===n)return HC.h;
@@ -2967,7 +2969,7 @@ const GUIDE=[
    'Asks for a salesman for paying parties that have none, 3 at a time, before downloads unlock.',
    'Downloads: a PDF with a summary page and one page per salesman, and an Excel file.']},
   {id:'pending',t:'No payment this month',k:'pending receipts no payment 301 report',w:'Receipts, No payment this month',who:'Admin; salesmen see their own',p:[
-   'Parties owing more than ₹301 with no receipt in the chosen month.',
+   'Parties owing more than ₹301 from bills before the chosen month, with no receipt in that month.',
    'Balances come from the outstanding upload, or the party sheet when there is none.',
    'Downloads: PDF (one salesman per page) and Excel. Locked until every listed party has a salesman.']},
   {id:'credit',t:'Who gets credit for a receipt',k:'credit receipt salesman assignment attribution',w:'All receipt screens',who:'Everyone',p:[
