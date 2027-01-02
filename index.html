@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IyMp10T3brT/eNjzllPDEYCyhxrICy2k42Wn3Z8A8UE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://jvbbjdocflfpeylpjmyg.supabase.co wss://jvbbjdocflfpeylpjmyg.supabase.co; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-Fw7M5YVpVaOr9afbR/ngVq9y6upegac+ec6quwSWIzE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://jvbbjdocflfpeylpjmyg.supabase.co wss://jvbbjdocflfpeylpjmyg.supabase.co; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
 <meta name="referrer" content="no-referrer">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#004c86">
@@ -282,7 +282,7 @@ button.mini{min-height:32px;padding:4px 10px;font-size:12.5px}.warn ol li{margin
 .un-err{background:color-mix(in srgb,#dc2626 10%,var(--card));border-color:color-mix(in srgb,#dc2626 45%,transparent)}.un-err .unh b{color:var(--red,#b91c1c)}
 .bfl{margin:12px 0}.bft{display:flex;align-items:center;gap:8px;color:var(--red-ic,#b91c1c);font-size:15px}.bft svg{flex:none;width:18px;height:18px}.bfw{display:block;margin-top:6px}.bfa{display:inline-flex;flex-wrap:wrap;gap:8px;margin-top:8px}.bfl .bfa{display:flex}
 .perbar{margin:0 0 6px}.perbar .chips{margin-bottom:8px}.perc{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px;margin-bottom:6px}.perc .fld{display:flex;flex-direction:column;gap:4px;font-size:13px}.perl{margin:4px 0 12px}
-.dmbar{margin:6px 0 8px;align-items:center}.dmbar select{max-width:220px}
+.dmbar{margin:6px 0 8px;align-items:center}.dmbar select{max-width:220px}.dmrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 10px;font-weight:600;color:inherit}.dmrow .dmsel{max-width:200px;background:var(--card);color:var(--ink);border-radius:10px}
 .bsbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 10px}.bsall{display:inline-flex;align-items:center;gap:8px;font-weight:600;min-height:40px;cursor:pointer}.bsall input,.bsel{width:18px;height:18px;accent-color:var(--brand,#0b4a8b);cursor:pointer}.bsel{margin:0 8px 0 0;vertical-align:-3px}tr.bsel-on td{background:color-mix(in srgb,var(--brand,#0b4a8b) 7%,transparent)}.bsbar .pri:disabled{opacity:.5;cursor:default}
 .bfs{display:flex;align-items:center;gap:8px;margin:0 14px 10px;padding:8px 12px;border-radius:10px;background:color-mix(in srgb,#dc2626 10%,var(--card));color:var(--red-ic,#b91c1c);font-weight:600}.bfs svg{flex:none;width:16px;height:16px}
 .un-warn{background:color-mix(in srgb,#d97706 10%,var(--card));border-color:color-mix(in srgb,#d97706 45%,transparent)}.un-warn .unh b{color:light-dark(#92400e,#fbbf24)}
@@ -752,7 +752,7 @@ if(SBON&&'serviceWorker' in navigator)addEventListener('load',()=>navigator.serv
 // App updates. Checks for a newer version when the app comes back on screen and every 3 hours, and reloads once
 // after 8 am India time. Never reloads while a popup, form or box is in use, an upload or save is running, or
 // mapping picks are unsaved: it waits until that is done. Sign-in is kept on the device, so nobody is signed out.
-const APPV='581d1bd71984',UPDON=SBON||/[?&]updtest=1\b/.test(location.search),LOADED=Date.now();let INFL=0,updT=0;
+const APPV='d6893b7b021b',UPDON=SBON||/[?&]updtest=1\b/.test(location.search),LOADED=Date.now();let INFL=0,updT=0;
 const ist8=(t=Date.now())=>{const d=new Date(t+19800000);return Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate(),8)-19800000};
 function updBusy(){const ae=document.activeElement;return !!(st.piEd||document.querySelector('dialog[open]')||(!document.hidden&&ae&&ae.matches?.('input,textarea,select'))||INFL>0||st.upBusy>0||st.svBusy||(typeof mapKeep==='function'&&mapKeep().length))}
 function updGo(){clearTimeout(updT);if(updBusy()){updT=setTimeout(updGo,20000);return}let last=0;try{last=+localStorage.getItem('at_updtry')||0}catch(e){}if(Date.now()-last<15*60000)return;try{localStorage.setItem('at_updtry',String(Date.now()));sessionStorage.setItem('at_upd','1')}catch(e){}location.reload()}
@@ -1136,7 +1136,7 @@ function pkWrap(s){if(s.dataset.pk||!s.parentNode)return;s.dataset.pk='1';const 
   const b=document.createElement('button');b.type='button';b.className='pkb';b.setAttribute('aria-haspopup','listbox');b.setAttribute('aria-expanded','false');
   b.innerHTML=`<span class="pkt"></span>${s.multiple?'<span class="pkn" hidden></span>':''}<svg class="pkc" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>`;
   s.tabIndex=-1;s.setAttribute('aria-hidden','true');w.appendChild(b);pkPaint(s);s.addEventListener('change',()=>pkPaint(s))}
-let pkQ=0;const RO_OK='#q,#os,#es,#rqs,#acw,#acp,#acsv,#rf,#rt,#rm,#rs,#vm,#wkm,#who,#lf,#tdate,#tgmS,[data-ff],[type=search],[data-rk],[data-skq],[id^=pw]';
+let pkQ=0;const RO_OK='#q,#dm,[data-perf],[data-pert],#os,#es,#rqs,#acw,#acp,#acsv,#rf,#rt,#rm,#rs,#vm,#wkm,#who,#lf,#tdate,#tgmS,[data-ff],[type=search],[data-rk],[data-skq],[id^=pw]';
 function roLock(){if(!RO()||st.mustPw||st.pwOpen)return;for(const e of document.querySelectorAll('#main input,#main select,#main textarea,dialog input,dialog select,dialog textarea'))if(!e.disabled&&!e.matches(RO_OK)){e.disabled=true;e.title='View only'}}
 function pkScan(){pkQ=0;roLock();for(const s of document.querySelectorAll('select:not([data-pk])'))pkWrap(s);for(const s of document.querySelectorAll('select[data-pk]'))pkPaint(s)}
 new MutationObserver(()=>{if(!pkQ){pkQ=1;queueMicrotask(pkScan)}}).observe(document.documentElement,{childList:true,subtree:true});queueMicrotask(pkScan);
@@ -2065,6 +2065,10 @@ function sStuck(){if(!A()||st.view)return'<p class="empty neg">Only the admin ca
   ${(()=>{const N=Object.entries(D.ov).filter(([k,o])=>o.nstk&&!o.stk).map(([k,o])=>({k,o,p:B.idx.get(k)})).sort((a,b)=>(b.p?.net||0)-(a.p?.net||0));if(!N.length)return'';return`<details class="lout" style="margin-top:22px"><summary>${ic('user','blue')}<span><b>Marked not stuck: ${N.length}</b> · not suggested again for 6 months. Tap to see or change.</span></summary>${N.map(({k,o,p})=>`<div class="row stm"><div><h3>${p?plink(p):esc(tc(k))}</h3><p class="sm">${p?esc(tc(p.s)||'No salesman')+' · ':''}marked not stuck in ${esc(MNAME(o.nstk))}</p></div><div class="acts" style="justify-content:flex-end">${p&&p.net>0?`<b class="num nw">${rs(p.net)}</b>`:''}<button class="pri" data-stky="${esc(k)}">Mark stuck</button></div></div>`).join('')}</details>`})()}`}
 // month to date in the blue box: collected and sales, coloured against the target pace, or (no target) the same days of the same month last year
 // mm: a past month picked on Home; it is shown whole (all working days gone), with that month's targets and salesmen
+// month picker for the targets box: this month by default, back to any month with a target or receipts (for that person, or the team)
+function dmPick(x){const c=curM(),H=hist(),has=mm=>{const tg=T.targets[mm];if(tg&&(x?tg[x]:Object.keys(tg).length))return true;const l=x?H.rs.get(x):null;return x?!!(l&&l.some(([d])=>d.startsWith(mm))):D.rcpt.some(r=>r.d?.startsWith(mm))};
+  const ms=[...Array(13)].map((_,i)=>mAdd(c,-i)).filter(mm=>mm===c||has(mm)),dm=ms.includes(st.dm)?st.dm:c;
+  return{dm,past:dm===c?null:dm,html:ms.length>1?`<select id="dm" class="dmsel" aria-label="Month">${ms.map(mm=>`<option value="${mm}"${mm===dm?' selected':''}>${esc(MNAME(mm))}${mm===c?' (this month)':''}</option>`).join('')}</select>`:''}}
 function mtdBox(x,mm){const H=hist(),R0=H.R,past=!!mm&&mm<R0.slice(0,7),R_=past?monthEnd(mm):R0,m=R_.slice(0,7),[pf,pt]=mwin(R_,12),f0=m+'-01';
   const add=(mp,from,to)=>{let t_=0;const lists=x?[mp.get(x)||[]]:[...mp.values()];for(const l of lists)for(const[d,a]of l)if(d>=from&&d<=to)t_+=a;return t_};
   const wd=workDays(m),done=wd.filter(d=>d<=R_).length,left=wd.length-done,frac=wd.length?done/wd.length:0,tg=T.targets[m]||{},tgt=k=>x?(+tg[x]?.[k]||0):teamT(tg,k);
@@ -2129,7 +2133,7 @@ function todayScr(){
   const x=me();if(visAll()&&!st.rovBy)rovLoad();if(isRover())return rovScr(x);if(st.det==='stk')return stkDetail(x);if(st.det==='sal')return salDetail(x);if(!x&&boss())return teamDay();const nd=noData();if(nd)return qBar()+bdBar()+instBar()+nd;
   const q=plan(),my=mine(),t=today(),att=D.att.find(a=>a.s===x&&a.d===t),nx=q.pick[0]||(!ROUTES_ON?gapList(x)[0]:null),gaps=gapList(x).length;
   return qBar()+bdBar()+instBar()+`<section class="hero"><div class="hh"><div><p class="sm">${new Date().toLocaleDateString('en-IN',{timeZone:IST,weekday:'long',day:'numeric',month:'long'})}</p><h1>Hello, ${esc(cap(x))}</h1></div>${att?`<span class="done">✓ In at ${tm_(att)}</span>`:''}</div>
-  ${mtdBox(x)}
+  ${(()=>{const M=dmPick(x);return(M.html?`<div class="dmrow"><span>Targets and results</span>${M.html}</div>`:'')+mtdBox(x,M.past)})()}
   ${att?'':`<button class="big cin" data-in="1"><span class="cin-dot" aria-hidden="true"></span><span>Check in for today<small>Tap when you start work</small></span></button>`}
   ${nx?`<div class="next"><p class="nl">Next stop</p><div class="nx"><div><b>${plink(nx)}</b><span>${esc(tc(nx.a)||'No area')} · ${rs(nx.net)}</span><span class="nw2">${esc(why(nx).replace(/<[^>]+>/g,''))}</span></div><button class="pri" data-visit="${esc(nx.n)}">Record visit</button></div></div>`:''}
   <div class="stats"><div><b>${cr(sum(my,p=>Math.max(0,p.net)))}</b><span>my parties owe</span></div><div><b>${q.due.length}</b><span>promised for today</span></div><div><b>${q.done.length}</b><span>visits today</span></div><div><b>${gaps}</b><span>not visited 7+ days</span></div></div></section>
@@ -2148,7 +2152,7 @@ function todayScr(){
 function teamTable(){const t=today(),rv=new Set(rovS()),ss=[...salesmen(),...rv],m=t.slice(0,7),mv_=(v,x)=>rv.has(x)?v.vb===x:v.s===x;
   return`<div class="scroll"><table><thead><tr><th>Salesman</th>${ROUTES_ON?'<th>Route today</th>':''}<th>Check-in</th><th>Visits today</th><th>This month</th><th>Not visited 7+ d</th><th>Promises due</th><th>They owe</th></tr></thead><tbody>${ss.map(x=>{const a=D.att.find(y=>y.s===x&&y.d===t);return`<tr><td><button class="lnk" data-view="${esc(x)}">${esc(tc(x))}</button></td>${ROUTES_ON?`<td>${esc(routeName(x))||'<span class="sm">Not picked</span>'}</td>`:''}<td>${a?tm_(a):'<span class="red">Not in</span>'}</td><td class="num">${D.visits.filter(v=>mv_(v,x)&&v.d===t).length}</td><td class="num">${D.visits.filter(v=>mv_(v,x)&&v.d.startsWith(m)).length}</td><td class="num">${rv.has(x)?'<span class="sm">Visits all parties</span>':gapList(x).length}</td><td class="num">${promises().filter(v=>v.s===x&&v.on<=t).length}</td><td class="num">${cr(sum(B.parties.filter(p=>p.s===x),p=>Math.max(0,p.net)))}</td></tr>`}).join('')}</tbody></table></div>`}
 function teamDay(){const nd=noData();if(nd)return qBar()+bdBar()+instBar()+`<h2>Team today</h2>`+nd;
-  return qBar()+bdBar()+instBar()+`<section class="hero"><div class="hh"><div><p class="sm">${new Date().toLocaleDateString('en-IN',{timeZone:IST,weekday:'long',day:'numeric',month:'long'})}</p><h1>Team today</h1></div></div>${mtdBox(null)}</section><p class="sm" style="margin:14px 0">Tap a name to open that salesman's own view.</p>${teamTable()}`}
+  return qBar()+bdBar()+instBar()+`<section class="hero"><div class="hh"><div><p class="sm">${new Date().toLocaleDateString('en-IN',{timeZone:IST,weekday:'long',day:'numeric',month:'long'})}</p><h1>Team today</h1></div></div>${(()=>{const M=dmPick(null);return(M.html?`<div class="dmrow"><span>Targets and results</span>${M.html}</div>`:'')+mtdBox(null,M.past)})()}</section><p class="sm" style="margin:14px 0">Tap a name to open that salesman's own view.</p>${teamTable()}`}
 function visits(){const x=me(),t=today(),vt=st.vt||'promise',r=perOf('vis','all'),ob=openBounce().filter(b=>!x||b.s===x).length,gl=gapList(x,r).length;
   const tabs=[['promise','Promises'],['gap',r.on?`Not visited (${gl})`:`Not visited 7+ days (${gl})`],['month','Report'],['log','Visit log'],['bounce',`Bounced cheques${ob?` (${ob})`:''}`]];
   return`<div class="bar" style="margin-top:0"><h2>Visits${x&&boss()?' · '+esc(tc(x)):''}</h2><span class="acts"><button data-bounce="">Report bounced cheque</button><button class="pri" data-visit="">Record visit</button></span></div>
@@ -3465,9 +3469,8 @@ function dash(){const nd=noData();if(nd)return actBox()+bdBar()+instBar()+(actBo
    chk:`<div><h3>Check-in times, last 7 days</h3><div class="scroll"><table><thead><tr><th>Salesman</th>${wk.map(d=>`<th>${pd(d).toLocaleDateString('en-IN',{weekday:'short',day:'numeric'})}</th>`).join('')}</tr></thead><tbody>${ss.map(x=>`<tr><td>${esc(tc(x))}</td>${wk.map(d=>{const a=D.att.find(y=>y.s===x&&y.d===d);return`<td class="num">${a?esc(tm_(a)):'<span class="z">—</span>'}</td>`}).join('')}</tr>`).join('')}</tbody></table></div></div>`};
   const ins=`<section class="pane ins"><header><h2>Insights</h2><div class="seg sm2" role="tablist">${tabs.map(([k,n])=>`<button role="tab" data-ins="${k}" aria-selected="${k===it}" aria-pressed="${k===it}">${n}</button>`).join('')}</div></header>${panel[it]}</section>`;
   return actBox()+bdBar()+instBar()+(actBox()?'':bkBar())+`<div class="ph"><div><h1>Overview</h1><p class="sm">${new Date().toLocaleDateString('en-IN',{timeZone:IST,weekday:'long',day:'numeric',month:'long'})}${D.meta.outs?` · outstanding as of ${esc(dshow(D.meta.outs.asOf))}`:''}</p></div></div>
-  ${(()=>{const c=curM(),ms=[...Array(13)].map((_,i)=>mAdd(c,-i)).filter(mm=>mm===c||T.targets[mm]||D.rcpt.some(r=>r.d?.startsWith(mm))),dm=ms.includes(st.dm)?st.dm:c;
-    return`<div class="bar dmbar"><h2>Targets and results</h2><select id="dm" aria-label="Month">${ms.map(mm=>`<option value="${mm}"${mm===dm?' selected':''}>${esc(MNAME(mm))}${mm===c?' (this month)':''}</option>`).join('')}</select></div>
-  <section class="hero dhero" aria-label="${esc(MNAME(dm))}, whole team">${mtdBox(null,dm===c?null:dm)}</section>`})()}
+  ${(()=>{const M=dmPick(null);return`<div class="bar dmbar"><h2>Targets and results</h2>${M.html}</div>
+  <section class="hero dhero" aria-label="${esc(MNAME(M.dm))}, whole team">${mtdBox(null,M.past)}</section>`})()}
   ${kpi}<div class="dgrid">${team}${attn}</div>${ins}`}
 
 // ---------- visit dialog ----------
