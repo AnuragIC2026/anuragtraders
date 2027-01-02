@@ -2064,7 +2064,7 @@ function sStuck(){if(!A()||st.view)return'<p class="empty neg">Only the admin ca
 // month picker for the targets box: this month by default, back to any month with a target or receipts (for that person, or the team)
 function dmPick(x){const c=curM(),H=hist(),has=mm=>{const tg=T.targets[mm];if(tg&&(x?tg[x]:Object.keys(tg).length))return true;const l=x?H.rs.get(x):null;return x?!!(l&&l.some(([d])=>d.startsWith(mm))):D.rcpt.some(r=>r.d?.startsWith(mm))};
   const ms=[...Array(13)].map((_,i)=>mAdd(c,-i)).filter(mm=>mm===c||has(mm)),dm=ms.includes(st.dm)?st.dm:c;
-  return{dm,past:dm===c?null:dm,html:ms.length>1?`<select id="dm" class="dmsel" aria-label="Month">${ms.map(mm=>`<option value="${mm}"${mm===dm?' selected':''}>${esc(MNAME(mm))}${mm===c?' (this month)':''}</option>`).join('')}</select>`:''}}
+  return{dm,past:dm===c?null:dm,html:ms.length>1?`<select id="dm" class="dmsel" aria-label="Month">${ms.map(mm=>`<option value="${mm}"${mm===dm?' selected':''}>${mm===c?'This month':esc(MNAME(mm))}</option>`).join('')}</select>`:''}}
 function mtdBox(x,mm){const H=hist(),R0=H.R,past=!!mm&&mm<R0.slice(0,7),R_=past?monthEnd(mm):R0,m=R_.slice(0,7),[pf,pt]=mwin(R_,12),f0=m+'-01';
   const add=(mp,from,to)=>{let t_=0;const lists=x?[mp.get(x)||[]]:[...mp.values()];for(const l of lists)for(const[d,a]of l)if(d>=from&&d<=to)t_+=a;return t_};
   const wd=workDays(m),done=wd.filter(d=>d<=R_).length,left=wd.length-done,frac=wd.length?done/wd.length:0,tg=T.targets[m]||{},tgt=k=>x?(+tg[x]?.[k]||0):teamT(tg,k);
